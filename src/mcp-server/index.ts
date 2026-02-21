@@ -40,7 +40,7 @@ import axios from 'axios';
 import semver from 'semver';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-
+import { spawnSync } from 'node:child_process';
 
 import { container } from '../di-container.js';
 import { ManifestRepository } from '../repositories/manifest.repository.js';
@@ -48,9 +48,8 @@ import { ValidationService } from '../services/validation.service.js';
 import { MigrationTransformService } from '../services/migration-transform.service.js';
 import { VersionDetectionService } from '../services/version-detection.service.js';
 import { AgentCardGenerator } from '../services/agent-card-generator.js';
-import { RegistryService } from '../services/registry.service.js';
-import type { PublishRequest } from '../services/registry.service.js';
 import { getApiVersion, getVersion } from '../utils/version.js';
+import { scanManifests } from '../utils/manifest-scanner.js';
 import {
   getDefaultAgentVersion,
   getDefaultAgentKind,
@@ -58,18 +57,7 @@ import {
   getDefaultDescriptionTemplate,
   getAgentTypeConfigs,
 } from '../config/defaults.js';
-import type { OssaAgent, ValidationResult } from '../types/index.js';
-import { CursorValidator } from '../services/validators/cursor.validator.js';
-import { OpenAIValidator } from '../services/validators/openai.validator.js';
-import { CrewAIValidator } from '../services/validators/crewai.validator.js';
-import { LangChainValidator } from '../services/validators/langchain.validator.js';
-import { AnthropicValidator } from '../services/validators/anthropic.validator.js';
-import { LangflowValidator } from '../services/validators/langflow.validator.js';
-import { AutoGenValidator } from '../services/validators/autogen.validator.js';
-import { VercelAIValidator } from '../services/validators/vercel-ai.validator.js';
-import { LlamaIndexValidator } from '../services/validators/llamaindex.validator.js';
-import { LangGraphValidator } from '../services/validators/langgraph.validator.js';
-import { KagentValidator } from '../services/validators/kagent.validator.js';
+import type { OssaAgent } from '../types/index.js';
 
 // ---------------------------------------------------------------------------
 // Logging — pino (structured JSON to stderr so MCP stdio stays clean)
@@ -89,11 +77,7 @@ const log = pino({
 const ValidateInput = z.object({
   path: z.string().min(1, 'path is required'),
   platform: z
-    .enum([
-      'kagent', 'langchain', 'crewai', 'docker', 'kubernetes', 'gitlab-duo',
-      'anthropic', 'cursor', 'openai_agents', 'langflow', 'autogen',
-      'vercel_ai', 'llamaindex', 'langgraph',
-    ])
+    .enum(['kagent', 'langchain', 'crewai', 'docker', 'kubernetes', 'gitlab-duo', 'anthropic'])
     .optional(),
   strict: z.boolean().optional().default(false),
 });
@@ -173,7 +157,6 @@ const manifestRepo = container.get(ManifestRepository);
 const validationService = container.get(ValidationService);
 const migrationTransformService = container.get(MigrationTransformService);
 const versionDetectionService = container.get(VersionDetectionService);
-const registryService = container.get(RegistryService);
 const agentCardGenerator = new AgentCardGenerator();
 
 // ---------------------------------------------------------------------------
@@ -205,12 +188,8 @@ const tools: Tool[] = [
         path: { type: 'string', description: 'Path to manifest file (.ossa.yaml, .ossa.yml, .json)' },
         platform: {
           type: 'string',
-          enum: [
-            'kagent', 'langchain', 'crewai', 'docker', 'kubernetes', 'gitlab-duo',
-            'anthropic', 'cursor', 'openai_agents', 'langflow', 'autogen',
-            'vercel_ai', 'llamaindex', 'langgraph',
-          ],
-          description: 'Optional platform-specific validation (runs targeted validator for this platform)',
+          enum: ['kagent', 'langchain', 'crewai', 'docker', 'kubernetes', 'gitlab-duo', 'anthropic'],
+          description: 'Optional platform-specific validation',
         },
         strict: { type: 'boolean', description: 'Enable strict mode (warnings become errors)', default: false },
       },
@@ -798,26 +777,6 @@ async function dispatch(name: string, args: Record<string, unknown>) {
 }
 
 // ---------------------------------------------------------------------------
-// Platform validator registry (maps platform names to validator instances)
-// ---------------------------------------------------------------------------
-const platformValidatorRegistry = new Map<
-  string,
-  { validate: (manifest: OssaAgent) => ValidationResult }
->([
-  ['cursor', new CursorValidator()],
-  ['openai_agents', new OpenAIValidator()],
-  ['crewai', new CrewAIValidator()],
-  ['langchain', new LangChainValidator()],
-  ['anthropic', new AnthropicValidator()],
-  ['langflow', new LangflowValidator()],
-  ['autogen', new AutoGenValidator()],
-  ['vercel_ai', new VercelAIValidator()],
-  ['llamaindex', new LlamaIndexValidator()],
-  ['langgraph', new LangGraphValidator()],
-  ['kagent', new KagentValidator()],
-]);
-
-// ---------------------------------------------------------------------------
 // ossa_validate
 // ---------------------------------------------------------------------------
 async function handleValidate(args: Record<string, unknown>) {
@@ -825,37 +784,6 @@ async function handleValidate(args: Record<string, unknown>) {
   const manifestPath = resolvePath(input.path);
   const manifest = await manifestRepo.load(manifestPath);
   const result = await validationService.validate(manifest);
-
-  // Platform-specific validation: when platform is specified, run the
-  // targeted validator explicitly and merge results
-  let platformErrors: unknown[] = [];
-  let platformWarnings: string[] = [];
-  if (input.platform) {
-    const validator = platformValidatorRegistry.get(input.platform);
-    if (validator) {
-      const platformResult = validator.validate(manifest);
-      platformErrors = platformResult.errors || [];
-      platformWarnings = platformResult.warnings || [];
-
-      // If no extension exists for this platform, add a warning
-      const extensions = (manifest as Record<string, unknown>).extensions as Record<string, unknown> | undefined;
-      if (!extensions?.[input.platform]) {
-        platformWarnings.push(
-          `Platform '${input.platform}': No extensions.${input.platform} section found in manifest. ` +
-          `Add extensions.${input.platform} to enable platform-specific features.`,
-        );
-      }
-
-      // Merge platform results into base results
-      if (platformErrors.length) {
-        result.errors = [...(result.errors || []), ...platformErrors] as typeof result.errors;
-        result.valid = false;
-      }
-      if (platformWarnings.length) {
-        result.warnings = [...(result.warnings || []), ...platformWarnings];
-      }
-    }
-  }
 
   // Strict mode: promote warnings to errors
   if (input.strict && result.warnings?.length) {
@@ -870,11 +798,6 @@ async function handleValidate(args: Record<string, unknown>) {
     warnings: result.warnings || [],
     manifest_path: manifestPath,
     platform: input.platform || null,
-    platform_validation: input.platform ? {
-      platform: input.platform,
-      errors: platformErrors,
-      warnings: platformWarnings,
-    } : undefined,
   });
 }
 
@@ -972,51 +895,19 @@ async function handlePublish(args: Record<string, unknown>) {
     manifest_path: manifestPath,
   };
 
-  // Dry run — show what would happen for both local and remote
+  // Dry run
   if (input.dry_run) {
-    const registryUrl =
-      input.registry_url || process.env.REGISTRY_URL || process.env.AGENT_REGISTRY_URL;
     return okResponse({
       dry_run: true,
       payload,
-      local_publish: {
-        registry_path: path.join(process.cwd(), '.ossa-registry'),
-        agent_id: manifest.metadata?.name || 'unknown-agent',
-        version: manifest.metadata?.version || '1.0.0',
-      },
-      remote_publish: registryUrl
-        ? { registry_url: registryUrl, url: registryUrl.replace(/\/?$/, '/api/v1/agents') }
-        : null,
-      message: 'Payload that would be sent to local and/or remote registry',
+      message: 'Payload that would be sent to registry',
     });
-  }
-
-  // Always publish locally via RegistryService (DI)
-  let localResult: Record<string, unknown> | null = null;
-  try {
-    const publishRequest: PublishRequest = {
-      manifest,
-      version: manifest.metadata?.version,
-    };
-    const entry = await registryService.publish(publishRequest);
-    localResult = {
-      success: true,
-      agent_id: entry.id,
-      version: entry.version,
-      manifest_url: entry.manifest_url,
-      published_at: entry.published_at,
-    };
-  } catch (err) {
-    localResult = {
-      success: false,
-      error: err instanceof Error ? err.message : String(err),
-    };
   }
 
   const registryUrl =
     input.registry_url || process.env.REGISTRY_URL || process.env.AGENT_REGISTRY_URL;
 
-  // Remote HTTP registry (if configured)
+  // HTTP registry
   if (registryUrl) {
     const url = registryUrl.replace(/\/?$/, '/api/v1/agents');
     const res = await axios.post(url, payload, {
@@ -1026,72 +917,72 @@ async function handlePublish(args: Record<string, unknown>) {
     });
     return okResponse({
       success: res.status >= 200 && res.status < 300,
-      local: localResult,
-      remote: {
-        success: res.status >= 200 && res.status < 300,
-        status: res.status,
-        registry_url: registryUrl,
-        data: res.data,
-      },
+      status: res.status,
+      registry_url: registryUrl,
+      data: res.data,
     });
   }
 
-  // No remote registry — return local result only
+  // arctl CLI fallback
+  const arctl = spawnSync('arctl', ['publish', manifestPath], {
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  if (arctl.status === 0) {
+    return okResponse({
+      success: true,
+      method: 'arctl',
+      stdout: arctl.stdout?.trim(),
+    });
+  }
+
   return okResponse({
-    success: localResult?.success === true,
-    local: localResult,
-    remote: null,
-    message: localResult?.success
-      ? 'Published to local registry. Set REGISTRY_URL for remote publishing.'
-      : 'Local publish failed. Set REGISTRY_URL for remote publishing.',
+    published: false,
+    message: 'No registry configured. Set REGISTRY_URL or install arctl.',
+    next_steps: [
+      'Set REGISTRY_URL or AGENT_REGISTRY_URL environment variable',
+      'Or install arctl: npm install -g @agentregistry/arctl',
+      'Then: arctl publish ' + manifestPath,
+    ],
   });
 }
 
 // ---------------------------------------------------------------------------
-// ossa_list — workspace discovery via fast-glob
-// HACK: Inline fast-glob scan instead of AgentsMdDiscoveryService.
-// The DI service does heavier work (repo analysis, AGENTS.md generation)
-// that we don't need for a simple MCP list response.
-// TODO(#443): Extract lightweight scan into a shared utility.
+// ossa_list — workspace discovery via shared manifest scanner
+// Uses src/utils/manifest-scanner.ts for consistent glob patterns and parsing.
 // ---------------------------------------------------------------------------
 async function handleList(args: Record<string, unknown>) {
   const input = ListInput.parse(args);
   const baseDir = resolvePath(input.directory);
 
-  const patterns = input.recursive
-    ? ['**/*.ossa.yaml', '**/*.ossa.yml', '**/.agents/*/manifest.ossa.yaml']
-    : ['*.ossa.yaml', '*.ossa.yml', '.agents/*/manifest.ossa.yaml'];
-
-  const files = await fg(patterns, {
-    cwd: baseDir,
+  const results = await scanManifests(baseDir, {
+    recursive: input.recursive,
+    includeAgentsDirs: true,
     absolute: true,
-    ignore: ['**/node_modules/**', '**/dist/**', '**/.git/**'],
   });
 
-  const agents: Array<Record<string, unknown>> = [];
-  for (const file of files) {
-    try {
-      const raw = fs.readFileSync(file, 'utf8');
-      const doc = yaml.load(raw) as Record<string, unknown>;
-      const meta = doc.metadata as Record<string, unknown> | undefined;
-      agents.push({
-        name: meta?.name || path.basename(path.dirname(file)),
-        version: meta?.version || 'unknown',
-        path: file,
-        kind: doc.kind || 'Agent',
-        apiVersion: doc.apiVersion || 'unknown',
-        description: meta?.description || '',
-      });
-    } catch {
-      agents.push({ name: path.basename(file), path: file, error: 'Failed to parse' });
-    }
-  }
+  // Map scan results to the agent record shape expected by callers
+  const agents: Array<Record<string, unknown>> = results.map((r) =>
+    r.error
+      ? { name: r.name, path: r.path, error: r.error }
+      : {
+          name: r.name,
+          version: r.version,
+          path: r.path,
+          kind: r.kind,
+          apiVersion: r.apiVersion,
+          description: r.description,
+        },
+  );
 
   if (input.format === 'json') {
     return okResponse({ count: agents.length, agents });
   }
 
   if (input.format === 'detailed') {
+    const patterns = input.recursive
+      ? ['**/*.ossa.yaml', '**/*.ossa.yml', '**/.agents/*/manifest.ossa.yaml']
+      : ['*.ossa.yaml', '*.ossa.yml', '.agents/*/manifest.ossa.yaml'];
     return okResponse({
       count: agents.length,
       agents,
