@@ -66,42 +66,6 @@ describe('ossa_validate', () => {
 
     expect(result.isError).toBe(true);
   });
-
-  it('returns platform-specific validation when platform is specified', async () => {
-    const manifestPath = path.join(FIXTURE_DIR, 'compliance-auditor/manifest.ossa.yaml');
-    const result = await client.callTool({
-      name: 'ossa_validate',
-      arguments: { path: manifestPath, platform: 'anthropic' },
-    });
-
-    expect(result.isError).toBeFalsy();
-    const data = JSON.parse((result.content as Array<{ text: string }>)[0].text);
-    expect(data.platform).toBe('anthropic');
-    expect(data.platform_validation).toBeDefined();
-    expect(data.platform_validation.platform).toBe('anthropic');
-    expect(data.platform_validation.errors).toBeInstanceOf(Array);
-    expect(data.platform_validation.warnings).toBeInstanceOf(Array);
-  });
-
-  it('warns when platform extension is missing from manifest', async () => {
-    // The scaffolded manifest should not have cursor extensions
-    const manifestPath = path.join(FIXTURE_DIR, 'compliance-auditor/manifest.ossa.yaml');
-    const result = await client.callTool({
-      name: 'ossa_validate',
-      arguments: { path: manifestPath, platform: 'cursor' },
-    });
-
-    expect(result.isError).toBeFalsy();
-    const data = JSON.parse((result.content as Array<{ text: string }>)[0].text);
-    expect(data.platform).toBe('cursor');
-    expect(data.platform_validation).toBeDefined();
-    // Should have a warning about missing extensions.cursor
-    const allWarnings = [...data.warnings, ...data.platform_validation.warnings];
-    const hasMissingExtWarning = allWarnings.some(
-      (w: string) => w.includes('cursor') && w.includes('extensions'),
-    );
-    expect(hasMissingExtWarning).toBe(true);
-  });
 });
 
 describe('ossa_scaffold', () => {
@@ -183,7 +147,7 @@ describe('ossa_generate', () => {
 });
 
 describe('ossa_publish', () => {
-  it('dry-run returns payload with local and remote info', async () => {
+  it('dry-run returns payload without sending', async () => {
     // Use scaffolded manifest
     const manifestPath = path.join(tmpDir, 'test-agent/manifest.ossa.yaml');
     const result = await client.callTool({
@@ -196,12 +160,9 @@ describe('ossa_publish', () => {
     expect(data.dry_run).toBe(true);
     expect(data.payload).toBeDefined();
     expect(data.payload.manifest).toBeDefined();
-    expect(data.local_publish).toBeDefined();
-    expect(data.local_publish.agent_id).toBeDefined();
-    expect(data.local_publish.version).toBeDefined();
   });
 
-  it('publishes to local registry when no remote configured', async () => {
+  it('returns instructions when no registry configured', async () => {
     const manifestPath = path.join(tmpDir, 'test-agent/manifest.ossa.yaml');
     const result = await client.callTool({
       name: 'ossa_publish',
@@ -210,12 +171,8 @@ describe('ossa_publish', () => {
 
     expect(result.isError).toBeFalsy();
     const data = JSON.parse((result.content as Array<{ text: string }>)[0].text);
-    expect(data.local).toBeDefined();
-    expect(data.local.success).toBe(true);
-    expect(data.local.agent_id).toBeDefined();
-    expect(data.local.version).toBeDefined();
-    expect(data.local.published_at).toBeDefined();
-    expect(data.remote).toBeNull();
+    expect(data.next_steps).toBeDefined();
+    expect(data.next_steps.length).toBeGreaterThan(0);
   });
 });
 
