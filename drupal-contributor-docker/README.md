@@ -26,7 +26,7 @@ The agent will be available at `http://localhost:3000`
 
 ```bash
 # Build production image
-node scripts/build.mjs
+./scripts/build.sh
 
 # Run with docker-compose
 docker-compose -f docker-compose.prod.yml up -d
@@ -43,15 +43,15 @@ docker build -t drupal-contributor:latest .
 # Build development image
 docker build -f Dockerfile.dev -t drupal-contributor:dev .
 
-# Or use the Node helper
-node scripts/build.mjs
+# Or use the script
+./scripts/build.sh
 ```
 
 ### Run
 
 ```bash
 # Run container
-node scripts/run.mjs
+./scripts/run.sh
 
 # Or manually
 docker run -d \
@@ -68,7 +68,7 @@ docker run -d \
 export REGISTRY=docker.io/your-username
 
 # Push
-node scripts/push.mjs
+./scripts/push.sh
 ```
 
 ## Configuration
