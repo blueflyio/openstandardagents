@@ -23,9 +23,6 @@
     "x-agent": {
       "$ref": "#/definitions/XAgent"
     },
-    "components": {
-      "$ref": "#/definitions/ComponentsWithOssaExtensions"
-    },
     "paths": {
       "type": "object",
       "additionalProperties": {
@@ -310,48 +307,6 @@
         "head": { "$ref": "#/definitions/OperationWithOssaExtensions" },
         "patch": { "$ref": "#/definitions/OperationWithOssaExtensions" },
         "trace": { "$ref": "#/definitions/OperationWithOssaExtensions" }
-      },
-      "additionalProperties": true
-    },
-    "ComponentsWithOssaExtensions": {
-      "type": "object",
-      "description": "OpenAPI Components with OSSA parameter and schema extensions",
-      "properties": {
-        "parameters": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/ParameterWithOssaExtensions"
-          }
-        },
-        "schemas": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/SchemaWithOssaExtensions"
-          }
-        }
-      },
-      "additionalProperties": true
-    },
-    "ParameterWithOssaExtensions": {
-      "type": "object",
-      "description": "OpenAPI Parameter with OSSA header extensions",
-      "properties": {
-        "x-ossa-agent-id": {
-          "$ref": "#/definitions/XOssaAgentId"
-        },
-        "x-ossa-version": {
-          "$ref": "#/definitions/XOssaVersion"
-        }
-      },
-      "additionalProperties": true
-    },
-    "SchemaWithOssaExtensions": {
-      "type": "object",
-      "description": "OpenAPI Schema with OSSA capability schema metadata",
-      "properties": {
-        "x-ossa-capability-schema": {
-          "$ref": "#/definitions/XOssaCapabilitySchema"
-        }
       },
       "additionalProperties": true
     },

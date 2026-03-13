@@ -28,7 +28,6 @@ import { AutoGenValidator } from './validators/autogen.validator.js';
 import { VercelAIValidator } from './validators/vercel-ai.validator.js';
 import { LlamaIndexValidator } from './validators/llamaindex.validator.js';
 import { LangGraphValidator } from './validators/langgraph.validator.js';
-import { validateOpenApiExtensionsDocument } from './openapi-extensions-validation.js';
 
 /**
  * Convert Zod error to Ajv ErrorObject format for compatibility
@@ -344,14 +343,61 @@ export class ValidationZodService implements IValidationService {
     openapiSpec: unknown
   ): Promise<ValidationResult> {
     try {
-      const result = validateOpenApiExtensionsDocument(openapiSpec);
+      const spec = openapiSpec as Record<string, unknown>;
+      const extensions: Record<string, unknown> = {};
+      const errors: ErrorObject[] = [];
+      const warnings: string[] = [];
+
+      // Root-level extensions
+      if (spec['x-ossa-metadata']) {
+        extensions['x-ossa-metadata'] = spec['x-ossa-metadata'];
+      }
+      if (spec['x-ossa']) {
+        extensions['x-ossa'] = spec['x-ossa'];
+      }
+
+      // Validate x-ossa-metadata
+      if (extensions['x-ossa-metadata']) {
+        const metadata = extensions['x-ossa-metadata'] as Record<
+          string,
+          unknown
+        >;
+        if (!metadata.version) {
+          errors.push({
+            instancePath: '/x-ossa-metadata',
+            schemaPath: '',
+            keyword: 'required',
+            params: { missingProperty: 'version' },
+            message: 'x-ossa-metadata must have version field',
+          } as ErrorObject);
+        }
+      }
+
+      // Validate x-ossa
+      if (extensions['x-ossa']) {
+        const ossa = extensions['x-ossa'] as Record<string, unknown>;
+        if (!ossa.version) {
+          errors.push({
+            instancePath: '/x-ossa',
+            schemaPath: '',
+            keyword: 'required',
+            params: { missingProperty: 'version' },
+            message: 'x-ossa must have version field',
+          } as ErrorObject);
+        }
+      }
+
+      // Generate warnings
+      if (!extensions['x-ossa-metadata'] && !extensions['x-ossa']) {
+        warnings.push(
+          'Best practice: Add x-ossa-metadata or x-ossa extension for agent identification'
+        );
+      }
 
       return {
-        valid: result.valid,
-        errors: result.errors,
-        warnings: result.warnings.map(
-          (warning) => `${warning.path}: ${warning.message}`
-        ),
+        valid: errors.length === 0,
+        errors,
+        warnings,
         manifest: undefined,
       };
     } catch (error) {

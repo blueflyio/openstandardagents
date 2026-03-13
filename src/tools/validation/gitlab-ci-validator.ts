@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { readFileSync, existsSync } from 'fs';
 import { parse } from 'yaml';
+import { execSync } from 'child_process';
 
 const GitLabCILintResponseSchema = z.object({
   valid: z.boolean(),
@@ -188,24 +189,17 @@ export class GitLabCIValidator {
     }
 
     try {
-      const response = await fetch('https://gitlab.com/api/v4/ci/lint', {
-        method: 'POST',
-        headers: {
-          'PRIVATE-TOKEN': token,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ content }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`GitLab CI lint API returned ${response.status}`);
-      }
-
-      const responseText = await response.text();
-
-      const result = GitLabCILintResponseSchema.parse(
-        JSON.parse(responseText)
+      const payload = JSON.stringify({ content });
+      const response = execSync(
+        `curl -s --request POST ` +
+          `--header "PRIVATE-TOKEN: ${token}" ` +
+          `--header "Content-Type: application/json" ` +
+          `--data '${payload}' ` +
+          `"https://gitlab.com/api/v4/ci/lint"`,
+        { encoding: 'utf-8' }
       );
+
+      const result = GitLabCILintResponseSchema.parse(JSON.parse(response));
 
       if (!result.valid) {
         this.messages.push('ERROR: GitLab CI validation failed:');

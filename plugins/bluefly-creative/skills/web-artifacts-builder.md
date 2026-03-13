@@ -7,9 +7,9 @@ license: Complete terms in LICENSE.txt
 # Web Artifacts Builder
 
 To build powerful frontend claude.ai artifacts, follow these steps:
-1. Initialize the frontend repo using `scripts/init-artifact.mjs`
+1. Initialize the frontend repo using `scripts/init-artifact.sh`
 2. Develop your artifact by editing the generated code
-3. Bundle all code into a single HTML file using `scripts/bundle-artifact.mjs`
+3. Bundle all code into a single HTML file using `scripts/bundle-artifact.sh`
 4. Display artifact to user
 5. (Optional) Test the artifact
 
@@ -25,7 +25,7 @@ VERY IMPORTANT: To avoid what is often referred to as "AI slop", avoid using exc
 
 Run the initialization script to create a new React project:
 ```bash
-node scripts/init-artifact.mjs <project-name>
+bash scripts/init-artifact.sh <project-name>
 cd <project-name>
 ```
 
@@ -46,7 +46,7 @@ To build the artifact, edit the generated files. See **Common Development Tasks*
 
 To bundle the React app into a single HTML artifact:
 ```bash
-node scripts/bundle-artifact.mjs
+bash scripts/bundle-artifact.sh
 ```
 
 This creates `bundle.html` - a self-contained artifact with all JavaScript, CSS, and dependencies inlined. This file can be directly shared in Claude conversations as an artifact.

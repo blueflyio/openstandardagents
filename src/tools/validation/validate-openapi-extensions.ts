@@ -22,12 +22,35 @@ import { readFileSync, existsSync, readdirSync } from 'fs';
 import { resolve, dirname, extname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
 import chalk from 'chalk';
-import { validateOpenApiExtensionsDocument } from '../../services/openapi-extensions-validation.js';
 
 // ES module __dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// Schema path resolution
+const POSSIBLE_PATHS = [
+  // Source structure: src/tools/validation -> ../../../spec
+  resolve(
+    __dirname,
+    '../../../spec/extensions/openapi/ossa-openapi-extensions.schema.json'
+  ),
+  // Dist structure: dist/tools/validation -> ../../spec
+  resolve(
+    __dirname,
+    '../../spec/extensions/openapi/ossa-openapi-extensions.schema.json'
+  ),
+  // Legacy/Fallback
+  resolve(
+    __dirname,
+    '../spec/extensions/openapi/ossa-openapi-extensions.schema.json'
+  ),
+];
+
+const SCHEMA_PATH =
+  POSSIBLE_PATHS.find((p) => existsSync(p)) || POSSIBLE_PATHS[0];
 
 // Result types
 interface ValidationResult {
@@ -40,7 +63,6 @@ interface ValidationResult {
     hasOssa: boolean;
     hasAgent: boolean;
     operationExtensions: number;
-    capabilitySchemaExtensions: number;
   };
   /** True when file is not an OpenAPI document (e.g. registry manifest); skip validation. */
   skipped?: boolean;
@@ -56,6 +78,39 @@ interface ValidationError {
 interface ValidationWarning {
   path: string;
   message: string;
+}
+
+// Load schema
+function loadSchema(): Record<string, unknown> {
+  if (!existsSync(SCHEMA_PATH)) {
+    console.error(chalk.red(`Schema not found at ${SCHEMA_PATH}`));
+    console.error(
+      chalk.yellow('Run: npm run build to ensure schema files are in place')
+    );
+    process.exit(2);
+  }
+
+  try {
+    return JSON.parse(readFileSync(SCHEMA_PATH, 'utf-8'));
+  } catch (error) {
+    console.error(chalk.red(`Failed to load schema: ${error}`));
+    process.exit(2);
+  }
+}
+
+// Initialize AJV validator
+function createValidator(schema: Record<string, unknown>): Ajv {
+  const ajv = new Ajv({
+    allErrors: true,
+    strict: false,
+    validateFormats: true,
+    verbose: true,
+  });
+
+  addFormats(ajv);
+  ajv.addSchema(schema, 'ossa-openapi-extensions');
+
+  return ajv;
 }
 
 // Parse file content (YAML or JSON)
@@ -77,8 +132,129 @@ function parseFile(filePath: string): Record<string, unknown> {
   }
 }
 
+// Count OSSA extensions in operations
+function countOperationExtensions(doc: Record<string, unknown>): number {
+  let count = 0;
+  const paths = doc.paths as
+    | Record<string, Record<string, unknown>>
+    | undefined;
+
+  if (!paths) return 0;
+
+  const methods = [
+    'get',
+    'put',
+    'post',
+    'delete',
+    'options',
+    'head',
+    'patch',
+    'trace',
+  ];
+
+  for (const pathItem of Object.values(paths)) {
+    for (const method of methods) {
+      const operation = pathItem[method] as Record<string, unknown> | undefined;
+      if (operation) {
+        if (operation['x-ossa-capability']) count++;
+        if (operation['x-ossa-autonomy']) count++;
+        if (operation['x-ossa-constraints']) count++;
+        if (operation['x-ossa-tools']) count++;
+        if (operation['x-ossa-llm']) count++;
+      }
+    }
+  }
+
+  return count;
+}
+
+// Generate warnings for missing recommended extensions
+function generateWarnings(doc: Record<string, unknown>): ValidationWarning[] {
+  const warnings: ValidationWarning[] = [];
+
+  // Check for x-ossa-metadata
+  if (!doc['x-ossa-metadata']) {
+    warnings.push({
+      path: '/',
+      message:
+        'Missing x-ossa-metadata extension. Consider adding OSSA metadata for compliance tracking.',
+    });
+  } else {
+    const metadata = doc['x-ossa-metadata'] as Record<string, unknown>;
+    if (!metadata.compliance) {
+      warnings.push({
+        path: '/x-ossa-metadata',
+        message:
+          'Missing compliance configuration. Consider adding compliance level and frameworks.',
+      });
+    }
+    if (!metadata.observability) {
+      warnings.push({
+        path: '/x-ossa-metadata',
+        message:
+          'Missing observability configuration. Consider enabling tracing, metrics, and logging.',
+      });
+    }
+  }
+
+  // Check for x-ossa
+  if (!doc['x-ossa']) {
+    warnings.push({
+      path: '/',
+      message:
+        'Missing x-ossa extension. Agent identification is recommended for OSSA compliance.',
+    });
+  }
+
+  // Check paths for operation-level extensions
+  const paths = doc.paths as
+    | Record<string, Record<string, unknown>>
+    | undefined;
+  if (paths) {
+    const methods = [
+      'get',
+      'put',
+      'post',
+      'delete',
+      'options',
+      'head',
+      'patch',
+      'trace',
+    ];
+
+    for (const [pathKey, pathItem] of Object.entries(paths)) {
+      for (const method of methods) {
+        const operation = pathItem[method] as
+          | Record<string, unknown>
+          | undefined;
+        if (operation && operation.operationId) {
+          // Check for missing capability extension
+          if (!operation['x-ossa-capability']) {
+            warnings.push({
+              path: `/paths${pathKey}/${method}`,
+              message: `Operation ${operation.operationId} missing x-ossa-capability. Consider linking to an agent capability.`,
+            });
+          }
+          // Check for missing autonomy extension on write operations
+          if (
+            ['post', 'put', 'patch', 'delete'].includes(method) &&
+            !operation['x-ossa-autonomy']
+          ) {
+            warnings.push({
+              path: `/paths${pathKey}/${method}`,
+              message: `Write operation ${operation.operationId} missing x-ossa-autonomy. Consider defining autonomy level.`,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return warnings;
+}
+
 // Validate a single file
-function validateFile(filePath: string): ValidationResult {
+function validateFile(filePath: string, ajv: Ajv): ValidationResult {
   const absolutePath = resolve(filePath);
 
   // Check file exists
@@ -98,7 +274,6 @@ function validateFile(filePath: string): ValidationResult {
         hasOssa: false,
         hasAgent: false,
         operationExtensions: 0,
-        capabilitySchemaExtensions: 0,
       },
     };
   }
@@ -123,7 +298,6 @@ function validateFile(filePath: string): ValidationResult {
         hasOssa: false,
         hasAgent: false,
         operationExtensions: 0,
-        capabilitySchemaExtensions: 0,
       },
     };
   }
@@ -140,24 +314,64 @@ function validateFile(filePath: string): ValidationResult {
         hasOssa: false,
         hasAgent: false,
         operationExtensions: 0,
-        capabilitySchemaExtensions: 0,
       },
       skipped: true,
     };
   }
-  const result = validateOpenApiExtensionsDocument(doc);
+
+  // Validate against schema
+  const validate = ajv.getSchema('ossa-openapi-extensions');
+  if (!validate) {
+    return {
+      file: absolutePath,
+      valid: false,
+      errors: [
+        {
+          path: '/',
+          message: 'Schema not properly loaded',
+        },
+      ],
+      warnings: [],
+      ossaExtensions: {
+        hasMetadata: false,
+        hasOssa: false,
+        hasAgent: false,
+        operationExtensions: 0,
+      },
+    };
+  }
+
+  const valid = validate(doc) as boolean;
+  const errors: ValidationError[] = [];
+
+  if (!valid && validate.errors) {
+    for (const error of validate.errors) {
+      errors.push({
+        path: error.instancePath || '/',
+        message: error.message || 'Validation error',
+        keyword: error.keyword,
+        params: error.params as Record<string, unknown>,
+      });
+    }
+  }
+
+  // Generate warnings
+  const warnings = generateWarnings(doc);
+
+  // Count OSSA extensions
+  const ossaExtensions = {
+    hasMetadata: !!doc['x-ossa-metadata'],
+    hasOssa: !!doc['x-ossa'],
+    hasAgent: !!doc['x-agent'],
+    operationExtensions: countOperationExtensions(doc),
+  };
 
   return {
     file: absolutePath,
-    valid: result.valid,
-    errors: result.errors.map((error) => ({
-      path: error.instancePath || '/',
-      message: error.message || 'Validation error',
-      keyword: error.keyword,
-      params: error.params as Record<string, unknown>,
-    })),
-    warnings: result.warnings,
-    ossaExtensions: result.ossaExtensions,
+    valid,
+    errors,
+    warnings,
+    ossaExtensions,
   };
 }
 
@@ -189,9 +403,6 @@ function printResult(result: ValidationResult): void {
   );
   console.log(
     `    Operation-level extensions: ${result.ossaExtensions.operationExtensions}`
-  );
-  console.log(
-    `    Capability schema extensions: ${result.ossaExtensions.capabilitySchemaExtensions}`
   );
 
   // Print errors
@@ -234,8 +445,7 @@ function printSummary(results: ValidationResult[]): void {
       (r.ossaExtensions.hasMetadata ? 1 : 0) +
       (r.ossaExtensions.hasOssa ? 1 : 0) +
       (r.ossaExtensions.hasAgent ? 1 : 0) +
-      r.ossaExtensions.operationExtensions +
-      r.ossaExtensions.capabilitySchemaExtensions,
+      r.ossaExtensions.operationExtensions,
     0
   );
 
@@ -332,10 +542,14 @@ function main(): void {
     }
   }
 
+  // Load schema and create validator
+  const schema = loadSchema();
+  const ajv = createValidator(schema);
+
   // Validate files
   const results: ValidationResult[] = [];
   for (const file of files) {
-    const result = validateFile(file);
+    const result = validateFile(file, ajv);
     results.push(result);
 
     if (!jsonOutput) {

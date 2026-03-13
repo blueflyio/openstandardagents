@@ -655,55 +655,22 @@ components:
 OSSA-specific extensions:
 
 ```yaml
-x-ossa-metadata:
-  version: 0.3.3
-  compliance:
-    level: standard
-  observability:
-    tracing: true
-    metrics: true
-    logging: true
-
-x-ossa:
-  version: 0.3.3
-  agent:
-    id: code-reviewer
-    type: specialist
-
-x-agent:
-  capabilities:
-    - code-review
-  tools:
-    - mcp://github
-
-components:
-  parameters:
-    X-Ossa-Agent-Id:
-      name: X-OSSA-Agent-ID
-      in: header
-      schema:
-        type: string
-      x-ossa-agent-id:
-        required: false
-
-  schemas:
-    ReviewRequest:
-      type: object
-      x-ossa-capability-schema:
-        capabilityName: code-review
-        input: true
+info:
+  x-ossa:
+    version: v0.4.1
+    manifest: ./agent.ossa.yaml
+    platform: anthropic
 
 paths:
   /api/v1/execute:
     post:
       x-ossa-tools:
-        - type: mcp
-          server: mcp://github
-          capabilities:
-            - read
-            - pull_request
+        - analyze_code
+        - check_security
 
-      x-ossa-capability: code-review
+      x-ossa-capabilities:
+        - code-review
+        - security-analysis
 ```
 
 ## Best Practices
