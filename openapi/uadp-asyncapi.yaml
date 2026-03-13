@@ -189,7 +189,7 @@ components:
       description: OAuth2 with client credentials for agent-to-registry auth
       flows:
         clientCredentials:
-          tokenUrl: https://auth.openstandardagents.org/oauth/token
+          authorizationUrl: https://auth.openstandardagents.org/oauth/token
           availableScopes:
             uadp:publish: Publish agent lifecycle events
             uadp:subscribe: Subscribe to registry events
@@ -198,6 +198,7 @@ components:
   parameters:
     AgentIdParam:
       description: Unique agent identifier (DNS-1123 subdomain format)
+      location: $message.payload#/agentId
 
   messages:
     AgentRegisteredMessage:
@@ -224,7 +225,7 @@ components:
               type: Ed25519
               value: "base64encodedValue=="
               publicKey: "base64encodedPublicKey=="
-              issuer: "did:web:example.com:compliance-scanner"
+              issuer: "did:web:agents.bluefly.io:compliance-scanner"
               timestamp: '2026-03-02T23:00:00Z'
 
     AgentUpdatedMessage:
