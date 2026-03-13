@@ -168,6 +168,8 @@ components:
         # Kubernetes-style DNS label (RFC 1123)
         pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
       example: k8s-troubleshooter
+      x-ossa-agent-id:
+        required: false
 
     # OSSA Version header (for version negotiation)
     X-Ossa-Version:
@@ -180,6 +182,8 @@ components:
         # Semantic versioning pattern (semver.org)
         pattern: "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9]+)?$"
       example: "0.2.2"
+      x-ossa-version:
+        required: false
 
   # ==========================================================================
   # Reusable Schemas
@@ -530,4 +534,3 @@ paths:
 #   - examples/openapi-extensions/minimal-agent-api.openapi.yml (basics)
 #   - spec/OSSA_OpenAPI_Extensions.md (complete specification)
 # ============================================================================
-
