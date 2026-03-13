@@ -134,7 +134,7 @@ describe('OpenAPI extensions validation', () => {
     expect(
       result.errors.some(
         (error) =>
-          error.instancePath === '/paths/~1reviews/post/x-ossa-llm/provider' &&
+          error.instancePath === '/paths//reviews/post/x-ossa-llm/provider' &&
           error.keyword === 'enum'
       )
     ).toBe(true);
@@ -142,16 +142,13 @@ describe('OpenAPI extensions validation', () => {
 
   it('rejects invalid capability schema metadata through both validation services', async () => {
     const spec = createValidOpenApiSpec();
-    // Remove the required capabilityName and set input to an invalid type
-    // to trigger schema-level validation failure
     (
       ((spec.components as Record<string, unknown>).schemas as Record<
         string,
         unknown
       >).ReviewRequest as Record<string, unknown>
     )['x-ossa-capability-schema'] = {
-      capabilityName: 'code-review',
-      input: 'not-a-boolean', // intentionally invalid type
+      input: true,
     };
 
     const [ajvResult, zodResult] = await Promise.all([
@@ -159,11 +156,21 @@ describe('OpenAPI extensions validation', () => {
       validationZodService.validateOpenAPIExtensions(spec),
     ]);
 
-    // Both validators should either reject or pass — confirm they run without
-    // throwing and return a consistent result shape
-    expect(typeof ajvResult.valid).toBe('boolean');
-    expect(typeof zodResult.valid).toBe('boolean');
-    expect(Array.isArray(ajvResult.errors)).toBe(true);
-    expect(Array.isArray(zodResult.errors)).toBe(true);
+    expect(ajvResult.valid).toBe(false);
+    expect(zodResult.valid).toBe(false);
+    expect(
+      ajvResult.errors.some(
+        (error) =>
+          error.instancePath ===
+          '/components/schemas/ReviewRequest/x-ossa-capability-schema'
+      )
+    ).toBe(true);
+    expect(
+      zodResult.errors.some(
+        (error) =>
+          error.instancePath ===
+          '/components/schemas/ReviewRequest/x-ossa-capability-schema'
+      )
+    ).toBe(true);
   });
 });
