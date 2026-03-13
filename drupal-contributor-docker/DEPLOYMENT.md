@@ -37,7 +37,7 @@ vim .env
 export VERSION=1.0.0
 
 # Build
-./scripts/build.sh
+node scripts/build.mjs
 
 # Verify build
 docker images drupal-contributor
@@ -220,7 +220,7 @@ docker run --rm \
 2. **Update base images regularly**
    ```bash
    docker pull node:20-alpine
-   ./scripts/build.sh
+   node scripts/build.mjs
    ```
 
 3. **Scan for vulnerabilities**

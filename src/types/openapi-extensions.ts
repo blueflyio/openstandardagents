@@ -122,7 +122,14 @@ export type XOssaTools = XOssaTool[];
  * Operation-level extension: LLM configuration override
  */
 export interface XOssaLlm {
-  provider: 'openai' | 'anthropic' | 'google' | 'azure' | 'custom';
+  provider:
+    | 'openai'
+    | 'anthropic'
+    | 'google'
+    | 'azure'
+    | 'bedrock'
+    | 'ollama'
+    | 'custom';
   model: string;
   temperature?: number; // 0-2
   maxTokens?: number;
@@ -166,6 +173,7 @@ export interface OpenAPISpecWithOssaExtensions {
   'x-ossa-metadata'?: XOssaMetadata;
   'x-ossa'?: XOssa;
   'x-agent'?: XAgent;
+  components?: OpenAPIComponentsWithOssaExtensions;
   [key: string]: unknown;
 }
 
@@ -186,5 +194,23 @@ export interface OpenAPIOperationWithOssaExtensions {
  */
 export interface OpenAPISchemaWithOssaExtensions {
   'x-ossa-capability-schema'?: XOssaCapabilitySchema;
+  [key: string]: unknown;
+}
+
+/**
+ * OpenAPI parameter with OSSA extensions
+ */
+export interface OpenAPIParameterWithOssaExtensions {
+  'x-ossa-agent-id'?: XOssaAgentId;
+  'x-ossa-version'?: XOssaVersion;
+  [key: string]: unknown;
+}
+
+/**
+ * OpenAPI components with OSSA extensions
+ */
+export interface OpenAPIComponentsWithOssaExtensions {
+  parameters?: Record<string, OpenAPIParameterWithOssaExtensions>;
+  schemas?: Record<string, OpenAPISchemaWithOssaExtensions>;
   [key: string]: unknown;
 }
