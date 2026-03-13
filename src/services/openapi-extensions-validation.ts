@@ -24,18 +24,12 @@ export interface OpenApiExtensionsValidationDetails {
   ossaExtensions: OpenApiExtensionsSummary;
 }
 
-const currentFilePath = fileURLToPath(import.meta.url);
-const currentDir = dirname(currentFilePath);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const SCHEMA_PATHS = [
-  resolve(
-    currentDir,
-    '../../spec/extensions/openapi/ossa-openapi-extensions.schema.json'
-  ),
-  resolve(
-    currentDir,
-    '../spec/extensions/openapi/ossa-openapi-extensions.schema.json'
-  ),
+  resolve(__dirname, '../../spec/extensions/openapi/ossa-openapi-extensions.schema.json'),
+  resolve(__dirname, '../spec/extensions/openapi/ossa-openapi-extensions.schema.json'),
 ];
 
 let cachedValidator: ValidateFunction<Record<string, unknown>> | undefined;

@@ -37,7 +37,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - node scripts/healthcheck.sh
+        - node scripts/healthcheck.mjs
       interval: 30s
       timeout: 10s
       retries: 3

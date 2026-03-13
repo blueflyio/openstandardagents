@@ -18,10 +18,17 @@ import type {
 } from '../types/index.js';
 import type { ErrorObject } from 'ajv';
 import { MessagingValidator } from './validators/messaging.validator.js';
-import {
-  createValidatorRegistry,
-  type PlatformValidator,
-} from './validators/registry.js';
+import { CursorValidator } from './validators/cursor.validator.js';
+import { OpenAIValidator } from './validators/openai.validator.js';
+import { CrewAIValidator } from './validators/crewai.validator.js';
+import { LangChainValidator } from './validators/langchain.validator.js';
+import { AnthropicValidator } from './validators/anthropic.validator.js';
+import { LangflowValidator } from './validators/langflow.validator.js';
+import { AutoGenValidator } from './validators/autogen.validator.js';
+import { VercelAIValidator } from './validators/vercel-ai.validator.js';
+import { LlamaIndexValidator } from './validators/llamaindex.validator.js';
+import { LangGraphValidator } from './validators/langgraph.validator.js';
+import { validateOpenApiExtensionsDocument } from './openapi-extensions-validation.js';
 
 /**
  * Convert Zod error to Ajv ErrorObject format for compatibility
@@ -80,13 +87,26 @@ async function loadZodSchema(version: string): Promise<z.ZodType<unknown>> {
 
 @injectable()
 export class ValidationZodService implements IValidationService {
-  private platformValidators: Map<string, PlatformValidator>;
+  private platformValidators: Map<
+    string,
+    { validate: (manifest: OssaAgent) => ValidationResult }
+  >;
 
   constructor(
     @inject(SchemaRepository) private schemaRepository: SchemaRepository
   ) {
-    // Single source of truth: all platform validators live in registry.ts
-    this.platformValidators = createValidatorRegistry();
+    // Initialize platform validators
+    this.platformValidators = new Map();
+    this.platformValidators.set('cursor', new CursorValidator());
+    this.platformValidators.set('openai_agents', new OpenAIValidator());
+    this.platformValidators.set('crewai', new CrewAIValidator());
+    this.platformValidators.set('langchain', new LangChainValidator());
+    this.platformValidators.set('anthropic', new AnthropicValidator());
+    this.platformValidators.set('langflow', new LangflowValidator());
+    this.platformValidators.set('autogen', new AutoGenValidator());
+    this.platformValidators.set('vercel_ai', new VercelAIValidator());
+    this.platformValidators.set('llamaindex', new LlamaIndexValidator());
+    this.platformValidators.set('langgraph', new LangGraphValidator());
   }
 
   /**
@@ -324,61 +344,14 @@ export class ValidationZodService implements IValidationService {
     openapiSpec: unknown
   ): Promise<ValidationResult> {
     try {
-      const spec = openapiSpec as Record<string, unknown>;
-      const extensions: Record<string, unknown> = {};
-      const errors: ErrorObject[] = [];
-      const warnings: string[] = [];
-
-      // Root-level extensions
-      if (spec['x-ossa-metadata']) {
-        extensions['x-ossa-metadata'] = spec['x-ossa-metadata'];
-      }
-      if (spec['x-ossa']) {
-        extensions['x-ossa'] = spec['x-ossa'];
-      }
-
-      // Validate x-ossa-metadata
-      if (extensions['x-ossa-metadata']) {
-        const metadata = extensions['x-ossa-metadata'] as Record<
-          string,
-          unknown
-        >;
-        if (!metadata.version) {
-          errors.push({
-            instancePath: '/x-ossa-metadata',
-            schemaPath: '',
-            keyword: 'required',
-            params: { missingProperty: 'version' },
-            message: 'x-ossa-metadata must have version field',
-          } as ErrorObject);
-        }
-      }
-
-      // Validate x-ossa
-      if (extensions['x-ossa']) {
-        const ossa = extensions['x-ossa'] as Record<string, unknown>;
-        if (!ossa.version) {
-          errors.push({
-            instancePath: '/x-ossa',
-            schemaPath: '',
-            keyword: 'required',
-            params: { missingProperty: 'version' },
-            message: 'x-ossa must have version field',
-          } as ErrorObject);
-        }
-      }
-
-      // Generate warnings
-      if (!extensions['x-ossa-metadata'] && !extensions['x-ossa']) {
-        warnings.push(
-          'Best practice: Add x-ossa-metadata or x-ossa extension for agent identification'
-        );
-      }
+      const result = validateOpenApiExtensionsDocument(openapiSpec);
 
       return {
-        valid: errors.length === 0,
-        errors,
-        warnings,
+        valid: result.valid,
+        errors: result.errors,
+        warnings: result.warnings.map(
+          (warning) => `${warning.path}: ${warning.message}`
+        ),
         manifest: undefined,
       };
     } catch (error) {
