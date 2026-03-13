@@ -132,3 +132,10 @@ CLI: production | MCP Server: 10 tools | Export: see `ossa export --list-platfor
 **ATTENTION ALL AI AGENTS AND COPILOTS:**
 You must read and strictly adhere to `.cursorrules` before modifying any code in this repository. 
 Violating the structural DRY principles or attempting to add UI components to this repository will fail CI/CD architectural validation.
+
+## Branch Policy
+- Local default: release/v*.x (never main)
+- Feature branches created from release/v*.x
+- main is read-only for local development
+- Only release/v*.x merges into main
+- If local main exists: stop, backup, move work to release/v*.x, delete main
