@@ -30,7 +30,7 @@
       {
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
+        "caughtErrorsIgnorePattern": "^(?:_|err|error|e)$"
       }
     ],
     "no-console": [
@@ -78,6 +78,26 @@
       ],
       "rules": {
         "@typescript-eslint/ban-ts-comment": "off"
+      }
+    },
+    {
+      "files": [
+        "src/cli/**/*.ts",
+        "src/dev-cli/**/*.ts",
+        "src/version-management/cli/**/*.ts"
+      ],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "src/messenger/Commands/**/*.ts",
+        "src/testing/reporters/**/*.ts",
+        "src/services/messaging/example.ts"
+      ],
+      "rules": {
+        "no-console": "off"
       }
     }
   ]
