@@ -312,6 +312,7 @@ package:dev:
       when: on_success
   environment:
     name: dev-registry
+    deployment_tier: development
     url: https://gitlab.com/blueflyio/ossa/openstandardagents/-/packages
 
 # --- RC: main → <version>-rc.N to GitLab ---
@@ -345,6 +346,7 @@ package:rc:
       when: on_success
   environment:
     name: rc-registry
+    deployment_tier: staging
     url: https://gitlab.com/blueflyio/ossa/openstandardagents/-/packages
 
 # --- STABLE: Manual publish to npmjs.org ---
