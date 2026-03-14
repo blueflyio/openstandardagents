@@ -28,9 +28,10 @@
         "Role",
         "Task",
         "Workflow",
-        "Flow"
+        "Flow",
+        "Role"
       ],
-      "description": "Resource type: Agent (agentic loops), Role (IDE operator overlay), Task (deterministic steps), Workflow (composition), or Flow (streaming)"
+      "description": "Resource type: Agent (agentic loops), Task (deterministic steps), Workflow (composition), Flow (streaming), or Role (IDE/CLI behavioral overlay)"
     },
     "metadata": {
       "$ref": "#/definitions/Metadata"
