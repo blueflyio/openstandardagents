@@ -134,7 +134,7 @@ describe('OpenAPI extensions validation', () => {
     expect(
       result.errors.some(
         (error) =>
-          error.instancePath === '/paths//reviews/post/x-ossa-llm/provider' &&
+          error.instancePath === '/paths/~1reviews/post/x-ossa-llm/provider' &&
           error.keyword === 'enum'
       )
     ).toBe(true);
