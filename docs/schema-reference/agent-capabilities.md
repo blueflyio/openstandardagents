@@ -47,3 +47,4 @@ ossa validate agent.ossa.yaml
 ## Related Documentation
 
 - [defining-capabilities](../guides/defining-capabilities.md)
+

@@ -393,14 +393,16 @@ fi`
 
 # Delegate to OSSA CLI when available (set OSSA_MANIFEST to manifest path)
 if command -v ossa >/dev/null 2>&1 && [[ -n "\${OSSA_MANIFEST:-}" ]]; then
-  ossa run "\${OSSA_MANIFEST}" --tool ${cmd.name} -- "\$@"
-  exit \$?
+  ossa run "\${OSSA_MANIFEST}" --tool ${cmd.name} -- "$@"
+  exit $?
 fi
 
 # Fallback: output structured result for callers
-echo "{\"tool\": \"${cmd.name}\", \"params\": {${Object.keys(params)
-      .map((k) => `\"${k}\": \"\$${k.toUpperCase()}\"`)
-      .join(', ')}}}"
+cat <<JSON
+{"tool": "${cmd.name}", "params": {${Object.keys(params)
+      .map((k) => `"${k}": "$${k.toUpperCase()}"`)
+      .join(', ')}}}
+JSON
 exit 0
 `;
   }

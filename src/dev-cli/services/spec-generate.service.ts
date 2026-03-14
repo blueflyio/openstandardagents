@@ -6,7 +6,14 @@
  * SOLID: Single Responsibility - Spec generation only
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+} from 'fs';
 import { join } from 'path';
 import {
   SpecGenerateRequest,
@@ -119,8 +126,6 @@ export class SpecGenerateService {
     schemas: Record<string, unknown>,
     errors: string[]
   ): void {
-    const { readdirSync, statSync } = require('fs') as typeof import('fs');
-
     let entries: string[];
     try {
       entries = readdirSync(dirPath);

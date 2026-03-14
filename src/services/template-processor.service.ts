@@ -1,5 +1,6 @@
 import { injectable } from 'inversify';
 import * as fs from 'fs/promises';
+import { homedir } from 'os';
 import * as path from 'path';
 
 export interface TemplateVariables {
@@ -123,7 +124,7 @@ export class TemplateProcessorService {
    * Load the default template with prioritized lookup
    */
   async loadDefaultTemplate(): Promise<string> {
-    const home = process.env.HOME || require('os').homedir() || '';
+    const home = process.env.HOME || homedir() || '';
     const platformHome = process.env.AGENT_PLATFORM_HOME
       ? process.env.AGENT_PLATFORM_HOME
       : path.join(home, '.agent-platform');

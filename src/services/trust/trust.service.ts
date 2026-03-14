@@ -15,7 +15,6 @@ import * as ed from '@noble/ed25519';
 import { Resolver } from 'did-resolver';
 import { compactVerify, importJWK, importSPKI, jwtVerify } from 'jose';
 import { getResolver as webResolver } from 'web-did-resolver';
-// @ts-ignore — json-canonicalize is CJS
 import canonicalize from 'json-canonicalize';
 
 export interface XSignature {

@@ -3,6 +3,7 @@
  * Registers agent in workspace registry using OSSA workspace discover
  */
 
+import { existsSync } from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
 import inquirer from 'inquirer';
@@ -46,7 +47,7 @@ export async function registerWorkspaceStep(
 
     // Check if workspace exists
     const workspacePath = path.join(cwd, '.agents-workspace');
-    if (!require('fs').existsSync(workspacePath)) {
+    if (!existsSync(workspacePath)) {
       console_ui.warning(
         'No workspace found. Run `ossa workspace init` first.'
       );

@@ -2,7 +2,7 @@
  * Tool Tests
  */
 
-import { describe, expect, test, jest, beforeEach } from '@jest/globals';
+import { describe, expect, test } from '@jest/globals';
 import { contentToolDefinitions } from '../src/tools/content';
 import { entityToolDefinitions } from '../src/tools/entities';
 import { viewsToolDefinitions } from '../src/tools/views';

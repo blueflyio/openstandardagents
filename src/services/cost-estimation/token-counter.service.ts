@@ -29,7 +29,7 @@ export class TokenCounterService {
   private estimateTokens(text: string): number {
     if (!text) return 0;
     // Account for code, JSON, and technical content (lower ratio)
-    const isCodeOrTechnical = /[{}\[\]()<>]/.test(text) || /```/.test(text);
+    const isCodeOrTechnical = /[{}[]()<>]/.test(text) || /```/.test(text);
     const charsPerToken = isCodeOrTechnical ? 3 : 4;
     return Math.ceil(text.length / charsPerToken);
   }
