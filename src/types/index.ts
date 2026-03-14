@@ -77,19 +77,23 @@ export type {
 export { isOssaSkill } from './skill.js';
 export type { OssaSkill } from './skill.js';
 
-// Export Role types (v0.5 — IDE operator contexts)
+// Export Role types (v0.5 — kind: Role)
+export * from './role.js';
 export { createRoleManifest, isOssaRole } from './role.js';
 export type {
-  OssaRole,
-  RoleActivation,
-  RoleContext,
-  RoleExtension,
-  RoleHooks,
-  RoleInstructions,
-  RoleMCPServer,
-  RoleProtocols,
-  RoleSpec,
-  RoleTools,
+    OssaRole,
+    RoleActivation,
+    RoleContext,
+    RoleContextFile,
+    RoleExtension,
+    RoleHooks,
+    RoleInstructions,
+    RoleMCPConfig,
+    RoleMCPServer,
+    RoleMetadata,
+    RoleProtocols,
+    RoleSpec,
+    RoleTools
 } from './role.js';
 
 // Export MCP server manifest types
