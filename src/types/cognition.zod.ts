@@ -6,7 +6,7 @@
  * NIST SP 800-53 AU-2 audit trail for cognitive state changes.
  *
  * @module @openstandardagents/cognition
- * @version 0.4.0
+ * @version 0.5.0
  */
 
 import { z } from 'zod';
