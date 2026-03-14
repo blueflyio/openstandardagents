@@ -2,7 +2,7 @@
  * Tests for OSSA Cognition Zod Schemas
  */
 
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 import {
   ActorTypeSchema,
   CognitionEventSchema,
@@ -58,7 +58,7 @@ function makeValidSession(overrides: Record<string, unknown> = {}) {
     participants: [],
     activeHypothesisIds: [],
     alignmentCheckpoints: [],
-    wsEndpoint: 'wss://mesh.bluefly.internal/session/123/sync',
+    wsEndpoint: 'wss://mesh.blueflyagents.com/session/123/sync',
     createdAt: validDatetime,
     updatedAt: validDatetime,
     ...overrides,

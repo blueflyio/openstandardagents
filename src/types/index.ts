@@ -18,79 +18,64 @@ export type { OssaTask, RuntimeBinding, TaskSpec } from './task.js';
 // Export Workflow types (v0.3.0)
 export * from './workflow.js';
 export {
-  createStep,
-  createWorkflowManifest,
-  expr,
-  isOssaWorkflow,
+    createStep,
+    createWorkflowManifest,
+    expr,
+    isOssaWorkflow
 } from './workflow.js';
 export type { OssaWorkflow, WorkflowSpec, WorkflowStep } from './workflow.js';
 
 // Export Messaging types (v0.3.0)
 export * from './messaging.js';
 export type {
-  Command,
-  MessageEnvelope,
-  MessagingExtension,
-  PublishedChannel,
-  ReliabilityConfig,
-  RoutingRule,
-  Subscription,
+    Command,
+    MessageEnvelope,
+    MessagingExtension,
+    PublishedChannel,
+    ReliabilityConfig,
+    RoutingRule,
+    Subscription
 } from './messaging.js';
 
 // Export Identity & Adapter types (v0.3.6)
 export * from './identity.js';
 export type {
-  Adapter,
-  CredentialSource,
-  GenerationContext,
-  Principal,
+    Adapter,
+    CredentialSource,
+    GenerationContext,
+    Principal
 } from './identity.js';
 
 // Export Architect types (v0.3.6)
 export * from './architect.js';
 export type {
-  ArchitectRecommendation,
-  ArchitectureConstraint,
-  Blueprint,
-  BlueprintKind,
+    ArchitectRecommendation,
+    ArchitectureConstraint,
+    Blueprint,
+    BlueprintKind
 } from './architect.js';
 
 // Export Security Posture types (v0.5)
 export * from './security.js';
 export type {
-  AuditConfig,
-  DataClassification,
-  EgressPolicy,
-  NetworkAccessConfig,
-  NetworkProtocol,
-  ResourceLimits,
-  SandboxingConfig,
-  SandboxType,
-  SecurityCapability,
-  SecurityPosture,
-  ThreatCategory,
-  ThreatModelEntry,
-  ThreatSeverity,
+    AuditConfig,
+    DataClassification,
+    EgressPolicy,
+    NetworkAccessConfig,
+    NetworkProtocol,
+    ResourceLimits,
+    SandboxingConfig,
+    SandboxType,
+    SecurityCapability,
+    SecurityPosture,
+    ThreatCategory,
+    ThreatModelEntry,
+    ThreatSeverity
 } from './security.js';
 
 // Export Skill types (AgentSkills / OSSA skills)
 export { isOssaSkill } from './skill.js';
 export type { OssaSkill } from './skill.js';
-
-// Export Role types (v0.5 — IDE operator contexts)
-export { createRoleManifest, isOssaRole } from './role.js';
-export type {
-  OssaRole,
-  RoleActivation,
-  RoleContext,
-  RoleExtension,
-  RoleHooks,
-  RoleInstructions,
-  RoleMCPServer,
-  RoleProtocols,
-  RoleSpec,
-  RoleTools,
-} from './role.js';
 
 // Export MCP server manifest types
 export { isOssaMCPServer } from './mcp-server-manifest.js';
@@ -114,63 +99,24 @@ export type {
     Session,
 } from './cognition.zod.js';
 
-// v0.5: Protocol Declarations
+// Export Protocol Declaration types (v0.5)
 export * from './protocols.js';
 export type {
-  A2AAgentCard,
-  A2AAuthentication,
-  A2ACapabilities,
-  A2AProtocol,
-  A2ASkill,
-  ANPDiscovery,
-  ANPProtocol,
-  MCPCapabilities,
-  MCPProtocol,
-  MCPRole,
-  MCPServerConfig,
-  MCPTransport,
-  ProtocolDeclarations,
-  VerifiableCredentialRef,
+    A2AAgentCard,
+    A2AAuthentication,
+    A2ACapabilities,
+    A2AProtocol,
+    A2ASkill,
+    ANPDiscovery,
+    ANPProtocol,
+    MCPCapabilities,
+    MCPProtocol,
+    MCPRole,
+    MCPServerConfig,
+    MCPTransport,
+    ProtocolDeclarations,
+    VerifiableCredentialRef
 } from './protocols.js';
-
-/**
- * Execution Economics Types (v0.5.1)
- * Portable execution intent and token governance
- */
-export interface ExecutionProfile {
-  id: string;
-  intent_class: 'micro-audit' | 'fast-route' | 'balanced-work' | 'deep-reason' | 'long-context' | 'strict-structured' | 'human-gated';
-  latency_sla_ms?: number;
-  max_cost_usd?: number;
-  max_input_tokens?: number;
-  max_output_tokens?: number;
-  max_reasoning_tokens?: number;
-  preferred_modes?: string[];
-  fallback_chain?: string[];
-  compression_policy?: 'none' | 'extractive' | 'semantic-brief' | 'schema-projection' | 'evidence-only' | 'risk-first' | 'diff-only';
-  cache_policy?: 'none' | 'content-addressed' | 'ttl';
-  provenance_mode?: 'relaxed' | 'strict';
-}
-
-export interface ContextPack {
-  id: string;
-  version: string;
-  description?: string;
-  token_size?: number;
-  content_hash?: string;
-  trust_score?: number;
-  permission_scope?: string[];
-}
-
-export interface ReplayPacket {
-  compute_tokens: number;
-  context_tokens: number;
-  execution_profile_id: string;
-  context_pack_hashes?: string[];
-  policy_decisions?: Record<string, unknown>;
-  failure_class?: string;
-}
-
 
 /**
  * Agent Taxonomy Types (v0.4.4+)
@@ -767,15 +713,6 @@ export interface OssaAgent {
     team?: TeamDefinition;
     /** Child agents for delegation (v0.4.6+) */
     subagents?: SubagentDefinition[];
-    /** Execution economics (v0.5.1) */
-    economics?: {
-      execution_profile?: string;
-      context_packs?: string[];
-      token_sovereignty?: {
-        tokenization_boundary?: string;
-        context_retention?: string;
-      };
-    };
   };
   // v0.5: Security Posture
   security?: SecurityPosture;
@@ -806,8 +743,6 @@ export interface AgentsMdSection {
   enabled?: boolean;
   source?: string;
   custom?: string;
-  append?: string;
-  prepend?: string;
   title_format?: string;
 }
 
