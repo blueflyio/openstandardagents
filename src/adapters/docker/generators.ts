@@ -238,7 +238,7 @@ export class DockerComposeGenerator {
       environment: {
         POSTGRES_DB: 'agent_db',
         POSTGRES_USER: 'agent',
-        POSTGRES_PASSWORD: 'development',
+        POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:-development}',
       },
       ports: ['5432:5432'],
       volumes: ['postgres-data:/var/lib/postgresql/data'],
