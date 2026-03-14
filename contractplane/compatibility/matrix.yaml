@@ -1,0 +1,109 @@
+apiVersion: contractplane/v0.1
+kind: CompatibilityMatrix
+metadata:
+  name: contractplane-compatibility-matrix
+  version: 0.1.0
+profiles:
+  - id: cloud-managed-v0.5
+    status: active
+    deploymentMode: cloud
+    contractplaneVersion: 0.1.x
+    ossaVersions:
+      - 0.5.x
+    duadpVersions:
+      - 0.1.x
+    requiredProviders:
+      - contractplane-core
+      - ossa-spec
+      - duadp-protocol
+      - compliance-engine
+      - cedar-policies
+      - agent-tracer
+      - agent-mesh
+      - agent-protocol
+      - workflow-engine
+      - api-schema-registry
+      - gkg
+      - gitlab-ci-components
+      - oracle-production-authority
+    requiredPolicies:
+      - contractplane/policy/release-gates/trace-coverage.yaml
+    requiredWorkflows:
+      - contract-publish
+      - compatibility-check
+      - policy-decision
+      - did-resolution
+      - attestation-verify
+      - release-promotion
+      - trust-posture-update
+    releaseEvidenceProfile: contractplane/default
+    notes: Managed SaaS profile with GitLab as change authority and Oracle as production authority.
+
+  - id: sovereign-managed-v0.5
+    status: planned
+    deploymentMode: sovereign-managed
+    contractplaneVersion: 0.1.x
+    ossaVersions:
+      - 0.5.x
+    duadpVersions:
+      - 0.1.x
+    requiredProviders:
+      - contractplane-core
+      - ossa-spec
+      - duadp-protocol
+      - compliance-engine
+      - cedar-policies
+      - agent-tracer
+      - agent-mesh
+      - agent-protocol
+      - workflow-engine
+      - api-schema-registry
+      - gkg
+      - gitlab-ci-components
+      - iac
+    requiredPolicies:
+      - contractplane/policy/release-gates/trace-coverage.yaml
+    requiredWorkflows:
+      - contract-publish
+      - compatibility-check
+      - policy-decision
+      - did-resolution
+      - attestation-verify
+      - release-promotion
+      - trust-posture-update
+    releaseEvidenceProfile: contractplane/default
+    notes: Customer-operated environment with Bluefly-managed policy and release logic.
+
+  - id: private-self-hosted-v0.5
+    status: planned
+    deploymentMode: private-self-hosted
+    contractplaneVersion: 0.1.x
+    ossaVersions:
+      - 0.5.x
+    duadpVersions:
+      - 0.1.x
+    requiredProviders:
+      - contractplane-core
+      - ossa-spec
+      - duadp-protocol
+      - compliance-engine
+      - cedar-policies
+      - agent-tracer
+      - agent-mesh
+      - agent-protocol
+      - workflow-engine
+      - api-schema-registry
+      - gkg
+      - iac
+    requiredPolicies:
+      - contractplane/policy/release-gates/trace-coverage.yaml
+    requiredWorkflows:
+      - contract-publish
+      - compatibility-check
+      - policy-decision
+      - did-resolution
+      - attestation-verify
+      - release-promotion
+      - trust-posture-update
+    releaseEvidenceProfile: contractplane/default
+    notes: Fully customer-operated deployment with local survivability and equivalent evidence requirements.

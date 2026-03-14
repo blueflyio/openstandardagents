@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contractplane/trace/envelope/trace-context.schema.json",
+  "title": "ContractPlane Trace Context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "traceId",
+    "spanId",
+    "workflowId",
+    "environment"
+  ],
+  "properties": {
+    "traceId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "spanId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16}$"
+    },
+    "parentSpanId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16}$"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflowId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "subjectRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenantId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "local",
+        "development",
+        "staging",
+        "production",
+        "sovereign",
+        "private"
+      ]
+    }
+  }
+}

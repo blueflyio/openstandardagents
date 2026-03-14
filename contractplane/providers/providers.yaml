@@ -1,0 +1,537 @@
+apiVersion: contractplane/v0.1
+kind: ProviderRegistry
+metadata:
+  name: contractplane-provider-registry
+  version: 0.1.0
+  sourceOfTruth: gitlab
+  owner: Bluefly.io ContractPlane
+providers:
+  - id: contractplane-core
+    name: ContractPlane Core
+    layer: product
+    status: active
+    description: Control-plane foundation embedded in the OSSA repository.
+    interfaceType: repository
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: ContractPlane
+      repo: blueflyio/ossa/openstandardagents
+      path: /
+    supportedVersions:
+      - 0.5.x
+    interfaces:
+      - id: ossa-cli
+        name: OSSA CLI
+        kind: cli
+        contract: Manifest lifecycle entrypoint
+        path: bin/ossa
+      - id: ossa-mcp-server
+        name: OSSA MCP Server
+        kind: mcp
+        contract: MCP control surface for manifest validation and generation
+        path: src/mcp-server/index.ts
+      - id: contractplane-provider-registry
+        name: Provider Registry
+        kind: schema
+        contract: Machine-readable ownership and provider metadata
+        path: contractplane/providers/providers.yaml
+      - id: contractplane-trace-envelope
+        name: Trace Evidence Envelope
+        kind: schema
+        contract: Append-only trace and evidence model
+        path: contractplane/trace/envelope/trace-event.schema.json
+    breakingChangeApprovers:
+      - role: product-owner
+        team: ContractPlane
+      - role: architecture
+        team: Platform Architecture
+    dependencies:
+      - ossa-spec
+      - duadp-protocol
+      - compliance-engine
+      - agent-tracer
+      - agent-mesh
+      - agent-protocol
+      - gitlab-ci-components
+      - oracle-production-authority
+    deprecation:
+      status: not-planned
+
+  - id: ossa-spec
+    name: OSSA Specification
+    layer: standard
+    status: active
+    description: Versioned manifest schema, OpenAPI extensions, and contract definitions.
+    interfaceType: schema
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: OSSA Contributors
+      team: Specification
+      repo: blueflyio/ossa/openstandardagents
+      path: /spec
+    supportedVersions:
+      - 0.5.x
+    interfaces:
+      - id: ossa-agent-schema
+        name: OSSA Agent Schema
+        kind: json-schema
+        contract: Canonical agent manifest definition
+        path: spec/v0.5/agent.schema.json
+      - id: ossa-openapi-extensions
+        name: OSSA OpenAPI Extensions
+        kind: json-schema
+        contract: API-first OSSA extension contract
+        path: spec/extensions/openapi/ossa-openapi-extensions.schema.json
+    breakingChangeApprovers:
+      - role: spec-editor
+        team: OSSA Governance
+    dependencies: []
+    deprecation:
+      status: not-planned
+
+  - id: duadp-protocol
+    name: DUADP Protocol
+    layer: protocol
+    status: planned
+    description: Discovery and federation protocol layer for agent identity and routing.
+    interfaceType: protocol
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Protocols
+      repo: blueflyio/duadp
+      path: /
+    supportedVersions:
+      - 0.1.x
+    interfaces:
+      - id: duadp-discovery
+        name: DUADP Discovery
+        kind: protocol
+        contract: DID and discovery resolution surface
+        url: https://duadp.org
+    breakingChangeApprovers:
+      - role: protocol-owner
+        team: Protocols
+    dependencies:
+      - ossa-spec
+    deprecation:
+      status: not-planned
+
+  - id: agent-buildkit
+    name: Agent BuildKit
+    layer: product
+    status: active
+    description: Operator CLI and workflow bootstrap layer used by platform teams.
+    interfaceType: cli
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Developer Platform
+      repo: blueflyio/agent-platform/agent-buildkit
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: buildkit-cli
+        name: BuildKit CLI
+        kind: cli
+        contract: Operational workflows and validation entrypoint
+        url: https://gitlab.com/blueflyio/agent-platform/agent-buildkit
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Developer Platform
+    dependencies:
+      - contractplane-core
+      - gitlab-ci-components
+    deprecation:
+      status: not-planned
+
+  - id: platform-agents
+    name: Platform Agents
+    layer: product
+    status: active
+    description: Agent manifest catalog and packaged platform agent definitions.
+    interfaceType: repository
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Agent Platform
+      repo: blueflyio/platform-agents
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: platform-agents-catalog
+        name: Platform Agent Catalog
+        kind: catalog
+        contract: Operator-managed manifest inventory
+        url: https://gitlab.com/blueflyio/platform-agents
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Agent Platform
+    dependencies:
+      - ossa-spec
+      - contractplane-core
+    deprecation:
+      status: not-planned
+
+  - id: compliance-engine
+    name: Compliance Engine
+    layer: product
+    status: active
+    description: Policy evaluation, compliance checking, and quality gate execution.
+    interfaceType: service
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Trust and Governance
+      repo: blueflyio/compliance-engine
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: compliance-api
+        name: Compliance API
+        kind: http-api
+        contract: Authorization, compliance, and quality-gate evaluation
+        path: openapi/reference-implementations/compliance-agent-api.openapi.yaml
+    breakingChangeApprovers:
+      - role: policy-owner
+        team: Trust and Governance
+      - role: architecture
+        team: Platform Architecture
+    dependencies:
+      - cedar-policies
+      - ossa-spec
+    deprecation:
+      status: not-planned
+
+  - id: cedar-policies
+    name: Cedar Policies
+    layer: standard
+    status: active
+    description: Shared policy pack repository for Cedar-based authorization and governance logic.
+    interfaceType: policy-pack
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Trust and Governance
+      repo: blueflyio/cedar-policies
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: cedar-policy-pack
+        name: Cedar Policy Pack
+        kind: policy-pack
+        contract: Portable policy definitions for governance evaluation
+        url: https://gitlab.com/blueflyio/cedar-policies
+    breakingChangeApprovers:
+      - role: policy-owner
+        team: Trust and Governance
+    dependencies: []
+    deprecation:
+      status: not-planned
+
+  - id: agent-tracer
+    name: Agent Tracer
+    layer: product
+    status: active
+    description: Trace, telemetry, and evidence emission infrastructure for agent workflows.
+    interfaceType: service
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Observability
+      repo: blueflyio/agent-tracer
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: otel-ingest
+        name: Trace Ingest API
+        kind: otlp
+        contract: Trace and evidence submission endpoint
+        url: https://gitlab.com/blueflyio/agent-tracer
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Observability
+    dependencies:
+      - contractplane-core
+    deprecation:
+      status: not-planned
+
+  - id: agent-mesh
+    name: Agent Mesh
+    layer: protocol
+    status: active
+    description: Agent-to-agent communication, routing, and discovery-adjacent execution fabric.
+    interfaceType: service
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Runtime Fabric
+      repo: blueflyio/agent-mesh
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: agent-mesh-api
+        name: Agent Mesh API
+        kind: http-api
+        contract: Agent registration and routing
+        url: https://gitlab.com/blueflyio/agent-mesh
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Runtime Fabric
+    dependencies:
+      - duadp-protocol
+      - agent-protocol
+    deprecation:
+      status: not-planned
+
+  - id: agent-protocol
+    name: Agent Protocol
+    layer: protocol
+    status: active
+    description: Registration and protocol adapter layer for agent interaction surfaces.
+    interfaceType: service
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Runtime Fabric
+      repo: blueflyio/agent-protocol
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: agent-registration-api
+        name: Agent Registration API
+        kind: http-api
+        contract: Registry registration and discovery API
+        url: https://gitlab.com/blueflyio/agent-protocol
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Runtime Fabric
+    dependencies:
+      - duadp-protocol
+      - ossa-spec
+    deprecation:
+      status: not-planned
+
+  - id: workflow-engine
+    name: Workflow Engine
+    layer: product
+    status: active
+    description: Workflow execution and state coordination surface for orchestrated control-plane actions.
+    interfaceType: service
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Orchestration
+      repo: blueflyio/workflow-engine
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: workflow-api
+        name: Workflow API
+        kind: http-api
+        contract: Workflow execution and state transitions
+        url: https://gitlab.com/blueflyio/workflow-engine
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Orchestration
+    dependencies:
+      - contractplane-core
+      - agent-tracer
+    deprecation:
+      status: not-planned
+
+  - id: api-schema-registry
+    name: API Schema Registry
+    layer: product
+    status: active
+    description: Registry for versioned API and schema contracts.
+    interfaceType: repository
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Platform Architecture
+      repo: blueflyio/api-schema-registry
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: schema-registry
+        name: Schema Registry
+        kind: registry
+        contract: Versioned contract storage for APIs and schemas
+        url: https://gitlab.com/blueflyio/api-schema-registry
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Platform Architecture
+    dependencies:
+      - ossa-spec
+    deprecation:
+      status: not-planned
+
+  - id: gkg
+    name: Global Knowledge Graph
+    layer: product
+    status: active
+    description: Dependency, entity, and impact graph surface for topology-aware decisions.
+    interfaceType: service
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Knowledge Systems
+      repo: blueflyio/gkg
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: gkg-api
+        name: GKG API
+        kind: graph-api
+        contract: Dependency graph and semantic lookup
+        url: https://gitlab.com/blueflyio/gkg
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Knowledge Systems
+    dependencies:
+      - contractplane-core
+    deprecation:
+      status: not-planned
+
+  - id: gitlab-ci-components
+    name: GitLab CI Components
+    layer: product
+    status: active
+    description: Shared GitLab CI component library used for contract and release gates.
+    interfaceType: ci-component
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Developer Platform
+      repo: blueflyio/gitlab_components
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: gitlab-components
+        name: GitLab CI Component Catalog
+        kind: ci-component
+        contract: Reusable validation and release pipeline units
+        url: https://gitlab.com/blueflyio/gitlab_components
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Developer Platform
+    dependencies:
+      - contractplane-core
+    deprecation:
+      status: not-planned
+
+  - id: iac
+    name: Infrastructure as Code
+    layer: product
+    status: active
+    description: Deployment kit and environment provisioning layer for managed and private installs.
+    interfaceType: infrastructure
+    deploymentModes:
+      - cloud
+      - sovereign-managed
+      - private-self-hosted
+    owner:
+      company: Bluefly.io
+      team: Infrastructure
+      repo: blueflyio/iac
+      path: /
+    supportedVersions:
+      - 0.x
+    interfaces:
+      - id: iac-catalog
+        name: Infrastructure Catalog
+        kind: infrastructure
+        contract: Deployable infrastructure blueprints
+        url: https://gitlab.com/blueflyio/iac
+    breakingChangeApprovers:
+      - role: maintainer
+        team: Infrastructure
+    dependencies:
+      - contractplane-core
+    deprecation:
+      status: not-planned
+
+  - id: oracle-production-authority
+    name: Oracle Production Authority
+    layer: infrastructure
+    status: active
+    description: Managed production authority for Bluefly-operated cloud deployments.
+    interfaceType: infrastructure
+    deploymentModes:
+      - cloud
+    owner:
+      company: Bluefly.io
+      team: Infrastructure
+      repo: blueflyio/iac
+      path: /
+    supportedVersions:
+      - managed
+    interfaces:
+      - id: oracle-runtime-authority
+        name: Oracle Runtime Authority
+        kind: infrastructure
+        contract: Production approval and runtime authority for managed promotion
+        path: infra
+    breakingChangeApprovers:
+      - role: infrastructure-owner
+        team: Infrastructure
+    dependencies:
+      - iac
+      - contractplane-core
+    deprecation:
+      status: not-planned

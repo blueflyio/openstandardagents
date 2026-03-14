@@ -129,6 +129,7 @@
     "bin/",
     "examples/",
     "openapi/",
+    "contractplane/",
     "schemas/",
     "templates/",
     ".version.json",
@@ -186,7 +187,7 @@
     "quality": "npm run typecheck && npm run format:check",
     "quality:fix": "npm run format",
     "// VALIDATION": "",
-    "validate": "npm run validate:no-symlinks && npm run validate:schema && npm run validate:openapi && npm run validate:examples",
+    "validate": "npm run validate:no-symlinks && npm run validate:schema && npm run validate:contractplane && npm run validate:openapi && npm run validate:examples",
     "validate:all": "npm run validate && npm run validate:sdks",
     "validate:sdks": "npm run validate:sdk:typescript && npm run validate:sdk:python",
     "validate:sdk:typescript": "cd src/sdks/typescript && npm install && npm run build && npm run typecheck",
@@ -238,9 +239,10 @@
     "validate:deps": "depcheck --ignore-dirs=examples --ignores='@anthropic-ai/claude-agent-sdk,@langchain/openai,@openai/agents,@temporalio/activity,@temporalio/workflow,pino-pretty,readline,@types/*,ts-jest,eslint*,prettier*,lefthook,jest*,vitest,semantic-release*,@semantic-release/*,keep-a-changelog,jest-junit,publint,conventional-changelog-conventionalcommits,ajv-cli,json-schema-to-typescript,json-schema-to-zod,ts-node,@playwright/test,@langchain/anthropic,@langchain/core,langchain,agent-browser,@ai-sdk/anthropic,@ai-sdk/google'",
     "validate:package": "publint",
     "publish:dry-run": "npm publish --dry-run",
-    "release:check": "npm run typecheck && npm run test:unit && npm run validate:schema && publint",
+    "release:check": "npm run typecheck && npm run test:unit && npm run validate:schema && npm run validate:contractplane && publint",
     "release:semantic": "npx semantic-release",
-    "release:semantic:dry": "npx semantic-release --dry-run"
+    "release:semantic:dry": "npx semantic-release --dry-run",
+    "validate:contractplane": "tsx src/tools/validation/validate-contractplane.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.58",
