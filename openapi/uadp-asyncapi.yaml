@@ -198,6 +198,8 @@ components:
   parameters:
     AgentIdParam:
       description: Unique agent identifier (DNS-1123 subdomain format)
+      examples:
+        - agent-123
 
   messages:
     AgentRegisteredMessage:
@@ -224,7 +226,7 @@ components:
               type: Ed25519
               value: "base64encodedValue=="
               publicKey: "base64encodedPublicKey=="
-              issuer: "did:web:example.com:compliance-scanner"
+              issuer: "did:web:agents.bluefly.io:compliance-scanner"
               timestamp: '2026-03-02T23:00:00Z'
 
     AgentUpdatedMessage:
