@@ -1,6 +1,6 @@
 {
   "name": "@bluefly/openstandardagents",
-  "version": "0.5.1",
+  "version": "0.5.0",
   "exports": {
     "./schema": "./spec/v0.5/agent.schema.json",
     "./schema/v0.4": "./spec/v0.4/agent.schema.json",
@@ -74,11 +74,6 @@
       "types": "./dist/services/trust/trust.service.d.ts",
       "import": "./dist/services/trust/trust.service.js",
       "require": "./dist/services/trust/trust.service.js"
-    },
-    "./workspace-validate": {
-      "types": "./dist/cli/workspace-validate.d.ts",
-      "import": "./dist/cli/workspace-validate.js",
-      "require": "./dist/cli/workspace-validate.js"
     }
   },
   "description": "OSSA - Open Standard for Software Agents. Infrastructure bridge between agent protocols (MCP, A2A) and deployment platforms. Define once in YAML, export to 9+ platforms (Docker, Kubernetes, LangChain, CrewAI, Claude Skills, etc.).",
@@ -120,7 +115,6 @@
   },
   "files": [
     "dist/",
-    "!dist/dev-cli/",
     "!dist/sdks/python-generator/",
     "!dist/sdks/typescript/",
     "!dist/**/*.js.map",
@@ -162,7 +156,8 @@
     "// TESTING": "",
     "pretest": "npm run build",
     "test": "jest",
-    "test:unit": "jest tests/unit --forceExit",
+    "test:unit": "jest tests/unit",
+    "test:unit:detect-open-handles": "jest tests/unit --runInBand --detectOpenHandles",
     "test:integration": "jest tests/integration",
     "test:e2e": "jest tests/e2e --passWithNoTests",
     "test:smoke": "jest tests/e2e --testPathPattern=smoke.spec.ts --runInBand --forceExit",
@@ -174,7 +169,7 @@
     "test:mutation:ci": "stryker run --logLevel error",
     "test:watch": "jest --watch",
     "test:ci": "jest --ci --coverage --reporters=default --reporters=jest-junit",
-    "test:mcp": "vitest run src/mcp-server/__tests__/mcp-server.spec.ts",
+    "test:mcp": "npm run build && vitest run src/mcp-server/__tests__/mcp-server.spec.ts",
     "test:mcp:watch": "vitest watch src/mcp-server/__tests__/mcp-server.spec.ts",
     "ci:validate": "npm run build:clean && npm run quality && npm run test:unit && npm run test:smoke && npm run validate:all",
     "ci:validate:fast": "npm run typecheck && npm run test:unit && npm run validate:schema",
@@ -192,24 +187,24 @@
     "validate:sdks": "npm run validate:sdk:typescript && npm run validate:sdk:python",
     "validate:sdk:typescript": "cd src/sdks/typescript && npm install && npm run build && npm run typecheck",
     "validate:sdk:python": "cd src/sdks/python && python -m pip install --quiet -e . && python -m pytest tests/ -v || true",
-    "validate:schema": "npx ajv-cli compile -s $(node -p \"require('./.version.json').spec_path\")/$(node -p \"require('./.version.json').schema_file\") -r $(node -p \"require('./.version.json').spec_path\")/extensions/kagent/kagent.schema.json -r $(node -p \"require('./.version.json').spec_path\")/extensions/mcp/mcp.schema.json -r $(node -p \"require('./.version.json').spec_path\")/extensions/a2a/a2a.schema.json -r $(node -p \"require('./.version.json').spec_path\")/extensions/langchain/langchain.schema.json -r $(node -p \"require('./.version.json').spec_path\")/extensions/langgraph/langgraph.schema.json -r $(node -p \"require('./.version.json').spec_path\")/extensions/ag2/ag2.schema.json -r $(node -p \"require('./.version.json').spec_path\")/extensions/crewai/crewai.schema.json -r spec/extensions/emotion.schema.json --strict=false --allow-union-types",
-    "validate:manifest": "npx ajv-cli validate -s $(node -p \"require('./.version.json').spec_path\")/$(node -p \"require('./.version.json').schema_file\") --strict=false --allow-union-types -d",
+    "validate:schema": "tsx src/tools/validation/validate-schema.ts",
+    "validate:manifest": "tsx src/tools/validation/validate-manifest.ts",
     "validate:examples": "tsx src/tools/validation/validate-examples.ts",
     "validate:versions": "tsx src/tools/validate-versions.ts",
     "fix:versions": "tsx src/tools/fix-versions.ts",
     "validate:power": "tsx src/tools/validation/validate-ossa.ts",
-    "validate:openapi": "spectral lint openapi/**/*.yaml --ruleset .spectral.yml 2>/dev/null || spectral lint openapi/**/*.yaml",
+    "validate:openapi": "tsx src/tools/validation/openapi-validate-all.ts",
     "validate:openapi:ossa": "tsx src/tools/validation/validate-openapi-extensions.ts",
     "validate:no-symlinks": "tsx src/tools/validate-no-symlinks.ts",
     "// VERSION MANAGEMENT (via ossa-dev CLI - single source of truth)": "",
-    "version:release": "tsx src/dev-cli/src/index.ts version release",
-    "version:validate": "tsx src/dev-cli/src/index.ts version validate",
-    "version:sync": "tsx src/dev-cli/src/index.ts version sync",
-    "version:detect": "tsx src/dev-cli/src/index.ts version detect",
-    "version:audit": "tsx src/dev-cli/src/index.ts version audit",
+    "version:release": "tsx src/dev-cli/index.ts version release",
+    "version:validate": "tsx src/dev-cli/index.ts version validate",
+    "version:sync": "tsx src/dev-cli/index.ts version sync",
+    "version:detect": "tsx src/dev-cli/index.ts version detect",
+    "version:audit": "tsx src/dev-cli/index.ts version audit",
     "// INFRASTRUCTURE (deploy tooling out of scope for OSSA)": "",
-    "env:list": "tsx src/dev-cli/src/index.ts env-cleanup --list",
-    "env:cleanup": "tsx src/dev-cli/src/index.ts env-cleanup --stop-stuck",
+    "env:list": "tsx src/dev-cli/index.ts env-cleanup --list",
+    "env:cleanup": "tsx src/dev-cli/index.ts env-cleanup --stop-stuck",
     "// DOCUMENTATION": "",
     "wiki:publish": "node .gitlab/wiki-publish.cjs",
     "docs:process": "tsx src/tools/docs/process-doc-templates.ts",
@@ -236,7 +231,7 @@
     "postinstall": "node bin/postinstall || true",
     "// RELEASE & PUBLISH": "",
     "prepublishOnly": "publint && npm run test:unit && npm run build",
-    "validate:deps": "depcheck --ignore-dirs=examples --ignores='@anthropic-ai/claude-agent-sdk,@langchain/openai,@openai/agents,@temporalio/activity,@temporalio/workflow,pino-pretty,readline,@types/*,ts-jest,eslint*,prettier*,lefthook,jest*,vitest,semantic-release*,@semantic-release/*,keep-a-changelog,jest-junit,publint,conventional-changelog-conventionalcommits,ajv-cli,json-schema-to-typescript,json-schema-to-zod,ts-node,@playwright/test,@langchain/anthropic,@langchain/core,langchain,agent-browser,@ai-sdk/anthropic,@ai-sdk/google'",
+    "validate:deps": "depcheck --ignore-dirs=examples --ignores='@anthropic-ai/claude-agent-sdk,@langchain/openai,@openai/agents,@temporalio/activity,@temporalio/workflow,pino-pretty,readline,@types/*,ts-jest,eslint*,prettier*,lefthook,jest*,vitest,semantic-release*,@semantic-release/*,keep-a-changelog,jest-junit,publint,conventional-changelog-conventionalcommits,ajv-cli,json-schema-to-typescript,json-schema-to-zod,ts-node,@playwright/test,@langchain/anthropic,@langchain/core,langchain'",
     "validate:package": "publint",
     "publish:dry-run": "npm publish --dry-run",
     "release:check": "npm run typecheck && npm run test:unit && npm run validate:schema && npm run validate:contractplane && publint",
@@ -245,13 +240,9 @@
     "validate:contractplane": "tsx src/tools/validation/validate-contractplane.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.58",
-    "@ai-sdk/google": "^3.0.43",
-    "@ai-sdk/openai": "^3.0.41",
     "@anthropic-ai/claude-agent-sdk": "^0.2.50",
     "@anthropic-ai/sdk": "^0.71.0",
     "@aws-sdk/client-bedrock-runtime": "^3.955.0",
-    "@better-openclaw/core": "^1.0.30",
     "@cedar-policy/cedar-wasm": "^4.9.1",
     "@gitbeaker/node": "^35.8.1",
     "@gitbeaker/rest": "^43.8.0",
@@ -280,8 +271,6 @@
     "@temporalio/workflow": "^1.11.3",
     "@types/tar": "^6.1.13",
     "@types/ws": "^8.18.1",
-    "agent-browser": "^0.20.11",
-    "ai": "^6.0.116",
     "ajv": "^8.12.0",
     "ajv-formats": "^3.0.1",
     "axios": "^1.12.2",
@@ -307,19 +296,15 @@
     "pino": "^10.3.0",
     "pino-pretty": "^13.1.3",
     "prom-client": "^15.1.3",
-    "proxy-agent": "^7.0.0",
     "readline": "^1.3.0",
     "reflect-metadata": "^0.2.2",
     "semver": "^7.7.3",
     "tar": "^7.5.11",
-    "twig": "^2.0.0",
-    "twig-drupal-filters": "^3.2.0",
-    "universal-user-agent": "^7.0.3",
-    "uuid": "^11.1.0",
+    "uuid": "^11.0.5",
     "web-did-resolver": "^2.0.32",
     "ws": "^8.19.0",
     "yaml": "^2.3.0",
-    "zod": "^4.3.6"
+    "zod": "^4.1.11"
   },
   "devDependencies": {
     "@bluefly/duadp": "^0.1.4",
@@ -329,7 +314,6 @@
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/gitlab": "^13.2.9",
-    "@stoplight/spectral-cli": "^6.15.0",
     "@types/express": "^4.17.21",
     "@types/gradient-string": "^1.1.6",
     "@types/inquirer": "^9.0.9",
@@ -340,10 +324,8 @@
     "@types/pg": "^8.15.5",
     "@types/redis": "^4.0.10",
     "@types/semver": "^7.7.1",
-    "@types/twig": "^1.12.17",
     "@typescript-eslint/eslint-plugin": "^8.48.0",
     "@typescript-eslint/parser": "^8.48.0",
-    "ajv-cli": "^5.0.0",
     "conventional-changelog-conventionalcommits": "^9.2.0",
     "depcheck": "^1.4.7",
     "eslint": "^8.57.1",
@@ -362,7 +344,7 @@
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "vitest": "^2.1.8"
+    "vitest": "^4.1.0"
   },
   "optionalDependencies": {
     "nodemailer": "^8.0.2"
@@ -377,10 +359,19 @@
   },
   "overrides": {
     "@hono/node-server": "^1.19.10",
+    "@eslint/eslintrc": {
+      "ajv": "^6.14.0"
+    },
     "express-rate-limit": "^8.2.2",
+    "eslint": {
+      "ajv": "^6.14.0"
+    },
     "hono": "^4.12.7",
     "langsmith": "^0.4.6",
     "fast-xml-parser": "^5.3.8",
+    "flatted": "^3.4.1",
+    "npm": "^11.11.1",
+    "undici": "^7.24.3",
     "@langchain/anthropic": {
       "fast-xml-parser": "^4.5.4"
     }

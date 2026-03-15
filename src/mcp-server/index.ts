@@ -1344,6 +1344,11 @@ async function handlePublish(args: Record<string, unknown>) {
       local_publish: localResult,
       message:
         'Published to local registry. Set REGISTRY_URL for remote publish.',
+      next_steps: [
+        'Set REGISTRY_URL or AGENT_REGISTRY_URL environment variable',
+        `Re-run ossa_publish with manifest path: ${manifestPath}`,
+        'Or install arctl for remote publishing: npm install -g @agentregistry/arctl',
+      ],
     });
   }
 

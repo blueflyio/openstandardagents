@@ -1,51 +1,68 @@
 #!/usr/bin/env node
-/**
- * Validate schema using current version from package.json
- *
- * Follows OpenAPI-first, DRY, and type-safe principles.
- * Uses Zod for validation and shared utilities.
- */
 
-import { join } from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import { getCurrentVersion, getSchemaPath } from './lib/version.js';
-import { requireFile } from './lib/file-ops.js';
-import { execCommand } from './lib/exec.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = join(__dirname, '..');
+interface VersionConfig {
+  spec_path: string;
+  schema_file: string;
+}
 
-async function main() {
-  try {
-    // Get version with validation
-    const version = getCurrentVersion();
-    console.log(`📦 Current version: ${version}`);
+function loadJson<T>(filePath: string): T {
+  return JSON.parse(readFileSync(filePath, 'utf-8')) as T;
+}
 
-    // Build schema path
-    const schemaPath = join(ROOT, getSchemaPath(version));
-
-    // Validate schema exists
-    requireFile(schemaPath, `Schema not found at ${schemaPath}`);
-    console.log(`📄 Validating schema: ${schemaPath}`);
-
-    // Get additional args
-    const args = process.argv.slice(2);
-    // Use ajv-cli compile to validate schema syntax (no data file needed)
-    // --strict=false allows unknown formats like "uri"
-    const command = `npx ajv-cli compile -s ${schemaPath} --strict=false ${args.join(' ')}`;
-
-    // Run validation
-    execCommand(command, { stdio: 'inherit' });
-    console.log('✅ Schema validation passed');
-  } catch (error) {
-    console.error(
-      '❌ Error:',
-      error instanceof Error ? error.message : String(error)
-    );
-    process.exit(1);
+function requireFile(filePath: string): void {
+  if (!existsSync(filePath)) {
+    throw new Error(`Required file not found: ${filePath}`);
   }
 }
 
-main();
+function main(): void {
+  const rootDir = process.cwd();
+  const versionConfig = loadJson<VersionConfig>(
+    resolve(rootDir, '.version.json')
+  );
+  const specDir = resolve(rootDir, versionConfig.spec_path);
+  const schemaPath = resolve(specDir, versionConfig.schema_file);
+  const referencedSchemas = [
+    'extensions/kagent/kagent.schema.json',
+    'extensions/mcp/mcp.schema.json',
+    'extensions/a2a/a2a.schema.json',
+    'extensions/langchain/langchain.schema.json',
+    'extensions/langgraph/langgraph.schema.json',
+    'extensions/ag2/ag2.schema.json',
+    'extensions/crewai/crewai.schema.json',
+  ].map((relativePath) => resolve(specDir, relativePath));
+
+  requireFile(schemaPath);
+  referencedSchemas.forEach(requireFile);
+
+  const ajv = new Ajv({
+    allErrors: true,
+    strict: false,
+    validateFormats: true,
+    allowUnionTypes: true,
+  });
+  addFormats(ajv);
+
+  for (const refPath of referencedSchemas) {
+    ajv.addSchema(loadJson<Record<string, unknown>>(refPath));
+  }
+
+  ajv.compile(loadJson<Record<string, unknown>>(schemaPath));
+
+  console.log(`✅ Schema validation passed: ${schemaPath}`);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(
+    '❌ Error:',
+    error instanceof Error ? error.message : String(error)
+  );
+  process.exit(1);
+}

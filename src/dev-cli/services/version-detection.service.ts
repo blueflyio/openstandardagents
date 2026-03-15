@@ -71,7 +71,7 @@ export class VersionDetectionService {
     // Use minor version for spec_path (e.g., spec/v0.3 for all 0.3.x versions)
     const minorVersion = this.extractMinorVersion(current);
     const spec_path = `spec/v${minorVersion}`;
-    const schema_file = `ossa-${spec_version}.schema.json`;
+    const schema_file = 'agent.schema.json';
 
     const versionInfo: VersionInfo = {
       current,
@@ -104,8 +104,8 @@ export class VersionDetectionService {
         config = {
           current: '0.0.0',
           spec_version: '0.0.0',
-          spec_path: 'spec/v0.0.0',
-          schema_file: 'ossa-0.0.0.schema.json',
+          spec_path: 'spec/v0.0',
+          schema_file: 'agent.schema.json',
         };
       }
     } else {
@@ -113,8 +113,8 @@ export class VersionDetectionService {
       config = {
         current: '0.0.0',
         spec_version: '0.0.0',
-        spec_path: 'spec/v0.0.0',
-        schema_file: 'ossa-0.0.0.schema.json',
+        spec_path: 'spec/v0.0',
+        schema_file: 'agent.schema.json',
       };
     }
 

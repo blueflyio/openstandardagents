@@ -23,22 +23,22 @@ workflowCommand
       {
         number: 1,
         description: 'Run version audit to find hardcoded versions',
-        command: 'ossa-dev version:audit --fix',
+        command: 'ossa-dev version audit --fix',
       },
       {
         number: 2,
         description: 'Release new version (one command)',
-        command: 'ossa-dev version:release patch|minor|major',
+        command: 'ossa-dev version release patch|minor|major',
       },
       {
         number: 3,
         description: 'Validate version consistency',
-        command: 'ossa-dev version:validate',
+        command: 'ossa-dev version validate',
       },
       {
         number: 4,
         description: 'Generate spec from source (CI will do this)',
-        command: 'ossa-dev spec:generate',
+        command: 'ossa-dev spec generate',
         optional: true,
       },
       {
@@ -80,17 +80,17 @@ workflowCommand
       {
         number: 1,
         description: 'Audit for hardcoded versions',
-        command: 'ossa-dev version:audit',
+        command: 'ossa-dev version audit',
       },
       {
         number: 2,
         description: 'Validate version consistency',
-        command: 'ossa-dev version:validate',
+        command: 'ossa-dev version validate',
       },
       {
         number: 3,
         description: 'Validate generated spec',
-        command: 'ossa-dev spec:validate spec/vX.Y.Z/ossa-X.Y.Z.schema.json',
+        command: 'ossa-dev spec validate spec/vX.Y/agent.schema.json',
       },
     ];
 

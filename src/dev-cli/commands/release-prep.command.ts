@@ -27,7 +27,7 @@ releasePrepCommand
       skipGithub: boolean;
       skipNpm: boolean;
     }) => {
-      console.log(chalk.blue('🚀 OSSA Release Preparation - v0.3.3'));
+      console.log(chalk.blue(`🚀 OSSA Release Preparation - ${getVersion()}`));
       console.log(chalk.gray('==========================================\n'));
 
       if (options.dryRun) {

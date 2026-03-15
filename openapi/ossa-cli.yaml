@@ -1,8 +1,7 @@
 openapi: 3.1.0
 info:
   title: OSSA CLI API
-  version:
-    "{ VERSION }": null
+  version: 0.5.0
   description: |
     API specification for OSSA (Open Standard for Software Agents) CLI operations.
 
@@ -56,9 +55,9 @@ components:
             - Task
           example: Agent
         metadata:
-          $ref: "#/components/schemas/AgentMetadata"
+          $ref: '#/components/schemas/AgentMetadata'
         spec:
-          $ref: "#/components/schemas/AgentSpec"
+          $ref: '#/components/schemas/AgentSpec'
     AgentMetadata:
       type: object
       required:
@@ -110,11 +109,11 @@ components:
           maxLength: 5000
           example: You are a data processing agent that transforms CSV files
         llm:
-          $ref: "#/components/schemas/LLMConfig"
+          $ref: '#/components/schemas/LLMConfig'
         tools:
           type: array
           items:
-            $ref: "#/components/schemas/Tool"
+            $ref: '#/components/schemas/Tool'
         capabilities:
           type: array
           items:
@@ -124,9 +123,9 @@ components:
             - file-handling
             - api-calls
         workflow:
-          $ref: "#/components/schemas/Workflow"
+          $ref: '#/components/schemas/Workflow'
         autonomy:
-          $ref: "#/components/schemas/AutonomyConfig"
+          $ref: '#/components/schemas/AutonomyConfig'
     LLMConfig:
       type: object
       required:
@@ -188,7 +187,7 @@ components:
         steps:
           type: array
           items:
-            $ref: "#/components/schemas/WorkflowStep"
+            $ref: '#/components/schemas/WorkflowStep'
     WorkflowStep:
       type: object
       required:
@@ -248,7 +247,7 @@ components:
           type: string
           example: 🔧
         defaults:
-          $ref: "#/components/schemas/TemplateDefaults"
+          $ref: '#/components/schemas/TemplateDefaults'
         useCases:
           type: array
           items:
@@ -279,14 +278,14 @@ components:
           items:
             type: string
         llm:
-          $ref: "#/components/schemas/LLMConfig"
+          $ref: '#/components/schemas/LLMConfig'
     ExportRequest:
       type: object
       required:
         - manifest
       properties:
         manifest:
-          $ref: "#/components/schemas/OssaAgent"
+          $ref: '#/components/schemas/OssaAgent'
         platform:
           type: string
           enum:
@@ -320,7 +319,7 @@ components:
         files:
           type: array
           items:
-            $ref: "#/components/schemas/ExportFile"
+            $ref: '#/components/schemas/ExportFile'
         error:
           type: string
         metadata:
@@ -364,7 +363,7 @@ components:
         - manifest
       properties:
         manifest:
-          $ref: "#/components/schemas/OssaAgent"
+          $ref: '#/components/schemas/OssaAgent'
         platforms:
           type: array
           items:
@@ -397,7 +396,7 @@ components:
         results:
           type: array
           items:
-            $ref: "#/components/schemas/ExportResult"
+            $ref: '#/components/schemas/ExportResult'
         summary:
           type: object
           required:
@@ -423,7 +422,7 @@ components:
         agents:
           type: array
           items:
-            $ref: "#/components/schemas/AgentSummary"
+            $ref: '#/components/schemas/AgentSummary'
         total:
           type: integer
         page:
@@ -480,7 +479,7 @@ components:
           type: string
           description: Raw AGENTS.md markdown (when providing custom content)
         options:
-          $ref: "#/components/schemas/AgentsMdOptions"
+          $ref: '#/components/schemas/AgentsMdOptions'
           description: Options when generating from manifest (omit content to generate)
     AgentsMdOptions:
       type: object
@@ -583,7 +582,7 @@ components:
         discovered:
           type: array
           items:
-            $ref: "#/components/schemas/DiscoveredAgentsMd"
+            $ref: '#/components/schemas/DiscoveredAgentsMd'
     AgentsMdMaintainResponse:
       type: object
       required:
@@ -595,7 +594,7 @@ components:
         discovered:
           type: array
           items:
-            $ref: "#/components/schemas/DiscoveredAgentsMd"
+            $ref: '#/components/schemas/DiscoveredAgentsMd'
         updated:
           type: array
           items:
@@ -646,12 +645,12 @@ paths:
             type: integer
             default: 20
       responses:
-        "200":
+        '200':
           description: List of agents
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AgentList"
+                $ref: '#/components/schemas/AgentList'
       x-ossa-capability: cli-list-agents
     post:
       operationId: createAgent
@@ -664,20 +663,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OssaAgent"
+              $ref: '#/components/schemas/OssaAgent'
       responses:
-        "201":
+        '201':
           description: Agent created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OssaAgent"
-        "400":
+                $ref: '#/components/schemas/OssaAgent'
+        '400':
           description: Validation error
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: '#/components/schemas/Error'
       x-ossa-capability: cli-create-agent
       x-ossa-autonomy:
         level: supervised
@@ -695,18 +694,18 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Agent details
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OssaAgent"
-        "404":
+                $ref: '#/components/schemas/OssaAgent'
+        '404':
           description: Agent not found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: '#/components/schemas/Error'
       x-ossa-capability: cli-get-agent
       description: Get agent by name
     put:
@@ -725,14 +724,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OssaAgent"
+              $ref: '#/components/schemas/OssaAgent'
       responses:
-        "200":
+        '200':
           description: Agent updated
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OssaAgent"
+                $ref: '#/components/schemas/OssaAgent'
       x-ossa-capability: cli-update-agent
       x-ossa-autonomy:
         level: supervised
@@ -750,9 +749,9 @@ paths:
           schema:
             type: string
       responses:
-        "204":
+        '204':
           description: Agent deleted
-        "404":
+        '404':
           description: Agent not found
       x-ossa-capability: cli-delete-agent
       x-ossa-autonomy:
@@ -780,18 +779,18 @@ paths:
             default: false
           description: If true, generate from manifest when file missing
       responses:
-        "200":
+        '200':
           description: AGENTS.md content
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AgentsMdResponse"
-        "404":
+                $ref: '#/components/schemas/AgentsMdResponse'
+        '404':
           description: Agent or AGENTS.md not found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: '#/components/schemas/Error'
       x-ossa-capability: cli-get-agents-md
     put:
       operationId: putAgentsMd
@@ -809,26 +808,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AgentsMdContent"
+              $ref: '#/components/schemas/AgentsMdContent'
       responses:
-        "200":
+        '200':
           description: AGENTS.md written
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AgentsMdResponse"
-        "400":
+                $ref: '#/components/schemas/AgentsMdResponse'
+        '400':
           description: Validation error
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-        "404":
+                $ref: '#/components/schemas/Error'
+        '404':
           description: Agent not found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: '#/components/schemas/Error'
       x-ossa-capability: cli-put-agents-md
       x-ossa-autonomy:
         level: supervised
@@ -845,14 +844,14 @@ paths:
           schema:
             type: string
       responses:
-        "204":
+        '204':
           description: AGENTS.md deleted
-        "404":
+        '404':
           description: Agent or AGENTS.md not found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: '#/components/schemas/Error'
       x-ossa-capability: cli-delete-agents-md
       x-ossa-autonomy:
         level: supervised
@@ -873,12 +872,12 @@ paths:
             default: .
           description: Workspace directory to scan
       responses:
-        "200":
+        '200':
           description: List of discovered AGENTS.md entries
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AgentsMdDiscoverResponse"
+                $ref: '#/components/schemas/AgentsMdDiscoverResponse'
       x-ossa-capability: cli-discover-agents-md
   /agents-md/maintain:
     post:
@@ -907,12 +906,12 @@ paths:
                   type: boolean
                   default: false
       responses:
-        "200":
+        '200':
           description: Maintain result
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AgentsMdMaintainResponse"
+                $ref: '#/components/schemas/AgentsMdMaintainResponse'
       x-ossa-capability: cli-maintain-agents-md
       x-ossa-autonomy:
         level: supervised
@@ -928,14 +927,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ExportRequest"
+              $ref: '#/components/schemas/ExportRequest'
       responses:
-        "200":
+        '200':
           description: Export successful
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ExportResult"
+                $ref: '#/components/schemas/ExportResult'
       x-ossa-capability: cli-export-agent
       x-ossa-autonomy:
         level: supervised
@@ -952,14 +951,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BatchExportRequest"
+              $ref: '#/components/schemas/BatchExportRequest'
       responses:
-        "200":
+        '200':
           description: Batch export completed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BatchExportResult"
+                $ref: '#/components/schemas/BatchExportResult'
       x-ossa-capability: cli-batch-export
       x-ossa-autonomy:
         level: supervised
@@ -972,7 +971,7 @@ paths:
         - export
       summary: List available export platforms
       responses:
-        "200":
+        '200':
           description: List of platforms
           content:
             application/json:
@@ -1005,14 +1004,14 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: List of templates
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/AgentTemplate"
+                  $ref: '#/components/schemas/AgentTemplate'
       x-ossa-capability: cli-list-templates
       description: List all agent templates
   /templates/{id}:
@@ -1028,12 +1027,12 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Template details
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AgentTemplate"
+                $ref: '#/components/schemas/AgentTemplate'
       x-ossa-capability: cli-get-template
       description: Get template by ID
 x-ossa-metadata:

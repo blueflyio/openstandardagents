@@ -40,12 +40,7 @@ export class VersionCheckService {
       }
 
       // Check schema file format
-      const expectedSchemaFile = `ossa-${versionConfig.current}.schema.json`;
-      if (
-        versionConfig.schema_file !== expectedSchemaFile &&
-        versionConfig.schema_file !==
-          `ossa-v${versionConfig.spec_version}.schema.json`
-      ) {
+      if (versionConfig.schema_file !== 'agent.schema.json') {
         issues.push(
           `Schema file name inconsistent: ${versionConfig.schema_file}`
         );

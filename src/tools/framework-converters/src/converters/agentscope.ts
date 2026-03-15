@@ -102,18 +102,17 @@ export class AgentScopeConverter implements FrameworkConverter {
     const hasAgentClass =
       ('class' in config &&
         typeof config.class === 'string' &&
-        VALID_AGENT_CLASSES.some(
-          (c) => (config.class as string).includes(c)
+        VALID_AGENT_CLASSES.some((c) =>
+          (config.class as string).includes(c)
         )) ||
       ('agent_type' in config &&
         typeof config.agent_type === 'string' &&
-        VALID_AGENT_CLASSES.some(
-          (c) => (config.agent_type as string).includes(c)
+        VALID_AGENT_CLASSES.some((c) =>
+          (config.agent_type as string).includes(c)
         ));
 
     const hasPrompt = 'sys_prompt' in config || 'system_prompt' in config;
-    const hasModel =
-      'model_config' in config || 'model_config_name' in config;
+    const hasModel = 'model_config' in config || 'model_config_name' in config;
 
     return hasAgentClass || (hasPrompt && hasModel);
   }
@@ -125,12 +124,9 @@ export class AgentScopeConverter implements FrameworkConverter {
     const warnings: string[] = [];
     const config = input as AgentScopeConfig;
 
-    const agentClass =
-      config.class || config.agent_type || 'DialogAgent';
+    const agentClass = config.class || config.agent_type || 'DialogAgent';
     const role =
-      config.sys_prompt ||
-      config.system_prompt ||
-      'AgentScope Agent';
+      config.sys_prompt || config.system_prompt || 'AgentScope Agent';
     const llmInfo = this.detectLLM(config, warnings);
     const tools = this.extractTools(config, warnings);
     const capabilities = this.extractCapabilities(config, agentClass);
@@ -186,8 +182,7 @@ export class AgentScopeConverter implements FrameworkConverter {
       );
     }
 
-    const memBackend =
-      config.memory?.backend || config.memory_config?.backend;
+    const memBackend = config.memory?.backend || config.memory_config?.backend;
     if (memBackend && !VALID_MEMORY_BACKENDS.includes(memBackend)) {
       warnings.push(
         `Memory backend "${memBackend}" is not a known backend (${VALID_MEMORY_BACKENDS.join(', ')})`

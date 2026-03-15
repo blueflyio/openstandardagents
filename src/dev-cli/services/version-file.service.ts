@@ -52,8 +52,9 @@ export class VersionFileService {
   updateVersion(version: string): void {
     const config = this.read();
     const specVersion = version;
-    const specPath = `spec/v${specVersion}`;
-    const schemaFile = `ossa-${specVersion}.schema.json`;
+    const [major = '0', minor = '0'] = specVersion.split('.');
+    const specPath = `spec/v${major}.${minor}`;
+    const schemaFile = 'agent.schema.json';
 
     this.write({
       ...config,
@@ -72,8 +73,8 @@ export class VersionFileService {
       current: '0.0.0',
       latest_stable: '0.0.0',
       spec_version: '0.0.0',
-      spec_path: 'spec/v0.0.0',
-      schema_file: 'ossa-0.0.0.schema.json',
+      spec_path: 'spec/v0.0',
+      schema_file: 'agent.schema.json',
     };
   }
 }
