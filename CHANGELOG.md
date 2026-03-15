@@ -120,7 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Summary
 Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resulting in 47% LOC reduction, SDK adoption, and complete Skills pipeline implementation.
 
-### 🎯 Key Metrics
+### Key Metrics
 - **16,574 LOC removed** (47% codebase reduction: 35,425 → 18,851)
 - **3,713 LOC directly deleted** (dead code elimination)
 - **513 LOC removed from Anthropic adapter** (25.8% reduction via SDK migration)
@@ -130,7 +130,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
 - **Tests: 19 new Skills pipeline tests** (100% passing)
 - **SDK adoption: 22% → 28%** (Anthropic now uses official @anthropic-ai/sdk)
 
-### ✨ New Features
+### New Features
 
 #### Skills Pipeline (P0-1, P0-2, P0-3 from PRD)
 - **`ossa skills research`** - Index Claude Skills from curated sources
@@ -282,7 +282,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
 - **NPM converter tests**: 53/53 passing
 - **GitLab generator tests**: 20/21 passing (1 skip)
 
-### 📦 Dependencies
+### Dependencies
 - **@anthropic-ai/sdk** - Official Anthropic SDK (new dependency)
 - No breaking dependency changes
 
@@ -290,13 +290,13 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
 - **Build failures** - Fixed 10 TypeScript errors by restoring missing services
 - **Duplicate code** - Eliminated 99 LOC of duplication via BasePackageGenerator
 
-### 💡 Known Issues
+### Known Issues
 - **Jest type configuration** - Skills pipeline tests have TypeScript errors
   - Tests run and pass (19/19) but TypeScript doesn't recognize Jest globals
   - Needs @types/jest configuration in tsconfig or test setup file
 - **GitLab generator test** - 1 test skipped (20/21 passing)
 
-### 🚀 Migration Guide
+### Migration Guide
 No breaking changes. This release is purely additive with tech debt reduction.
 
 #### New Commands
@@ -327,7 +327,7 @@ npm run publish:dry-run                 # Test publication without publishing
 - ✅ README reflects infrastructure bridge positioning
 - ✅ Ready for npm publish (scripts, docs, config all prepared)
 
-### 🎯 Next Steps
+### Next Steps
 - Fix Jest type configuration for Skills pipeline tests
 - Run publish:check validation
 - Publish to npm registry
@@ -384,7 +384,7 @@ Every registered command now works. Every version reference is correct. The READ
 
 ### Added
 
-**🚀 GitLab Duo Agent Platform Export (Comprehensive Implementation)**
+**GitLab Duo Agent Platform Export (Comprehensive Implementation)**
 
 Complete production-ready GitLab Duo integration enabling OSSA agents to run natively on GitLab's Agent Platform.
 
@@ -709,7 +709,7 @@ All 11 platforms now generate complete, production-ready packages validated by c
 
 ### Added
 
-**🎯 The Ultimate Agent Specification Standard - "The OpenAPI for Agents"**
+**The Ultimate Agent Specification Standard - "The OpenAPI for Agents"**
 
 This release transforms OSSA from a manifest format into THE definitive agent specification standard that will define what AI agents ARE for the next 5 years.
 
