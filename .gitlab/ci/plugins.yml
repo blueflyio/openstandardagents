@@ -28,7 +28,7 @@ validate:plugins:
         - bluefly-productivity
   script:
     - echo "Validating plugin ${PLUGIN_NAME}..."
-    - npx ossa validate plugins/${PLUGIN_NAME}/ai.json
+    - node bin/ossa validate plugins/${PLUGIN_NAME}/ai.json
     - |
       if [ -f "plugins/${PLUGIN_NAME}/package.json" ]; then
         echo "Running tests for ${PLUGIN_NAME}..."
