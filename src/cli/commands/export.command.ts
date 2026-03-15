@@ -45,7 +45,7 @@ export const exportCommand = new Command('export')
   .argument('[manifest]', 'Path to OSSA agent manifest')
   .option(
     '-p, --platform <platform>',
-    'Target platform (kagent, langchain, langflow, crewai, symfony, temporal, n8n, gitlab, gitlab-agent, docker, kubernetes, npm, drupal, orchestration, agent-skills, agent-card)'
+    'Target platform (kagent, langchain, langflow, crewai, autogen, anthropic, openai-agents-sdk, symfony, temporal, n8n, gitlab, gitlab-agent, docker, kubernetes, npm, drupal, orchestration, agent-skills, agent-card)'
   )
   .option('-o, --output <file>', 'Output file path')
   .option('--format <format>', 'Output format (yaml, json, python)', 'yaml')
@@ -1366,6 +1366,103 @@ See also: https://www.drupal.org/project/orchestration
           }
 
           return; // Early return to skip single-file write
+        }
+
+        case 'autogen': {
+          log('Generating AutoGen multi-agent package (Python)...');
+
+          const { AutoGenAdapter } = await import(
+            '../../adapters/autogen/adapter.js'
+          );
+          const autogenAdapter = new AutoGenAdapter();
+          const autogenResult = await autogenAdapter.export(manifest, {
+            validate: options.validate !== false,
+          });
+
+          if (!autogenResult.success) {
+            throw new Error(autogenResult.error || 'AutoGen export failed');
+          }
+
+          const autogenOutputDir =
+            options.output ||
+            `./autogen-${manifest.metadata?.name || 'agent'}`;
+
+          if (!options.dryRun) {
+            fs.mkdirSync(autogenOutputDir, { recursive: true });
+
+            for (const file of autogenResult.files) {
+              const filePath = path.join(autogenOutputDir, file.path);
+              const fileDir = path.dirname(filePath);
+              fs.mkdirSync(fileDir, { recursive: true });
+              fs.writeFileSync(filePath, file.content);
+              logVerbose(`  Created: ${file.path}`);
+            }
+
+            logSuccess(
+              `\nAutoGen package exported to: ${autogenOutputDir}`
+            );
+            log(`  ${autogenResult.files.length} files generated`);
+          } else {
+            log(
+              `\nDRY RUN: Would generate ${autogenResult.files.length} files in: ${autogenOutputDir}`
+            );
+            for (const file of autogenResult.files) {
+              logVerbose(`  - ${file.path} (${file.content.length} bytes)`);
+            }
+          }
+
+          return;
+        }
+
+        case 'anthropic':
+        case 'anthropic-tools': {
+          log(
+            'Generating Anthropic Messages API agent (Python + TypeScript)...'
+          );
+
+          const { AnthropicAdapter } = await import(
+            '../../adapters/anthropic/adapter.js'
+          );
+          const anthropicAdapter = new AnthropicAdapter();
+          const anthropicResult = await anthropicAdapter.export(manifest, {
+            validate: options.validate !== false,
+          });
+
+          if (!anthropicResult.success) {
+            throw new Error(
+              anthropicResult.error || 'Anthropic export failed'
+            );
+          }
+
+          const anthropicOutputDir =
+            options.output ||
+            `./anthropic-${manifest.metadata?.name || 'agent'}`;
+
+          if (!options.dryRun) {
+            fs.mkdirSync(anthropicOutputDir, { recursive: true });
+
+            for (const file of anthropicResult.files) {
+              const filePath = path.join(anthropicOutputDir, file.path);
+              const fileDir = path.dirname(filePath);
+              fs.mkdirSync(fileDir, { recursive: true });
+              fs.writeFileSync(filePath, file.content);
+              logVerbose(`  Created: ${file.path}`);
+            }
+
+            logSuccess(
+              `\nAnthropic package exported to: ${anthropicOutputDir}`
+            );
+            log(`  ${anthropicResult.files.length} files generated`);
+          } else {
+            log(
+              `\nDRY RUN: Would generate ${anthropicResult.files.length} files in: ${anthropicOutputDir}`
+            );
+            for (const file of anthropicResult.files) {
+              logVerbose(`  - ${file.path} (${file.content.length} bytes)`);
+            }
+          }
+
+          return;
         }
 
         default:
