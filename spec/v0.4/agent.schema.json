@@ -88,6 +88,11 @@
           "maxLength": 253,
           "description": "Resource identifier (DNS-1123 subdomain format for Kubernetes compatibility)"
         },
+        "displayName": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Human-friendly name for the agent (e.g., 'Sierra', 'Atlas'). Used as the primary display identifier in marketplaces and dashboards."
+        },
         "namespace": {
           "type": "string",
           "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",

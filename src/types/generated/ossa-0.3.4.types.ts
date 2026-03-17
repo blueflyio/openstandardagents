@@ -45,6 +45,10 @@ export interface Metadata {
    */
   name: string;
   /**
+   * Human-friendly name for the agent (e.g., 'Sierra', 'Atlas'). Used as the primary display identifier in marketplaces and dashboards.
+   */
+  displayName?: string;
+  /**
    * Semantic version (semver 2.0.0)
    */
   version?: string;

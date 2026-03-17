@@ -44,6 +44,7 @@ export type LLMProvider =
 
 export interface Metadata {
   name: string;
+  displayName?: string;
   version?: string;
   namespace?: string;
   description?: string;

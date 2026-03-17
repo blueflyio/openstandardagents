@@ -114,6 +114,7 @@ export const AgentIdCardSchema = z.object({
 
 export const OssaMetadataSchema = z.object({
   name: z.string(),
+  displayName: z.string().max(128).optional(),
   version: z.string().optional(),
   description: z.string().optional(),
   labels: z.record(z.string(), z.string()).optional(),

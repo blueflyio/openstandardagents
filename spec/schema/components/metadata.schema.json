@@ -11,6 +11,11 @@
       "maxLength": 63,
       "description": "DNS-1123 compliant resource name"
     },
+    "displayName": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Human-friendly name for the agent (e.g., 'Sierra', 'Atlas'). Used as the primary display identifier in marketplaces and dashboards."
+    },
     "version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.-]+)?$",

@@ -478,6 +478,7 @@ export interface OssaAgent {
   kind?: string;
   metadata?: {
     name: string;
+    displayName?: string;
     version?: string;
     description?: string;
     author?: string;
