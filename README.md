@@ -1,11 +1,13 @@
 # OSSA - Open Standard for Software Agents
 
+> **Strategic Mission**: Drupal is becoming the AI-era context infrastructure for organizations that cannot afford to get it wrong. **OSSA is the protocol layer** that makes that context manageable, governed, and portable across all agent runtimes.
+>
 > **Source of truth**: [GitLab](https://gitlab.com/blueflyio/ossa/openstandardagents) — development, issues, and CI happen here.
 > [GitLab](https://gitlab.com/blueflyio/ossa/openstandardagents) | [Issues](https://gitlab.com/blueflyio/ossa/openstandardagents/-/issues) | [npm](https://www.npmjs.com/package/@bluefly/openstandardagents)
 
 **The infrastructure bridge between agent protocols and deployment platforms.**
 
-OSSA is not a protocol (like MCP or A2A) and not a framework (like LangChain or CrewAI). It's the missing middle layer that translates agent definitions into platform-specific deployments.
+OSSA is the missing middle layer that translates agent definitions into platform-specific deployments. It provides the **Context Infrastructure** (brand rules, compliance, approval workflows) that background agents need to operate within trusted enterprise ecosystems.
 
 **What OSSA does**: Provides a YAML manifest format (like OpenAPI for REST APIs) and exports it to Docker, Kubernetes, LangChain, CrewAI, Claude Skills, and other platforms. One manifest, multiple deployment targets.
 
