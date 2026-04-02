@@ -130,6 +130,7 @@
     },
     "RoleHooks": {
       "type": "object",
+      "description": "Lifecycle hooks for IDE/CLI agents. Split into role-level hooks (simple commands) and claude_code hooks (event-driven with matcher/flat schemas).",
       "properties": {
         "on_activate": {
           "type": "string",
@@ -146,6 +147,178 @@
         "post_save": {
           "type": "string",
           "description": "Run after file saves"
+        },
+        "claude_code": {
+          "$ref": "#/definitions/ClaudeCodeHooks",
+          "description": "Claude Code-specific event hooks. Canonical source for event types consumed by ide-supercharger, compliance-engine, and agent-tracer."
+        }
+      }
+    },
+    "ClaudeCodeHooks": {
+      "type": "object",
+      "description": "Claude Code hook configuration. Events fall into two categories: matcher events (scoped to specific tools via pattern matching) and flat events (fire unconditionally). All consumers (ide-supercharger, compliance-engine, agent-tracer) MUST use these canonical event names.",
+      "properties": {
+        "matcher_events": {
+          "type": "object",
+          "description": "Events that require { matcher, hooks[] } wrappers — scoped to specific tools or patterns.",
+          "properties": {
+            "PreToolUse": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "PostToolUse": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "PostToolUseFailure": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "PermissionRequest": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "PermissionDenied": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "SessionStart": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "SessionEnd": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "Notification": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "SubagentStart": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "SubagentStop": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "PreCompact": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "PostCompact": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "ConfigChange": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "StopFailure": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "InstructionsLoaded": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "Elicitation": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "ElicitationResult": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" },
+            "FileChanged": { "$ref": "#/definitions/ClaudeCodeMatcherEventArray" }
+          },
+          "additionalProperties": false
+        },
+        "flat_events": {
+          "type": "object",
+          "description": "Events that use flat arrays of hook entries — fire unconditionally (no matcher).",
+          "properties": {
+            "UserPromptSubmit": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "Stop": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "TeammateIdle": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "TaskCreated": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "TaskCompleted": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "WorktreeCreate": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "WorktreeRemove": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" },
+            "CwdChanged": { "$ref": "#/definitions/ClaudeCodeFlatEventArray" }
+          },
+          "additionalProperties": false
+        },
+        "observability": {
+          "$ref": "#/definitions/ClaudeCodeHookObservability",
+          "description": "Optional observability configuration — compliance-engine and agent-tracer integration."
+        }
+      }
+    },
+    "ClaudeCodeMatcherEventArray": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/ClaudeCodeMatcherEntry" },
+      "description": "Array of matcher-scoped hook groups"
+    },
+    "ClaudeCodeMatcherEntry": {
+      "type": "object",
+      "required": ["matcher", "hooks"],
+      "properties": {
+        "matcher": {
+          "type": "string",
+          "description": "Tool name, regex pattern, or '*' for all tools",
+          "examples": ["Bash", "Edit|Write", "mcp__.*", "*"]
+        },
+        "hooks": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ClaudeCodeHookHandler" }
+        }
+      }
+    },
+    "ClaudeCodeFlatEventArray": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/ClaudeCodeHookHandler" },
+      "description": "Flat array of hook handlers (no matcher wrapper)"
+    },
+    "ClaudeCodeHookHandler": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["command", "http", "prompt", "agent"],
+          "description": "Hook handler type"
+        },
+        "command": {
+          "type": "string",
+          "description": "Shell command to execute (type=command)"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "HTTP endpoint (type=http)"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "LLM prompt (type=prompt or type=agent)"
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 600,
+          "description": "Timeout in seconds"
+        },
+        "statusMessage": {
+          "type": "string",
+          "description": "Spinner text shown during execution"
+        },
+        "async": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run in background (type=command)"
+        }
+      }
+    },
+    "ClaudeCodeHookObservability": {
+      "type": "object",
+      "description": "Wires hooks to compliance-engine (Cedar policy enforcement) and agent-tracer (DORA/DevX metrics). Both are optional and fail-open.",
+      "properties": {
+        "compliance_engine": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Cedar policy checks on hook events"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Compliance engine endpoint",
+              "examples": ["https://compliance.blueflyagents.com/api/v1/agent/query"]
+            },
+            "events": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Which events to send for compliance audit",
+              "examples": [["PreToolUse", "PostToolUse", "UserPromptSubmit"]]
+            },
+            "fail_open": {
+              "type": "boolean",
+              "default": true,
+              "description": "Allow action if compliance engine is unreachable"
+            }
+          }
+        },
+        "agent_tracer": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable hook event tracing for DORA/DevX metrics"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Agent tracer endpoint",
+              "examples": ["https://tracer.blueflyagents.com/analytics/agent-runs"]
+            },
+            "events": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Which events to trace",
+              "examples": [["PreToolUse", "PostToolUse", "SessionStart", "SessionEnd", "Stop"]]
+            }
+          }
         }
       }
     },
