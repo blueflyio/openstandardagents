@@ -12,6 +12,7 @@ import { ManifestRepository } from '../../repositories/manifest.repository.js';
 import { ValidationService } from '../../services/validation.service.js';
 import { RegistryService } from '../../services/registry/registry.service.js';
 import type { OssaAgent } from '../../types/index.js';
+import { runAgentsInitLayout } from '../agents-init-layout.js';
 import { agentsPersonaCommand } from './agents/persona.command.js';
 
 /**
@@ -34,6 +35,24 @@ const AgentPathSchema = z.string().min(1);
 export const agentsCommandGroup = new Command('agents').description(
   'Manage OSSA agents (create, list, get)'
 );
+
+agentsCommandGroup
+  .command('init')
+  .description('Create .agents/ directory structure for manifests and optional skills')
+  .option('-f, --force', 'Write layout even if .agents/ already exists')
+  .option('--no-skills', 'Do not create .agents/skills/')
+  .action((options: { force?: boolean; skills?: boolean }) => {
+    try {
+      runAgentsInitLayout(options);
+      process.exit(0);
+    } catch (error) {
+      console.error(
+        chalk.red('Error:'),
+        error instanceof Error ? error.message : String(error)
+      );
+      process.exit(1);
+    }
+  });
 
 /**
  * Create Agent Command
