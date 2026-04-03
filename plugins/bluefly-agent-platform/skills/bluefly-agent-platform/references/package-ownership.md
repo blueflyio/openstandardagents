@@ -29,7 +29,7 @@
 | CI/CD pipelines | `gitlab_components` |
 | API schemas | `api-schema-registry` |
 | Security policies | `security-policies` |
-| Drupal modules | `all_drupal_custom/modules/` |
+| Drupal modules | `worktrees/modules/` |
 
 ## Import Patterns
 
@@ -193,7 +193,7 @@ import {
 ### Container Directories (NO git init, NO root files)
 - `common_npm/` - Contains 18 independent git repos
 - `models/` - Contains 4 ML model repos
-- `all_drupal_custom/` - Contains Drupal modules/themes/recipes
+- `worktrees/` - Contains Drupal modules/themes/recipes
 
 ### Git Repositories (Independent projects)
 - `agent-buildkit/`

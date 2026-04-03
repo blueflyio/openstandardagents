@@ -26,7 +26,7 @@ Tier 3: gitlab-agent_ossa/       → Platform implementation (Go)
 - Create services in `platform-agents` or `agent-buildkit`
 - Duplicate code from `common_npm` packages
 - Edit `demo_llm-platform/web/` (Composer-managed)
-- Run `git init` in container directories (`common_npm/`, `models/`, `all_drupal_custom/`)
+- Run `git init` in container directories (`common_npm/`, `models/`, `worktrees/`)
 - Switch branches in main repos (use worktrees)
 
 ### ALWAYS Do
@@ -61,7 +61,7 @@ CI/CD Pipeline? → gitlab_components
 API Schema? → api-schema-registry
 Security Policy? → security-policies
 Documentation? → technical-docs (GitLab Wiki)
-Drupal Code? → all_drupal_custom/ (NEVER llm-platform/web/)
+Drupal Code? → worktrees/ (NEVER llm-platform/web/)
 ```
 
 ## GitLab Workflow
@@ -99,7 +99,7 @@ Drupal Code? → all_drupal_custom/ (NEVER llm-platform/web/)
 | `agent-buildkit/` | Git repo | Core CLI orchestration |
 | `platform-agents/` | Git repo | OSSA agent manifests ONLY |
 | `common_npm/` | Container | 18 TypeScript packages (each is git repo) |
-| `all_drupal_custom/` | Container | Drupal modules/themes/recipes |
+| `worktrees/` | Container | Drupal modules/themes/recipes |
 | `demo_llm-platform/` | Git repo | Drupal platform (DDEV) |
 | `.worktrees/` | Active work | `{date}/{project}/{issue-branch}/` |
 | `WIKIs/` | Local clone | Project documentation |
@@ -149,7 +149,7 @@ buildkit golden optimize          # Check if agents should be used
 buildkit workspace status --risk-analysis
 
 # Drupal
-buildkit drupal sync              # Sync all_drupal_custom → llm-platform/web
+buildkit drupal sync              # Sync worktrees → llm-platform/web
 ```
 
 ## Infrastructure
@@ -192,10 +192,10 @@ buildkit drupal sync              # Sync all_drupal_custom → llm-platform/web
 
 ## Drupal Workflow
 
-1. Edit source: `all_drupal_custom/modules/`
+1. Edit source: `worktrees/modules/`
 2. Run: `buildkit drupal sync`
 3. Test in: `demo_llm-platform/`
-4. Commit in `all_drupal_custom/` repos
+4. Commit in `worktrees/` repos
 5. **NEVER** edit `demo_llm-platform/web/` directly
 
 ## Safety Classifications
