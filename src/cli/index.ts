@@ -64,6 +64,11 @@ import { standardizeCommand } from './commands/standardize.command.js';
 import { testCommand } from './commands/test.command.js';
 import { updateCommand } from './commands/update.command.js';
 import { validateCommand } from './commands/validate.command.js';
+import {
+  executionProfileCommand,
+  contextPackCommand,
+  taskCommand,
+} from './commands/economics.command.js';
 import { wizardAPIFirstCommand } from './commands/wizard-api-first.command.js';
 import { wizardCommand } from './commands/wizard.command.js';
 
@@ -78,6 +83,7 @@ import { manifestCommandGroup } from './commands/manifest/index.js';
 import { mcpCommand } from './commands/mcp.command.js';
 import { registerCommand } from './commands/register.js';
 import { skillsCommandGroup } from './commands/skills.command.js';
+import { usieSkillsCommandGroup } from './commands/usie-skills.command.js';
 import { taxonomyCommandGroup } from './commands/taxonomy.command.js';
 import { templateCommandGroup } from './commands/template.command.js';
 import { toolCommandGroup } from './commands/tool/index.js';
@@ -91,6 +97,9 @@ import { langflowCommand } from './commands/langflow.command.js';
 
 // Lifecycle & curation commands
 import { createLifecycleCommand } from './commands/lifecycle.command.js';
+
+// Memory tier management
+import { memoryCommand } from './commands/memory.command.js';
 
 // Additional commands (previously unregistered)
 import { agentWizardCommand } from './commands/agent-wizard.command.js';
@@ -239,6 +248,7 @@ program.addCommand(agentsCommandGroup);
 program.addCommand(agentsLocalCommandGroup);
 program.addCommand(agentCardCommand);
 program.addCommand(generateGaidCommand);
+program.addCommand(memoryCommand);
 
 // --- Development ---
 program.addCommand(generateCommand);
@@ -269,6 +279,7 @@ program.addCommand(platformsCommand);
 
 // --- Skills & Templates ---
 program.addCommand(skillsCommandGroup);
+program.addCommand(usieSkillsCommandGroup()); // USIE: ingest/sync/list/preview on the mesh
 program.addCommand(templateCommandGroup);
 
 // --- Tool & Capability Management ---
@@ -283,6 +294,9 @@ program.addCommand(governanceCommand);
 program.addCommand(contractCommand);
 program.addCommand(signCommand);
 program.addCommand(policyCommand);
+program.addCommand(executionProfileCommand);
+program.addCommand(contextPackCommand);
+program.addCommand(taskCommand);
 
 // --- Advanced (hidden from main --help, still fully accessible) ---
 for (const cmd of [

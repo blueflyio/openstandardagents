@@ -38,7 +38,8 @@ export function createApp(opts?: CreateAppOptions): express.Application {
   // Routes
   app.use('/', healthRouter());
   app.use('/api/v1/manifests', manifestsRouter());
-  app.use('/api/v1/wizard', wizardRouter());
+  // Agent builder routes (canonical path per OWNERSHIP.md + BIBLE_OSSA_AGENT_BUILDER.md)
+  app.use('/api/agent-builder', wizardRouter());
   app.use('/api/v1/export', exportRouter());
   app.use('/api/v1/convert', convertRouter());
   app.use('/api/v1/skills', skillsRouter());

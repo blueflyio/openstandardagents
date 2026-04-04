@@ -3,6 +3,7 @@
  * Runs OSSA agents using OpenAI's function calling API
  */
 
+import * as crypto from 'crypto';
 import { createOpenAI } from '@ai-sdk/openai';
 import { ToolLoopAgent, stepCountIs, type ModelMessage } from 'ai';
 import { z } from 'zod';
@@ -39,6 +40,9 @@ export interface OssaManifest {
       context_retention?: string;
       sovereign_embeddings?: boolean;
     };
+  };
+  security?: {
+    tier?: string;
   };
   extensions?: {
     statemesh?: {
@@ -232,7 +236,10 @@ export class OpenAIAdapter {
       }
     });
 
-    // 4. Generate and Publish Replay Packet (Reproducibility)
+    // 4. Generate and Publish Replay Packet (Reproducibility & Escrow)
+    const reasoningTrace = JSON.stringify(this.messages);
+    const reasoningHash = crypto.createHash('sha256').update(reasoningTrace).digest('hex');
+
     await this.publishReplayPacket(contractPlaneUrl, {
       metadata: {
         id: `replay:${Math.random().toString(36).substring(7)}`,
@@ -249,6 +256,11 @@ export class OpenAIAdapter {
         accounting: {
           compute_tokens: result.usage.totalTokens,
           context_tokens: 0 // Calculated by mesh
+        },
+        escrow: {
+          mode: 'structured-only',
+          reasoning_hash: reasoningHash,
+          policy_gate: 'audit_only'
         },
         output: {
           text: result.text,
@@ -294,23 +306,23 @@ export class OpenAIAdapter {
       console.error('Failed to record Replay Packet');
     }
   }
-/**
- * Publish a claim to the ContractPlane State Plane API
- */
-private async publishStateClaim(baseUrl: string, claim: { subject: string, claim_type: string, payload: any }): Promise<void> {
-  try {
-    await fetch(`${baseUrl}/api/v1/statemesh/claims`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...claim,
-        producer_id: `agent://${this.manifest.metadata.name}`,
-        confidence: 100,
-        trust_tier: this.manifest.security?.tier || 'unverified'
-      })
-    });
-  } catch (error) {
-...
+
+  /**
+   * Publish a claim to the ContractPlane State Plane API
+   */
+  private async publishStateClaim(baseUrl: string, claim: { subject: string, claim_type: string, payload: any }): Promise<void> {
+    try {
+      await fetch(`${baseUrl}/api/v1/statemesh/claims`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...claim,
+          producer_id: `agent://${this.manifest.metadata.name}`,
+          confidence: 100,
+          trust_tier: this.manifest.security?.tier || 'unverified'
+        })
+      });
+    } catch (error) {
       console.error(`Failed to publish StateClaim: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
