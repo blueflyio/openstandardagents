@@ -787,6 +787,7 @@ export interface OssaAgent {
     agents_md?: AgentsMdExtension;
     llms_txt?: LlmsTxtExtension;
     cursor?: CursorExtension;
+    "gitlab-dap"?: GitLabDapExtension;
     openai_agents_sdk?: {
       model_override?: string;
       handoff_targets?: string[];
@@ -904,6 +905,40 @@ export interface CursorExtension {
   model?: {
     provider?: string;
     name?: string;
+  };
+}
+
+/**
+ * GitLab Duo Agentic Platform (DAP) Extension Configuration
+ */
+export interface GitLabDapExtension {
+  enabled?: boolean;
+  standard_context: {
+    user: string;
+    project?: string;
+    namespace: string;
+    model_provider?: string;
+    model_engine?: string;
+    model_name?: string;
+  };
+  ai_context: {
+    session_id: string;
+    flow_type?: 'chat' | 'software_development' | 'code_review';
+    agent_name?: string;
+    agent_type?: string;
+    flow_version?: string;
+    input_tokens?: number;
+    output_tokens?: number;
+    total_tokens?: number;
+    ephemeral_5m_input_tokens?: number;
+    ephemeral_1h_input_tokens?: number;
+    cache_read?: number;
+  };
+  lifecycle_events?: {
+    workflows?: string[];
+    tools?: string[];
+    maintenance?: string[];
+    usage?: string[];
   };
 }
 

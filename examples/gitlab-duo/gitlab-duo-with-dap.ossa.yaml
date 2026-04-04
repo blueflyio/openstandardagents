@@ -1,0 +1,47 @@
+apiVersion: ossa/v0.5.1
+kind: Agent
+metadata:
+  name: gitlab-duo-dap-agent
+  namespace: gitlab.com/blueflyio/ossa
+  version: 1.0.0
+  description: "GitLab Duo Agentic Platform example using DAP telemetry extensions."
+  identity:
+    namespace: gitlab.com/blueflyio/ossa
+    agent_id: duo-dap-agent
+    version: 1.0.0
+    publisher:
+      name: BlueFly.io
+      email: agents@bluefly.io
+      website: https://openstandardagents.org
+  agentType: custom
+  agentKind: orchestrator
+spec:
+  model:
+    provider: anthropic
+    name: claude-3-5-sonnet-20241022
+  instructions: |
+    You are a GitLab Duo workflow agent.
+    Your actions are tracked via the GitLab DAP telemetry extension.
+  tools:
+    - name: search-issues
+      description: Search GitLab issues
+extensions:
+  gitlab-dap:
+    enabled: true
+    standard_context:
+      user: "flux423"
+      project: "blueflyio/ossa/openstandardagents"
+      namespace: "blueflyio"
+      model_provider: "anthropic"
+      model_engine: "claude-3-5"
+      model_name: "claude-3-5-sonnet-20241022"
+    ai_context:
+      session_id: "local-run-12345"
+      flow_type: "software_development"
+      agent_name: "gitlab-duo-dap-agent"
+      agent_type: "orchestrator"
+      flow_version: "1.0.0"
+    lifecycle_events:
+      workflows:
+        - "receive_start_duo_workflow"
+        - "request_duo_workflow_success"

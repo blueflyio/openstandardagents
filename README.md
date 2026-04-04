@@ -85,6 +85,7 @@ OSSA natively aligns with the [NIST CAISI Request for Information on Collaborati
 - **CAOE cognition types**: `session`, `hypothesis`, `alignment gate` JSON schema extensions + `kind: Role` manifest.
 - **Skills Pipeline (6 commands)**: `ossa skills research|generate|export|list|validate|sync` — production-ready, 19 tests passing.
 - **5 new skill plugins**: `database-migration`, `chaos-engineering`, `performance-profiling`, `compliance-auditing`, `incident-response`.
+- **GitLab DAP Telemetry**: Native mapping for track_internal_event via extensions.gitlab-dap.
 - **Dependency compliance**: `uuid ^11.1.0`, `@modelcontextprotocol/sdk ^1.26.0`.
 
 See [CHANGELOG.md](./CHANGELOG.md) for complete details.
