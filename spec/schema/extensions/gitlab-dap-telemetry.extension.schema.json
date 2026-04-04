@@ -1,153 +1,64 @@
 {
-  "$id": "https://ossa.dev/schema/extensions/gitlab-dap-telemetry.extension.schema.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "OSSA GitLab DAP Telemetry Extension",
-  "description": "Telemetry mapping specification for GitLab Duo Agentic Platform (DAP) workflow instrumentation.",
+  "$id": "https://schema.openstandardagents.org/spec/schema/extensions/gitlab-dap-telemetry.extension.schema.json",
+  "title": "GitLab DAP Telemetry Extension",
+  "description": "Mapping for GitLab Duo Agentic Platform telemetry context into the OSSA activity stream.",
   "type": "object",
   "properties": {
-    "enabled": {
-      "type": "boolean",
-      "default": false,
-      "description": "Enable GitLab DAP compliant telemetry payload projection."
-    },
-    "standard_context": {
+    "gitlab_dap": {
       "type": "object",
-      "description": "DAP Standard Context properties",
+      "description": "GitLab Duo Agentic Platform Telemetry context envelop",
       "properties": {
-        "user": {
-          "type": "string",
-          "description": "The user executing the workflow"
+        "standard_context": {
+          "type": "object",
+          "description": "GitLab standard tracking context",
+          "properties": {
+            "user": { "type": "string" },
+            "project": { "type": "string" },
+            "namespace": { "type": "string" },
+            "model_provider": { "type": "string" },
+            "model_engine": { "type": "string" },
+            "model_name": { "type": "string" }
+          },
+          "required": ["user", "model_provider", "model_name"]
         },
-        "project": {
-          "type": "string",
-          "description": "The project associated with the workflow"
+        "ai_context": {
+          "type": "object",
+          "description": "GitLab AI lifecycle mapping",
+          "properties": {
+            "session_id": { "type": "string" },
+            "flow_type": { "type": "string" },
+            "agent_name": { "type": "string" },
+            "agent_type": { "type": "string" },
+            "flow_version": { "type": "string" }
+          },
+          "required": ["session_id", "flow_type", "agent_name"]
         },
-        "namespace": {
-          "type": "string",
-          "description": "The namespace associated with the workflow"
+        "token_efficiency": {
+          "type": "object",
+          "description": "LLM metrics requested by internal GitLab analytics engine",
+          "properties": {
+            "input_tokens": { "type": "integer" },
+            "output_tokens": { "type": "integer" },
+            "total_tokens": { "type": "integer" },
+            "ephemeral_5m_input_tokens": { "type": "integer" },
+            "cache_read": { "type": "integer" }
+          }
         },
-        "model_provider": {
+        "workflow_event": {
           "type": "string",
-          "description": "AI model provider (e.g., anthropic, openai)",
-          "examples": ["anthropic", "openai", "vertex"]
-        },
-        "model_engine": {
-          "type": "string",
-          "description": "Model engine or family (e.g., claude-3-5, gpt-4)"
-        },
-        "model_name": {
-          "type": "string",
-          "description": "Specific model name (e.g., claude-3-5-sonnet-20241022)"
+          "description": "GitLab duo-specific event identifiers",
+          "enum": [
+            "receive_start_duo_workflow",
+            "request_duo_workflow",
+            "duo_workflow_tool_success",
+            "duo_workflow_tool_failure",
+            "duo_workflow_pause",
+            "duo_workflow_resume"
+          ]
         }
       },
-      "required": ["user", "namespace"]
-    },
-    "ai_context": {
-      "type": "object",
-      "description": "DAP AI Context properties specific to the AI executing the workflow.",
-      "properties": {
-        "session_id": {
-          "type": "string",
-          "description": "Local session identifier from the instance"
-        },
-        "flow_type": {
-          "type": "string",
-          "enum": ["chat", "software_development", "code_review"],
-          "description": "Type of DAP flow"
-        },
-        "agent_name": {
-          "type": "string",
-          "description": "Name of the agent executing the action"
-        },
-        "agent_type": {
-          "type": "string",
-          "description": "Type of agent executing the action"
-        },
-        "flow_version": {
-          "type": "string",
-          "description": "Version of the flow implementation"
-        },
-        "input_tokens": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Number of input tokens sent to the AI model"
-        },
-        "output_tokens": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Number of output tokens received from the AI model"
-        },
-        "total_tokens": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Total tokens used (input + output)"
-        },
-        "ephemeral_5m_input_tokens": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "5-minute cached input tokens"
-        },
-        "ephemeral_1h_input_tokens": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "1-hour cached input tokens"
-        },
-        "cache_read": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Cache read operations"
-        }
-      },
-      "required": ["session_id"]
-    },
-    "lifecycle_events": {
-      "type": "object",
-      "description": "Allowed DAP workflow lifecycle events for track_internal_event",
-      "properties": {
-        "workflows": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "receive_start_duo_workflow",
-              "request_duo_workflow",
-              "request_duo_workflow_success",
-              "request_duo_workflow_failure",
-              "pause_duo_workflow",
-              "resume_duo_workflow"
-            ]
-          }
-        },
-        "tools": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "duo_workflow_tool_success",
-              "duo_workflow_tool_failure"
-            ]
-          }
-        },
-        "maintenance": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "cleanup_stuck_agent_platform_session"
-            ]
-          }
-        },
-        "usage": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "token_usage_duo_workflow"
-            ]
-          }
-        }
-      }
+      "additionalProperties": false
     }
-  },
-  "additionalProperties": false
+  }
 }
