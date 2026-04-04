@@ -65,6 +65,10 @@
         "agentscope": {
           "$ref": "#/definitions/AgentScopeExtension"
         },
+        "gitlab-dap": {
+          "$ref": "#/definitions/GitLabDapExtension",
+          "description": "GitLab Duo Agentic Platform (DAP) telemetry projection. Enables track_internal_event compliance for workflows running inside GitLab Duo."
+        },
         "security": {
           "type": "object",
           "description": "Security extensions including inline authorization policies",
@@ -1604,6 +1608,9 @@
         }
       },
       "additionalProperties": false
+    },
+    "GitLabDapExtension": {
+      "$ref": "https://openstandardagents.org/schemas/v0.5.1/extensions/gitlab-dap.json"
     },
     "CedarPolicyExtension": {
       "type": "object",
