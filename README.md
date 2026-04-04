@@ -558,6 +558,7 @@ The OSSA v0.5.0 schema supports these optional sections:
 - **Taxonomy** - Domain classification and agent type/kind/architecture
 - **Observability** - Metrics, logging, tracing configuration
 - **Resources** - CPU, memory, storage requirements
+- **Emotion Protocol (OEP)** - Functional emotion vector monitoring and safety thresholds
 - **Team Definitions** - Multi-agent team topology with 4 models (lead-teammate, peer-to-peer, hierarchical, swarm)
 - **Subagent Definitions** - Parent-child delegation with role-based agents (worker, specialist, reviewer, debugger)
 - **Architecture Patterns** - 8 patterns: single, swarm, pipeline, graph, hierarchical, reactive, cognitive, lead-teammate

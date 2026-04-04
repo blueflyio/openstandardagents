@@ -1,5 +1,5 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openstandardagents.org/schemas/extensions/emotion.schema.json",
   "title": "OSSA Emotion Protocol Extension (OEP)",
   "description": "Declares functional emotion monitoring policy, safety thresholds, and transparency requirements for OSSA agents. Based on interpretability research showing that emotion-like internal representations causally influence agent behavior. Does not imply or require subjective experience — these are functional states, not phenomenal ones.",
