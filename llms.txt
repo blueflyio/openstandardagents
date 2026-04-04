@@ -16,6 +16,7 @@ OSSA is a YAML manifest format (like OpenAPI for REST APIs) that defines what an
 A2A (Communication) - How agents talk to each other
 OSSA (Contract)     - What the agent IS (identity, capabilities, governance)
 MCP (Tools)         - What the agent CAN DO (servers, resources, prompts)
+OEP (Emotion)       - What the agent's internal cognitive state is
 ```
 
 ## Install
