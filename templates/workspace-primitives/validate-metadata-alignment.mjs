@@ -104,11 +104,10 @@ for (const [name, text] of Object.entries(docs)) {
   }
 }
 
-const NAS_MOUNT = process.env.NAS_MOUNT || '/Volumes/AgentPlatform';
-if (!existsSync(NAS_MOUNT)) {
-  warn(`${NAS_MOUNT} is not mounted; NAS-backed references cannot be verified locally`);
+if (!existsSync('/Volumes/AgentPlatform')) {
+  warn('/Volumes/AgentPlatform is not mounted; NAS-backed references cannot be verified locally');
 } else {
-  pass(`${NAS_MOUNT} mount detected`);
+  pass('/Volumes/AgentPlatform mount detected');
 }
 
 for (const [label, ref] of Object.entries({

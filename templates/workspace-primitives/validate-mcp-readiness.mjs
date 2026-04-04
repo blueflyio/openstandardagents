@@ -11,19 +11,15 @@
  */
 
 import { accessSync, constants, existsSync, readFileSync } from 'node:fs';
-import { join, delimiter } from 'node:path';
-import { homedir } from 'node:os';
+import { delimiter } from 'node:path';
 
 const jsonOutput = process.argv.includes('--json');
 const results = { pass: [], warn: [], fail: [] };
 
-const HOME = homedir();
-const NAS_MOUNT = process.env.NAS_MOUNT || '/Volumes/AgentPlatform';
-
 const REQUIRED_DOCS = [
-  join(HOME, '.codex/config.toml'),
-  join(HOME, '.codex/.mcp.json'),
-  join(NAS_MOUNT, 'config/SOD/04-application-services.md'),
+  '/Users/flux423/.codex/config.toml',
+  '/Users/flux423/.codex/.mcp.json',
+  '/Volumes/AgentPlatform/config/SOD/04-application-services.md',
   './AGENTS.md',
   './CLAUDE.md',
   './llms.txt',
@@ -118,21 +114,18 @@ for (const docPathRaw of REQUIRED_DOCS) {
 
 let mcpJson;
 let configToml = '';
-const MCP_JSON_PATH = join(HOME, '.codex/.mcp.json');
-const CONFIG_TOML_PATH = join(HOME, '.codex/config.toml');
-
 try {
-  mcpJson = JSON.parse(readFileSync(MCP_JSON_PATH, 'utf8'));
-  pass(`parsed ${MCP_JSON_PATH}`);
+  mcpJson = JSON.parse(readFileSync('/Users/flux423/.codex/.mcp.json', 'utf8'));
+  pass('parsed ~/.codex/.mcp.json');
 } catch (e) {
-  fail(`cannot parse ${MCP_JSON_PATH}: ${e.message}`);
+  fail(`cannot parse ~/.codex/.mcp.json: ${e.message}`);
 }
 
 try {
-  configToml = readFileSync(CONFIG_TOML_PATH, 'utf8');
-  pass(`read ${CONFIG_TOML_PATH}`);
+  configToml = readFileSync('/Users/flux423/.codex/config.toml', 'utf8');
+  pass('read ~/.codex/config.toml');
 } catch (e) {
-  fail(`cannot read ${CONFIG_TOML_PATH}: ${e.message}`);
+  fail(`cannot read ~/.codex/config.toml: ${e.message}`);
 }
 
 if (mcpJson && mcpJson.mcpServers && configToml) {
@@ -169,11 +162,10 @@ if (mcpJson && mcpJson.mcpServers && configToml) {
   }
 }
 
-const NAS_ENV_PATH = join(NAS_MOUNT, '.env.local');
-if (existsSync(NAS_ENV_PATH)) {
-  pass(`${NAS_ENV_PATH} mounted for glab wrapper`);
+if (existsSync('/Volumes/AgentPlatform/.env.local')) {
+  pass('/Volumes/AgentPlatform/.env.local mounted for glab wrapper');
 } else {
-  warn(`${NAS_ENV_PATH} not mounted; glab wrapper may fail`);
+  warn('/Volumes/AgentPlatform/.env.local not mounted; glab wrapper may fail');
 }
 
 for (const endpoint of ENDPOINT_CHECKS) {
