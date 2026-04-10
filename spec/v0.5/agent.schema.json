@@ -455,7 +455,7 @@
           "maxLength": 200,
           "description": "Publisher display name (person or organization)",
           "examples": [
-            "BlueFly.io",
+            "bluefly.io.io",
             "OSSA Contributors",
             "Jane Smith"
           ]

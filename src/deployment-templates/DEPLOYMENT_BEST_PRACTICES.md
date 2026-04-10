@@ -1111,4 +1111,4 @@ These templates and practices provide a solid foundation. Adapt them to your spe
 
 **Version:** 1.0.0
 **Last Updated:** 2026-02-04
-**Maintainer:** BlueFly.io DevOps Team
+**Maintainer:** bluefly.io.io DevOps Team

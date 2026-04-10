@@ -1,8 +1,8 @@
 {
   "name": "bluefly-docs",
   "version": "0.1.0",
-  "description": "Documentation and knowledge management tools for BlueFly Agent Platform.",
-  "author": "BlueFly.io",
+  "description": "Documentation and knowledge management tools for bluefly.io Agent Platform.",
+  "author": "bluefly.io.io",
   "skills": [
     "skills/wiki-aggregator.md",
     "skills/wiki-nas.md",

@@ -3,7 +3,7 @@
   "identity": {
     "gaid": "agent://bluefly.io/plugins/docs",
     "name": "bluefly-docs",
-    "description": "Documentation and knowledge management tools for BlueFly Agent Platform. Includes wiki aggregation, internal communications, and office document processing.",
+    "description": "Documentation and knowledge management tools for bluefly.io Agent Platform. Includes wiki aggregation, internal communications, and office document processing.",
     "homepage": "https://blueflyagents.com",
     "repository": "https://gitlab.com/blueflyio/agent-platform/plugins/docs"
   },

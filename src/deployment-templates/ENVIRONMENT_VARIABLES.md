@@ -1264,7 +1264,7 @@ For issues with environment variables:
    ```
 
 3. Contact support:
-   - BlueFly.io: support@bluefly.io
+   - bluefly.io.io: support@bluefly.io
    - Platform support: See respective guides
 
 ---

@@ -942,7 +942,7 @@ fly deploy --config fly.production.toml
 
 ### Commercial Support
 
-BlueFly.io offers:
+bluefly.io.io offers:
 - Production deployment assistance
 - Performance optimization
 - 24/7 monitoring
