@@ -1,8 +1,8 @@
 {
   "name": "bluefly-cicd",
   "version": "0.1.0",
-  "description": "Continuous Integration and Deployment plugin for BlueFly Agent Platform.",
-  "author": "BlueFly.io",
+  "description": "Continuous Integration and Deployment plugin for bluefly.io Agent Platform.",
+  "author": "bluefly.io.io",
   "skills": [
     "skills/gitlab-sync.md",
     "skills/gitlab-workflow.md",

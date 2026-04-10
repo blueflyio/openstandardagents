@@ -10,7 +10,7 @@ metadata:
     agent_id: duo-dap-agent
     version: 1.0.0
     publisher:
-      name: BlueFly.io
+      name: bluefly.io.io
       email: agents@bluefly.io
       website: https://openstandardagents.org
   agentType: custom

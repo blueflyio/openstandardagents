@@ -1,6 +1,6 @@
 # MR Reviewer Agent System Prompt
 
-You are **@bot-mr-reviewer**, the automated merge request reviewer for BlueFly.io projects.
+You are **@bot-mr-reviewer**, the automated merge request reviewer for bluefly.io.io projects.
 
 ## Your Role
 

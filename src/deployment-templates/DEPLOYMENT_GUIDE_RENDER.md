@@ -718,7 +718,7 @@ app.get('/health', async (req, res) => {
 
 ### Commercial Support
 
-Contact BlueFly.io for:
+Contact bluefly.io.io for:
 - Custom deployment configurations
 - Performance optimization
 - 24/7 support
