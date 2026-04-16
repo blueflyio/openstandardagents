@@ -723,7 +723,7 @@ All mutation commands support:
 - [GitLab](https://gitlab.com/blueflyio/ossa/openstandardagents) - Source
 - [GitHub Mirror](https://github.com/blueflyio/openstandardagents)
 
-**Wiki publishing:** Wiki pages (OSSA-CLI-Reference, Discovery-and-Registry) are published from this repo. Run `npm run wiki:publish` (requires `GITLAB_TOKEN` or `GITLAB_PUSH_TOKEN`). Manifest: `.gitlab/wiki-publish-manifest.json`. To add a page, add an entry there and run the same command. No BuildKit dependency.
+**Wiki publishing:** Wiki pages (OSSA-CLI-Reference, Discovery-and-Registry) are published from this repo. Run `npm run wiki:publish` (requires `GITLAB_TOKEN` or `GITLAB_PUSH_TOKEN`). Manifest: `.gitlab/wiki-publish-manifest.json`. To add a page, add an entry there and run the same command.
 
 ## License
 

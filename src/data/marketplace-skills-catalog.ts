@@ -1,7 +1,7 @@
 /**
- * Bundled Bluefly marketplace skills catalog for OSSA wizard and CLI.
- * Single source: agent-buildkit config-templates/marketplace-skills-catalog.json.
- * Used when BLUEFLY_SKILLS_CATALOG is not set and wizard "Install from catalog" is chosen.
+ * Bundled skills catalog for the OSSA wizard and CLI.
+ * Used when OSSA_SKILLS_CATALOG is not set and wizard "Install from catalog" is chosen.
+ * Override via OSSA_SKILLS_CATALOG env var pointing to a custom catalog JSON.
  */
 
 export const marketplaceSkillsCatalog = {
