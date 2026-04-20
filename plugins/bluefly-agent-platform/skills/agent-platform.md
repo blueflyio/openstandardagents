@@ -42,13 +42,13 @@ Use this skill when the user is working in the BlueFly Agent Platform workspace 
 
 ## Workspace layout (do not get wrong)
 
-- **Bare repos:** `~/Sites/blueflyio/__BARE_REPOS/` – source of truth; create worktrees from here.
-- **Worktrees:** `~/Sites/blueflyio/worktrees/` – all worktrees. Safe to remove when every change and stash is pushed and the tree is clean.
-- **Testing demos:** `~/Sites/blueflyio/TESTING_DEMOS/` – for testing only.
+- **Bare repos:** `${env:WORKSPACE_ROOT}/__BARE_REPOS/` – source of truth; create worktrees from here.
+- **Worktrees:** `${env:WORKSPACE_ROOT}/worktrees/` – all worktrees. Safe to remove when every change and stash is pushed and the tree is clean.
+- **Testing demos:** `${env:WORKSPACE_ROOT}/TESTING_DEMOS/` – for testing only.
   - **Modules (git repos):** `TESTING_DEMOS/DEMO_SITE_drupal_testing/web/modules/custom/` – each subdir is a git repo.
   - **Themes (git repos):** `TESTING_DEMOS/DEMO_SITE_drupal_testing/web/themes/custom/` – e.g. `agentic_canvas_theme`.
   - **recipe_onboarding** is a module but for this project it lives in **web/themes/custom/** (not modules/custom). Workflow: push and merge from the recipe_onboarding repo, then pull into `web/themes/custom/` (and into `web/modules/custom/` if you also use it there). Keep themes/custom in sync after merge.
-- **Working demos:** `~/Sites/blueflyio/WORKING_DEMOs/` – production-like demos (e.g. Drupal_AgentDash, openstandardagents.org).
+- **Working demos:** `${env:WORKSPACE_ROOT}/WORKING_DEMOs/` – production-like demos (e.g. Drupal_AgentDash, openstandardagents.org).
 
 ## Worktrees and CLI
 
