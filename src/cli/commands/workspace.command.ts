@@ -150,7 +150,6 @@ function copyWorkspaceMcpLaunchers(workspaceDir: string): string[] {
 
   return copied;
 }
-
 interface DiscoveredProjectEntry {
   project: string;
   path: string;
@@ -434,8 +433,6 @@ Global conventions and standards that apply to all agents in this workspace.
         mode: 0o755,
       });
       console.log(chalk.gray('  Created fix-bare-origin-fetch.mjs'));
-
-
       console.log('');
       console.log(chalk.green('✓ Workspace initialized'));
       console.log('');
@@ -450,7 +447,7 @@ Global conventions and standards that apply to all agents in this workspace.
       );
       console.log(
         chalk.gray(
-          '  3. Run `ossa agents init` (or `ossa agent init`) in each project to create .agents/'
+          '  3. Run `ossa agents init` (or `ossa agents-local add <agent-name>`) in each project to create .agents/'
         )
       );
       console.log(
@@ -719,7 +716,7 @@ workspaceCommand
       if (found.length === 0) {
         console.log(chalk.yellow('No agents discovered'));
         console.log(
-          chalk.gray('  Create agents with `ossa agents init` or `ossa agent init`')
+          chalk.gray('  Create agents with `ossa agents init` or `ossa agents-local add <agent-name>`')
         );
         process.exit(0);
       }
