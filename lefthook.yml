@@ -21,10 +21,13 @@ pre-commit:
         fi
 
     no-shell-scripts:
-      glob: "*.sh"
       run: |
-        echo "❌ Shell scripts (.sh) are NOT allowed. Use TypeScript."
-        exit 1
+        BAD=$(git diff --cached --name-only | grep '\.sh$' | grep -v '^templates/workspace-mcp/' || true)
+        if [ -n "$BAD" ]; then
+          echo "Shell scripts are only allowed under templates/workspace-mcp/ (IDE MCP launchers)."
+          echo "$BAD"
+          exit 1
+        fi
 
     validate-gitlab-ci:
       run: tsx src/tools/validation/gitlab-ci-validator.ts .gitlab-ci.yml
