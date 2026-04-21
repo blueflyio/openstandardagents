@@ -126,7 +126,7 @@ validate:uadp-specs:
   stage: validate
   script:
     - 'echo "=== Spectral: UADP OpenAPI 3.1 ==="'
-    - 'npx @stoplight/spectral-cli lint openapi/uadp-openapi.yaml --ruleset spectral:oas'
+    - 'npx @stoplight/spectral-cli lint openapi/uadp-openapi.yaml --ruleset .spectral.yml'
     - 'echo "=== AsyncAPI CLI: UADP AsyncAPI 3.0 ==="'
     - 'npx -y @asyncapi/cli validate openapi/uadp-asyncapi.yaml'
     - 'echo "=== All UADP specs valid ==="'
