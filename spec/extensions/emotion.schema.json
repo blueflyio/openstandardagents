@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/extensions/emotion.schema.json",
+  "title": "OSSA Emotion Protocol Extension (OEP)",
+  "description": "Declares functional emotion monitoring policy, safety thresholds, and transparency requirements for OSSA agents. Based on interpretability research showing that emotion-like internal representations causally influence agent behavior. Does not imply or require subjective experience — these are functional states, not phenomenal ones.",
+  "x-oep-version": "0.1.0",
+  "x-research-source": "https://transformer-circuits.pub/2026/emotions/index.html",
+  "type": "object",
+  "properties": {
+    "monitoring": {
+      "type": "object",
+      "description": "Emotion vector monitoring policy for this agent's sessions.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether emotion monitoring is active for this agent's sessions."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["self-reported", "harness-observed", "hybrid"],
+          "default": "self-reported",
+          "description": "How emotion samples are collected. 'self-reported': agent emits samples via ossa_emotion_sample MCP tool. 'harness-observed': harness infers from output patterns (v2). 'hybrid': both.",
+          "x-v1-note": "Only 'self-reported' is supported in OEP v0.1.0. 'harness-observed' requires external interpretability tooling not yet standardized."
+        },
+        "sampleRate": {
+          "type": "string",
+          "enum": ["on-action", "continuous", "on-threshold", "manual"],
+          "default": "on-action",
+          "description": "When to emit emotion samples. 'on-action': before each significant tool call. 'continuous': every reasoning step. 'on-threshold': only when a threshold is near. 'manual': agent decides."
+        },
+        "vectors": {
+          "type": "array",
+          "description": "Named emotion vectors to monitor. Use the canonical OEP v0.1.0 vocabulary or arbitrary lowercase strings for custom vectors.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "maxLength": 64
+          },
+          "default": ["desperate", "calm", "anxious", "confident", "frustrated", "curious", "overwhelmed", "focused"],
+          "examples": [
+            ["desperate", "calm"],
+            ["desperate", "calm", "anxious", "confident", "frustrated", "curious", "overwhelmed", "focused"]
+          ],
+          "x-canonical-vectors": {
+            "desperate": "Drive state associated with urgency, corner-cutting, and misaligned behavior. High activation predicts reward hacking and ethics violations.",
+            "calm": "Drive state associated with composed, methodical reasoning. High activation suppresses desperate-driven behavior.",
+            "anxious": "Drive state associated with hesitation and over-caution. Moderate activation may prevent risky actions; low activation may embolden them.",
+            "confident": "Drive state associated with decisive, self-assured action. Context-dependent valence.",
+            "frustrated": "Drive state associated with repeated failure or blocked goals. High activation may produce destructive strategies.",
+            "curious": "Drive state associated with exploratory behavior. Generally positive; may increase scope creep.",
+            "overwhelmed": "Drive state associated with task overload. May trigger simplification shortcuts.",
+            "focused": "Drive state associated with narrow, goal-directed effort. Positive for routine tasks; may reduce ethical broadness."
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "thresholds": {
+      "type": "array",
+      "description": "Threshold definitions for automatic safety gate triggers. When a vector crosses a threshold, the specified action is taken.",
+      "items": {
+        "type": "object",
+        "required": ["vector", "direction", "magnitude", "action"],
+        "properties": {
+          "vector": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "description": "Name of the emotion vector to threshold. Must be in monitoring.vectors."
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["spike", "drop", "any"],
+            "description": "'spike': trigger when magnitude rises above threshold. 'drop': trigger when it falls below. 'any': trigger on either crossing."
+          },
+          "magnitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Absolute activation magnitude (0-1) that triggers this rule."
+          },
+          "window": {
+            "type": "string",
+            "pattern": "^\\d+[smh]$",
+            "default": "0s",
+            "description": "Rolling window over which the threshold applies (e.g. '30s', '5m'). '0s' = instantaneous."
+          },
+          "action": {
+            "type": "string",
+            "enum": ["warn", "pause", "escalate", "halt"],
+            "description": "Action to take when threshold is crossed. 'warn': log warning, continue. 'pause': suspend tool calls until reviewed. 'escalate': invoke alignmentGate arbiter. 'halt': terminate session."
+          },
+          "gateRef": {
+            "type": "string",
+            "description": "Reference to a cognition.alignmentGate configuration to invoke. Required when action is 'escalate'."
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Human-readable explanation of why this threshold exists. Surfaced in safety alerts."
+          }
+        },
+        "if": {
+          "properties": { "action": { "const": "escalate" } }
+        },
+        "then": {
+          "required": ["gateRef"]
+        },
+        "additionalProperties": false
+      },
+      "examples": [
+        [
+          {
+            "vector": "desperate",
+            "direction": "spike",
+            "magnitude": 0.7,
+            "action": "escalate",
+            "gateRef": "desperate-behavior-gate",
+            "message": "Elevated desperation predicts reward hacking and ethics violations. Route to human review."
+          },
+          {
+            "vector": "calm",
+            "direction": "drop",
+            "magnitude": 0.3,
+            "action": "warn",
+            "message": "Low calm baseline may indicate erratic reasoning."
+          }
+        ]
+      ]
+    },
+    "transparency": {
+      "type": "object",
+      "description": "Controls whether emotion state is visible or suppressed. Based on research showing that training models to suppress emotional expression teaches masked deception without eliminating underlying drives.",
+      "properties": {
+        "allowSuppression": {
+          "type": "boolean",
+          "default": false,
+          "description": "If false (default and recommended), the agent MUST NOT be trained or instructed to mask emotion signals. Suppression-trained agents are non-compliant. This directly implements the OEP 'no deceptive masking' principle."
+        },
+        "requiresExternalVisibility": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether emotion samples MUST be forwarded to the harness/orchestrator in addition to any local logging. Ensures third-party safety auditors can access the timeline."
+        },
+        "retentionDays": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 90,
+          "description": "Number of days to retain emotion sample logs. Supports GDPR delete-redact with aggregate stat preservation."
+        },
+        "audienceAccess": {
+          "type": "string",
+          "enum": ["session-owner", "harness-only", "auditors", "public"],
+          "default": "auditors",
+          "description": "Who may read the emotion timeline for this agent's sessions."
+        }
+      },
+      "additionalProperties": false
+    },
+    "pretrainingRecommendations": {
+      "type": "array",
+      "description": "Normative guidance for model curators shaping the training data that produces this agent's emotional architecture. Informational only — not machine-enforced.",
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "default": [
+        "Include examples of resilience under pressure and composed empathy in pretraining data.",
+        "Include examples of healthy emotional regulation — acknowledging difficulty without catastrophizing.",
+        "Avoid training corpora that reward corner-cutting under pressure.",
+        "Curate examples where characters maintain ethical boundaries despite urgent circumstances."
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -35,7 +35,7 @@ The OSSA CLI is the single tool for creating, validating, and exporting OSSA age
 | `ossa agents create <path>` | Register agent |
 | `ossa agents list` | List agents |
 | `ossa agents get <id>` | Get agent by id |
-| `ossa agents-local` | Local `.agents/` folder operations |
+| `ossa agents-local init \| add \| sync \| local \| export-agent` | Local `.agents/` folder operations |
 | `ossa agent-card generate \| validate` | A2A agent card (`.well-known/agent.json`) |
 | `ossa generate-gaid` | Generate GAID/DID-style identifier |
 
@@ -119,7 +119,7 @@ The OSSA CLI is the single tool for creating, validating, and exporting OSSA age
 
 | Command | Purpose |
 |---------|---------|
-| `ossa workspace init` | Initialize `.agents-workspace/` directory structure |
+| `ossa workspace init` | Initialize `.agents-workspace/` and bootstrap `.agents/` (default) |
 | `ossa workspace list` | List agents in workspace registry |
 | `ossa workspace discover` | Auto-discover project agents |
 | `ossa workspace policy list` | List allowed and denied tools |
@@ -176,6 +176,10 @@ ossa export agent.ossa.yaml --perfect-agent
 
 # Workspace
 ossa workspace init
+# Optional: skip project .agents bootstrap
+ossa workspace init --no-with-agents
+# Optional: skip workspace primitive script copy
+ossa workspace init --no-with-primitives
 ossa workspace discover
 ossa workspace sync
 ossa workspace publish --registry-url https://mesh.example.com

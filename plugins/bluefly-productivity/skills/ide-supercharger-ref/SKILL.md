@@ -71,7 +71,7 @@ MCP config: `~/.cursor/mcp.json`
 ## Workspace Structure
 
 ```
-~/Sites/blueflyio/                  → Root workspace
+${env:WORKSPACE_ROOT}/                  → Root workspace
 ├── agent-buildkit/                 → CLI repo
 ├── platform-agents/                → Agent manifests
 ├── common_npm/                     → 18 TypeScript packages

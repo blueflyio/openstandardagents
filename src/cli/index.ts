@@ -94,6 +94,8 @@ import { workspaceCommand } from './commands/workspace.command.js';
 import { frameworkCommand } from './commands/framework.command.js';
 import { langchainCommand } from './commands/langchain.command.js';
 import { langflowCommand } from './commands/langflow.command.js';
+import { langsmithCommand } from './commands/langsmith.command.js';
+import { langfuseCommand } from './commands/langfuse.command.js';
 
 // Lifecycle & curation commands
 import { createLifecycleCommand } from './commands/lifecycle.command.js';
@@ -324,6 +326,8 @@ for (const cmd of [
   taxonomyCommandGroup,
   langflowCommand,
   langchainCommand,
+  langsmithCommand,
+  langfuseCommand,
   frameworkCommand,
   workspaceCommand,
   mcpCommand,
@@ -350,7 +354,8 @@ program.addHelpText(
   Skills:     skills, template
   Compliance: conformance, compliance, governance, contract, policy
   More:       platforms (matrix: GitLab, Drupal, kagent, OpenAI, Claude, etc.),
-              quickstart, import, enhance, registry, migrate-batch, langchain, langflow.
+              quickstart, import, enhance, registry, migrate-batch,
+              langchain, langflow, langsmith, langfuse.
 `
 );
 
