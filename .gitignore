@@ -57,6 +57,8 @@ tests/**/*.d.ts.map
 *.bash.old
 **/*.sh
 **/*.bash
+# Exception: MCP stdio launchers copied by `ossa workspace init` into .agents-workspace/mcp/
+!templates/workspace-mcp/*.sh
 
 # OS
 Thumbs.db

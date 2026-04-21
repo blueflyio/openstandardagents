@@ -115,10 +115,10 @@ This document consolidates three critical planning documents into a unified acti
 
 #### Phase 1: Recover DRY Work (IMMEDIATE)
 ```bash
-cd /Users/flux423/Sites/blueflyio/OssA/openstandardagents
+cd ${env:WORKSPACE_ROOT}/OssA/openstandardagents
 git format-patch -1 86ddf7f5ea -o /tmp/dry-recovery/
 
-cd /Users/flux423/Sites/blueflyio/OssA/openstandardagents.org
+cd ${env:WORKSPACE_ROOT}/OssA/openstandardagents.org
 git checkout -b feature/dry-migration
 git apply /tmp/dry-recovery/*.patch --3way
 ```

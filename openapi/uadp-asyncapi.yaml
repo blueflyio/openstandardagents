@@ -198,9 +198,6 @@ components:
   parameters:
     AgentIdParam:
       description: Unique agent identifier (DNS-1123 subdomain format)
-      schema:
-        type: string
-        description: Unique agent identifier (DNS-1123 subdomain format)
 
   messages:
     AgentRegisteredMessage:

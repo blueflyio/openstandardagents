@@ -18,7 +18,12 @@ export const WORKSPACE_DIR = '.agents-workspace';
 /**
  * Default manifest filename
  */
-export const MANIFEST_NAME = 'agent.ossa.yaml';
+export const MANIFEST_NAME = 'manifest.ossa.yaml';
+
+/**
+ * Legacy manifest filename (read compatibility)
+ */
+export const LEGACY_MANIFEST_NAME = 'agent.ossa.yaml';
 
 /**
  * Default registry filename

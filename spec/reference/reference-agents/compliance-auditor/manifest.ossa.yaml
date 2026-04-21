@@ -493,7 +493,6 @@ spec:
         mtlsMode: STRICT
 extensions:
   kagent:
-    api_version: kagent.dev/v1alpha2
     kubernetes:
       namespace: agent-system
       labels:
@@ -503,11 +502,6 @@ extensions:
       resourceLimits:
         cpu: "1"
         memory: 2Gi
-    deployment:
-      replicas:
-        min: 1
-        max: 3
-      strategy: rolling-update
     a2aConfig:
       enabled: true
       protocol: json-rpc

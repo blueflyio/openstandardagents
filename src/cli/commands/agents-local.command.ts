@@ -1,6 +1,6 @@
 /**
  * Local .agents/ folder management commands
- * Manages the flat agent structure: .agents/<name>/agent.ossa.yaml
+ * Manages the flat agent structure: .agents/<name>/manifest.ossa.yaml
  */
 
 import chalk from 'chalk';
@@ -13,10 +13,26 @@ import { getApiVersion } from '../../utils/version.js';
 import {
   AGENTS_DIR,
   WORKSPACE_DIR,
+  LEGACY_MANIFEST_NAME,
   MANIFEST_NAME,
   REGISTRY_NAME,
 } from '../../utils/constants.js';
+import { execFileNoThrow } from '../../utils/execFileNoThrow.js';
 import { safeParseYAML, safeStringifyYAML } from '../../utils/yaml-parser.js';
+
+function resolveManifestPath(agentDir: string): string | null {
+  const canonicalPath = path.join(agentDir, MANIFEST_NAME);
+  if (fs.existsSync(canonicalPath)) {
+    return canonicalPath;
+  }
+
+  const legacyPath = path.join(agentDir, LEGACY_MANIFEST_NAME);
+  if (fs.existsSync(legacyPath)) {
+    return legacyPath;
+  }
+
+  return null;
+}
 
 /**
  * Initialize .agents/ structure in current project
@@ -25,7 +41,12 @@ const initCommand = new Command('init')
   .description(
     'Initialize .agents/ and .agents-workspace/ in current directory'
   )
-  .action(() => {
+  .option(
+    '--ephemeral-workspace',
+    'Append .agents-workspace ignore rules to .gitignore (legacy behavior)',
+    false
+  )
+  .action((options: { ephemeralWorkspace?: boolean }) => {
     const agentsDir = path.resolve(AGENTS_DIR);
     const workspaceDir = path.resolve(WORKSPACE_DIR);
 
@@ -35,7 +56,13 @@ const initCommand = new Command('init')
       fs.mkdirSync(agentsDir, { recursive: true });
       fs.writeFileSync(
         path.join(agentsDir, '.gitkeep'),
-        `# .agents/ - Agent definitions (version controlled)\n#\n# Structure:\n#   registry.yaml                  - Auto-generated agent index\n#   <agent-name>/agent.ossa.yaml   - OSSA manifest (one per agent)\n#   _shared/                       - Cross-agent resources (optional)\n`
+        `# .agents/ - Agent definitions (version controlled)
+#
+# Structure:
+#   registry.yaml                     - Auto-generated agent index
+#   <agent-name>/manifest.ossa.yaml   - OSSA manifest (one per agent)
+#   _shared/                          - Cross-agent resources (optional)
+`
       );
       console.log(chalk.green(`Created ${AGENTS_DIR}/`));
     }
@@ -51,22 +78,24 @@ const initCommand = new Command('init')
       console.log(chalk.green(`Created ${WORKSPACE_DIR}/`));
     }
 
-    // Ensure .gitignore has workspace entry
-    const gitignorePath = path.resolve('.gitignore');
-    if (fs.existsSync(gitignorePath)) {
-      const content = fs.readFileSync(gitignorePath, 'utf-8');
-      if (!content.includes('.agents-workspace')) {
-        fs.appendFileSync(
-          gitignorePath,
-          '\n# Agent workspace (ephemeral)\n.agents-workspace/\n!.agents-workspace/.gitkeep\n'
-        );
-        console.log(chalk.green('Added .agents-workspace/ to .gitignore'));
+    if (options.ephemeralWorkspace) {
+      const gitignorePath = path.resolve('.gitignore');
+      if (fs.existsSync(gitignorePath)) {
+        const content = fs.readFileSync(gitignorePath, 'utf-8');
+        if (!content.includes('.agents-workspace')) {
+          fs.appendFileSync(
+            gitignorePath,
+            '\n# Agent workspace (ephemeral)\n.agents-workspace/\n!.agents-workspace/.gitkeep\n'
+          );
+          console.log(chalk.green('Added .agents-workspace/ to .gitignore'));
+        }
       }
     }
 
     console.log(
-      chalk.green('\nReady. Add agents with: ossa agents add <name>')
+      chalk.green('\nReady. Add agents with: ossa agents-local add <name>')
     );
+    process.exit(0);
   });
 
 /**
@@ -92,7 +121,7 @@ const addCommand = new Command('add')
       const agentsDir = path.resolve(AGENTS_DIR);
       if (!fs.existsSync(agentsDir)) {
         console.error(
-          chalk.red('No .agents/ directory. Run: ossa agents init')
+          chalk.red('No .agents/ directory. Run: ossa agents-local init')
         );
         process.exit(1);
       }
@@ -148,8 +177,9 @@ const addCommand = new Command('add')
         chalk.green(`Created ${AGENTS_DIR}/${name}/${MANIFEST_NAME}`)
       );
       console.log(
-        chalk.gray(`\nEdit the manifest, then run: ossa agents sync`)
+        chalk.gray(`\nEdit the manifest, then run: ossa agents-local sync`)
       );
+      process.exit(0);
     }
   );
 
@@ -161,7 +191,9 @@ const syncCommand = new Command('sync')
   .action(() => {
     const agentsDir = path.resolve(AGENTS_DIR);
     if (!fs.existsSync(agentsDir)) {
-      console.error(chalk.red('No .agents/ directory. Run: ossa agents init'));
+      console.error(
+        chalk.red('No .agents/ directory. Run: ossa agents-local init')
+      );
       process.exit(1);
     }
 
@@ -182,10 +214,13 @@ const syncCommand = new Command('sync')
         continue;
       }
 
-      const manifestPath = path.join(agentsDir, entry.name, MANIFEST_NAME);
-      if (!fs.existsSync(manifestPath)) {
+      const agentDir = path.join(agentsDir, entry.name);
+      const manifestPath = resolveManifestPath(agentDir);
+      if (!manifestPath) {
         console.log(
-          chalk.yellow(`Skipping ${entry.name}/ (no ${MANIFEST_NAME})`)
+          chalk.yellow(
+            `Skipping ${entry.name}/ (no ${MANIFEST_NAME} or ${LEGACY_MANIFEST_NAME})`
+          )
         );
         continue;
       }
@@ -193,10 +228,11 @@ const syncCommand = new Command('sync')
       try {
         const content = fs.readFileSync(manifestPath, 'utf-8');
         const manifest = safeParseYAML<OssaAgent>(content);
+        const manifestFileName = path.basename(manifestPath);
 
         agents.push({
           name: manifest.metadata?.name || entry.name,
-          manifest: `${entry.name}/${MANIFEST_NAME}`,
+          manifest: `${entry.name}/${manifestFileName}`,
           kind: (manifest.metadata as any)?.agentKind,
           labels: manifest.metadata?.labels as Record<string, string>,
         });
@@ -246,6 +282,7 @@ const syncCommand = new Command('sync')
     agents.forEach((a) => {
       console.log(chalk.gray(`  ${a.name}${a.kind ? ` (${a.kind})` : ''}`));
     });
+    process.exit(0);
   });
 
 /**
@@ -259,7 +296,9 @@ const localListCommand = new Command('local')
   .action((options: { kind?: string; category?: string; json?: boolean }) => {
     const agentsDir = path.resolve(AGENTS_DIR);
     if (!fs.existsSync(agentsDir)) {
-      console.error(chalk.red('No .agents/ directory. Run: ossa agents init'));
+      console.error(
+        chalk.red('No .agents/ directory. Run: ossa agents-local init')
+      );
       process.exit(1);
     }
 
@@ -285,15 +324,16 @@ const localListCommand = new Command('local')
           entry.name.startsWith('_')
         )
           continue;
-        const manifestPath = path.join(agentsDir, entry.name, MANIFEST_NAME);
-        if (fs.existsSync(manifestPath)) {
+        const manifestPath = resolveManifestPath(path.join(agentsDir, entry.name));
+        if (manifestPath) {
           try {
             const manifest = safeParseYAML<OssaAgent>(
               fs.readFileSync(manifestPath, 'utf-8')
             );
+            const manifestFileName = path.basename(manifestPath);
             agents.push({
               name: manifest.metadata?.name || entry.name,
-              manifest: `${entry.name}/${MANIFEST_NAME}`,
+              manifest: `${entry.name}/${manifestFileName}`,
               kind: (manifest.metadata as any)?.agentKind,
               labels: manifest.metadata?.labels as Record<string, string>,
             });
@@ -314,12 +354,12 @@ const localListCommand = new Command('local')
 
     if (options.json) {
       console.log(JSON.stringify(agents, null, 2));
-      return;
+      process.exit(0);
     }
 
     if (agents.length === 0) {
       console.log(chalk.yellow('No agents found'));
-      return;
+      process.exit(0);
     }
 
     console.log(chalk.bold(`\n${agents.length} agent(s) in ${AGENTS_DIR}/\n`));
@@ -332,6 +372,7 @@ const localListCommand = new Command('local')
       console.log(chalk.gray(`    ${agent.manifest}`));
     }
     console.log('');
+    process.exit(0);
   });
 
 /**
@@ -344,10 +385,12 @@ const exportAgentCommand = new Command('export-agent')
   .description('Export an agent from .agents/ to a platform')
   .action(
     async (name: string, options: { platform: string; output?: string }) => {
-      const manifestPath = path.resolve(AGENTS_DIR, name, MANIFEST_NAME);
-      if (!fs.existsSync(manifestPath)) {
+      const manifestPath = resolveManifestPath(path.resolve(AGENTS_DIR, name));
+      if (!manifestPath) {
         console.error(
-          chalk.red(`Agent not found: ${AGENTS_DIR}/${name}/${MANIFEST_NAME}`)
+          chalk.red(
+            `Agent not found: ${AGENTS_DIR}/${name}/${MANIFEST_NAME} or ${AGENTS_DIR}/${name}/${LEGACY_MANIFEST_NAME}`
+          )
         );
         process.exit(1);
       }
@@ -358,15 +401,30 @@ const exportAgentCommand = new Command('export-agent')
 
       // Delegate to the existing export command
       console.log(chalk.blue(`Exporting ${name} to ${options.platform}...`));
-      const { execSync } = await import('child_process');
-      try {
-        execSync(
-          `node ${path.resolve('dist/cli/index.js')} export "${manifestPath}" -p ${options.platform} -o "${outputDir}" --verbose`,
-          { stdio: 'inherit', cwd: process.cwd() }
-        );
-      } catch {
+      const result = await execFileNoThrow(
+        'node',
+        [
+          path.resolve('dist/cli/index.js'),
+          'export',
+          manifestPath,
+          '-p',
+          options.platform,
+          '-o',
+          outputDir,
+          '--verbose',
+        ],
+        { cwd: process.cwd() }
+      );
+      if (result.status !== 0) {
+        if (result.stdout) {
+          process.stdout.write(result.stdout);
+        }
+        if (result.stderr) {
+          process.stderr.write(result.stderr);
+        }
         process.exit(1);
       }
+      process.exit(0);
     }
   );
 

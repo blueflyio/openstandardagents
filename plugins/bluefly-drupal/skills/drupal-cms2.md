@@ -674,7 +674,7 @@ Developer in Claude Desktop / Cursor
 ### Workspace Layout
 
 ```
-~/Sites/blueflyio/
+${env:WORKSPACE_ROOT}/
   __BARE_REPOS/agent-platform/drupal/   → 33 custom module repos (source of truth)
   worktrees/<project>/<branch>/          → Active development (ephemeral)
   WORKING_DEMOs/

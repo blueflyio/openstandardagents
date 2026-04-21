@@ -34,9 +34,6 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
-  externalDocs:
-    description: OSSA specification and schema repository
-    url: https://openstandardagents.org/docs
 servers:
   - url: https://registry.openstandardagents.org/api/v1
     description: Production UADP Registry
@@ -57,6 +54,9 @@ tags:
     description: Registry and agent health endpoints
   - name: revocation
     description: Agent status and revocation management
+externalDocs:
+  description: OSSA specification and schema repository
+  url: https://openstandardagents.org/docs
 paths:
   /.well-known/webfinger:
     get:
@@ -121,35 +121,7 @@ paths:
           schema:
             type: boolean
             default: false
-            examples:
-              signedAgent:
-                summary: Agent with Ed25519 x-signature
-                value:
-                  agentId: compliance-scanner-01
-                  name: compliance-scanner
-                  version: 1.2.0
-                  manifest:
-                    apiVersion: ossa/v0.4
-                    kind: Agent
-                    metadata:
-                      name: compliance-scanner
-                      version: 1.2.0
-                      uuid: 5d3f9a2b-7e8c-4f1d-a0b3-123456789abc
-                      x-signature:
-                        type: Ed25519
-                        value: base64encodedSignaturePayload==
-                        publicKey: base64encodedPublicKey==
-                        issuer: did:web:example.com:compliance-scanner
-                        timestamp: 2026-03-02T00:00:00Z
-                  endpoint: https://agents.example.com/compliance-scanner
-                  domains:
-                    - domain::security
-                  subdomains:
-                    - subdomain::compliance
-                  capabilities:
-                    - audit
-                    - policy-enforcement
-                  status: active
+          example: true
       responses:
         "201":
           description: Agent successfully registered
@@ -280,7 +252,9 @@ paths:
               pattern: ^concern::[a-z0-9-]+$
           style: form
           explode: false
-          example: concern::quality,concern::governance
+          example:
+            - concern::quality
+            - concern::governance
         - name: capabilities
           in: query
           schema:

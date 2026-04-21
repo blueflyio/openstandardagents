@@ -3,6 +3,8 @@
  *
  * Framework integration commands for Langflow.
  * SOLID: Single Responsibility - Langflow CLI only
+ * Credentials: LANGFLOW_API_KEY env var (source ~/.tokens/langflow.token)
+ * Default host: DataStax Astra LangFlow API
  */
 
 import { Command } from 'commander';
@@ -12,6 +14,25 @@ import { parse } from 'yaml';
 import { LangflowImporterService } from '../../services/framework-import/langflow-importer.service.js';
 import { LangflowAdapter } from '../../adapters/langflow-adapter.js';
 import { LangflowRuntime } from '../../runtime/langflow.runtime.js';
+
+// DataStax Astra LangFlow API base — sk-Km* tokens use this host
+const LANGFLOW_API_BASE =
+  process.env.LANGFLOW_API_BASE ||
+  'https://api.langflow.astra.datastax.com';
+
+function getLangflowKey(): string {
+  const key = process.env.LANGFLOW_API_KEY;
+  if (!key) {
+    console.error(
+      chalk.red(
+        '❌ LANGFLOW_API_KEY not set.\n' +
+          '   Run: export LANGFLOW_API_KEY=$(cat ~/.tokens/langflow.token)'
+      )
+    );
+    process.exit(1);
+  }
+  return key.trim();
+}
 
 export const langflowCommand = new Command('langflow')
   .alias('lf')
@@ -154,6 +175,113 @@ langflowCommand
 
         console.log(chalk.green('\n✅ Execution complete:'));
         console.log(JSON.stringify(result, null, 2));
+      } catch (error) {
+        console.error(
+          chalk.red(
+            `\n❌ Error: ${error instanceof Error ? error.message : String(error)}`
+          )
+        );
+        process.exit(1);
+      }
+    }
+  );
+
+// ─── langflow:push ───────────────────────────────────────────────────────────
+langflowCommand
+  .command('push')
+  .description('Push OSSA manifest to LangFlow as a new flow (DataStax Astra or self-hosted)')
+  .argument('<manifestFile>', 'Path to OSSA manifest file (.ossa.yaml)')
+  .option('--base-url <url>', 'Override LangFlow API base URL', LANGFLOW_API_BASE)
+  .option('--folder-id <id>', 'LangFlow folder ID to place the flow in')
+  .option('--dry-run', 'Preview payload without pushing')
+  .action(
+    async (
+      manifestFile: string,
+      options: { baseUrl: string; folderId?: string; dryRun?: boolean }
+    ) => {
+      console.log(chalk.blue('📤 Pushing OSSA manifest to LangFlow'));
+      console.log(chalk.gray('─'.repeat(40) + '\n'));
+
+      if (!existsSync(manifestFile)) {
+        console.error(chalk.red(`❌ File not found: ${manifestFile}`));
+        process.exit(1);
+      }
+
+      const apiKey = getLangflowKey();
+
+      try {
+        const content = readFileSync(manifestFile, 'utf-8');
+        const manifest = parse(content);
+        const agentName: string = manifest.metadata?.name || 'ossa-agent';
+
+        // Generate the Langflow-importable JSON
+        const flowPayload = JSON.parse(LangflowAdapter.toJSON(manifest)) as {
+          name: string;
+          description: string;
+          data: unknown;
+          is_component: boolean;
+        };
+
+        // Add folder if specified
+        const body: Record<string, unknown> = { ...flowPayload };
+        if (options.folderId) {
+          body['folder_id'] = options.folderId;
+        }
+
+        console.log(chalk.gray(`Agent:   ${agentName}`));
+        console.log(chalk.gray(`API:     ${options.baseUrl}`));
+        console.log(
+          chalk.gray(`Nodes:   ${
+            Array.isArray((flowPayload.data as { nodes?: unknown[] })?.nodes)
+              ? (flowPayload.data as { nodes: unknown[] }).nodes.length
+              : 0
+          }`)
+        );
+        console.log('');
+
+        if (options.dryRun) {
+          console.log(chalk.yellow('⚠️  DRY RUN — Payload preview:'));
+          console.log(chalk.gray(JSON.stringify(body, null, 2).substring(0, 1200) + '...'));
+          return;
+        }
+
+        // POST to LangFlow API
+        const res = await fetch(`${options.baseUrl}/api/v1/flows/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+          },
+          body: JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+          throw new Error(
+            `LangFlow API error (${res.status}): ${await res.text()}`
+          );
+        }
+
+        const created = await res.json() as { id?: string; name?: string };
+        const flowId = created.id || 'unknown';
+
+        console.log(chalk.green(`✅ Flow pushed to LangFlow`));
+        console.log(chalk.gray(`   Flow ID: ${flowId}`));
+        console.log(chalk.gray(`   Name:    ${created.name || agentName}`));
+        console.log('');
+        console.log(
+          chalk.cyan(`🔗 ${options.baseUrl}/flow/${flowId}`)
+        );
+
+        // Write flow_id back as a hint
+        console.log(
+          chalk.gray(
+            `\nTip: add to your OSSA manifest extensions:\n` +
+            `  extensions:\n` +
+            `    langflow:\n` +
+            `      flow_id: ${flowId}\n` +
+            `      base_url: ${options.baseUrl}`
+          )
+        );
       } catch (error) {
         console.error(
           chalk.red(
