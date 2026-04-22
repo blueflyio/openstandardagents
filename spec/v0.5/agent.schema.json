@@ -36,7 +36,14 @@
       "$ref": "#/definitions/Metadata"
     },
     "spec": {
-      "description": "Specification varies based on kind"
+      "type": "object",
+      "description": "Specification by kind. For kind Agent: role, llm, tools, autonomy, etc. Additional properties are allowed for forward compatibility.",
+      "properties": {
+        "llm": {
+          "$ref": "#/definitions/LlmSpecification"
+        }
+      },
+      "additionalProperties": true
     },
     "security": {
       "$ref": "#/definitions/SecurityPosture",
@@ -1162,7 +1169,7 @@
     },
     "CascadeStage": {
       "type": "object",
-      "description": "A stage in a model cascade pipeline",
+      "description": "A stage in a model cascade pipeline (complexity or budget routing). Distinct from spec.llm.advisor_pattern escalation.",
       "required": [
         "model",
         "max_complexity"
@@ -1199,7 +1206,7 @@
     },
     "ModelRouting": {
       "type": "object",
-      "description": "Intelligent model routing configuration",
+      "description": "Intelligent model routing by estimated complexity or cost tiers. Distinct from spec.llm.advisor_pattern: routing selects among tiers per request; advisor_pattern escalates from primary to advisor when triggers fire (e.g. ambiguity, repeated failure).",
       "properties": {
         "cascade": {
           "type": "array",
@@ -1225,6 +1232,136 @@
           "default": "cost_optimized"
         }
       }
+    },
+    "LlmProviderRef": {
+      "type": "object",
+      "description": "Provider and model reference for inference. Environment-variable indirection (e.g. ${LLM_MODEL}) is allowed in string fields.",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "description": "LLM provider id (e.g. anthropic, openai, azure, ollama)"
+        },
+        "model": {
+          "type": "string",
+          "description": "Provider-specific model id (e.g. claude-sonnet-4-20250514, claude-opus-4-20250514)"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for max_tokens for YAML ergonomics"
+        }
+      },
+      "additionalProperties": true
+    },
+    "LlmAdvisorPattern": {
+      "type": "object",
+      "description": "Two-model advisor pattern: a primary model handles most turns; a higher-capability advisor model is invoked when escalation triggers fire (IDE-style 'call up' to a smarter model). When the primary is already a frontier-tier model, advisory escalation is typically unused. Not the same as token_efficiency.routing cascade (complexity-based tier pick).",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, runtimes may consult the advisor model per escalation_triggers."
+        },
+        "primary_capability_tier": {
+          "type": "string",
+          "enum": [
+            "efficiency",
+            "balanced",
+            "frontier"
+          ],
+          "description": "Declared tier of spec.llm primary model. 'frontier' implies no higher model for escalation in typical product tiers."
+        },
+        "advisor": {
+          "$ref": "#/definitions/LlmProviderRef",
+          "description": "Advisor model (e.g. Opus) consulted on escalation. Required when enabled is true for conforming runtimes."
+        },
+        "escalation_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ambiguous_error",
+              "low_confidence",
+              "repeated_tool_failure",
+              "repeated_reasoning_failure",
+              "architecture_decision",
+              "security_sensitive",
+              "max_primary_iterations",
+              "stuck_or_looping",
+              "user_request",
+              "custom"
+            ]
+          },
+          "description": "Conditions that may request an advisor turn."
+        },
+        "max_advisor_calls_per_turn": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "Cap on advisor invocations for a single user turn."
+        },
+        "max_advisor_calls_per_session": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional cap across the whole session."
+        },
+        "handoff": {
+          "type": "string",
+          "enum": [
+            "guidance_to_primary",
+            "substitute_response",
+            "append_review"
+          ],
+          "default": "guidance_to_primary",
+          "description": "guidance_to_primary: advisor output guides the primary to continue; substitute_response: advisor answer is shown; append_review: advisor block appended to primary output."
+        },
+        "custom_trigger_expression": {
+          "type": "string",
+          "description": "When escalation_triggers includes 'custom', implementation-defined predicate or policy reference."
+        }
+      },
+      "additionalProperties": true
+    },
+    "LlmSpecification": {
+      "type": "object",
+      "description": "Primary LLM configuration for the agent. Optional advisor_pattern declares two-model escalation; fallback_models lists resilience fallbacks (provider outages), distinct from advisor escalation.",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "max_tokens": {
+          "type": "integer"
+        },
+        "maxTokens": {
+          "type": "integer"
+        },
+        "fallback_models": {
+          "type": "array",
+          "description": "Ordered fallback LLM configs when the primary is unavailable (resilience). Not the same as advisor_pattern.",
+          "items": {
+            "$ref": "#/definitions/LlmProviderRef"
+          }
+        },
+        "advisor_pattern": {
+          "$ref": "#/definitions/LlmAdvisorPattern"
+        }
+      },
+      "additionalProperties": true
     },
     "ConsolidationStrategy": {
       "type": "object",

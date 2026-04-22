@@ -36,7 +36,7 @@ Use this skill when the user is working in the BlueFly Agent Platform workspace 
 
 ## Tailscale (when on VPN)
 
-- **Oracle (primary connector):** oracle-platform.tailcf98b3.ts.net – GKG/MCP local, SSH `opc@oracle-platform.tailcf98b3.ts.net`
+- **Oracle (primary connector):** bluefly-platform.tailcf98b3.ts.net – GKG/MCP local, SSH `opc@bluefly-platform.tailcf98b3.ts.net`
 - **NAS (backup):** blueflynas.tailcf98b3.ts.net – GKG backup `:27495`, A2A stream `:9001/a2a/stream`
 - **Operator console:** bluefly-m4.tailcf98b3.ts.net – mosh + tmux session `a2a`
 

@@ -30,7 +30,7 @@
  *   node .agents-workspace/ingest-wiki-to-gkg.mjs [--dry-run] [--limit N] [--category <cat>]
  *
  * Env:
- *   QDRANT_URL        http://oracle-platform.tailcf98b3.ts.net:6333
+ *   QDRANT_URL        http://bluefly-platform.tailcf98b3.ts.net:6333
  *   EMBEDDING_URL     https://router.blueflyagents.com/v1/embeddings
  *   EMBEDDING_MODEL   text-embedding-3-small
  *   ROUTER_API_KEY    (read from ~/.tokens/openai or ~/.tokens/router)
@@ -49,7 +49,7 @@ const WIKI_ROOT = join(WORKSPACE_ROOT, 'worktrees/technical-docs-wiki/main');
 
 // ── Config ─────────────────────────────────────────────────────────────────
 
-const QDRANT_URL      = process.env.QDRANT_URL     || 'http://oracle-platform.tailcf98b3.ts.net:6333';
+const QDRANT_URL      = process.env.QDRANT_URL     || 'http://bluefly-platform.tailcf98b3.ts.net:6333';
 const EMBEDDING_URL   = process.env.EMBEDDING_URL  || 'https://router.blueflyagents.com/v1/embeddings';
 const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL|| 'text-embedding-3-small';
 const COLLECTION      = 'wiki-knowledge';

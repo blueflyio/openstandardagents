@@ -32,6 +32,11 @@
       "import": "./dist/types/index.js",
       "require": "./dist/types/index.js"
     },
+    "./zod/v0.5": {
+      "types": "./dist/types/generated/ossa-0.5.1.zod.d.ts",
+      "import": "./dist/types/generated/ossa-0.5.1.zod.js",
+      "require": "./dist/types/generated/ossa-0.5.1.zod.js"
+    },
     "./openapi-extensions": {
       "types": "./dist/types/openapi-extensions.d.ts",
       "import": "./dist/types/openapi-extensions.js",
@@ -79,6 +84,11 @@
       "types": "./dist/cli/workspace-validate.d.ts",
       "import": "./dist/cli/workspace-validate.js",
       "require": "./dist/cli/workspace-validate.js"
+    },
+    "./di-container": {
+      "types": "./dist/di-container.d.ts",
+      "import": "./dist/di-container.js",
+      "require": "./dist/di-container.js"
     }
   },
   "description": "OSSA - Open Standard for Software Agents. Infrastructure bridge between agent protocols (MCP, A2A) and deployment platforms. Define once in YAML, export to 9+ platforms (Docker, Kubernetes, LangChain, CrewAI, Claude Skills, etc.).",
@@ -162,6 +172,7 @@
     "pretest": "npm run build",
     "test": "jest",
     "test:unit": "jest tests/unit --forceExit",
+    "test:ossa-v05-zod": "jest tests/unit/validation/ossa-v05-advisor-zod.test.ts --forceExit",
     "test:integration": "jest tests/integration",
     "test:e2e": "jest tests/e2e --passWithNoTests",
     "test:smoke": "jest tests/e2e --testPathPattern=smoke.spec.ts --runInBand --forceExit",
