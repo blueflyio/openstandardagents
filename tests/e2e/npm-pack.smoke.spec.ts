@@ -102,14 +102,18 @@ describe('Smoke Test: npm pack Installation', () => {
     if (!existsSync(tarballPath)) {
       throw new Error(`Tarball not created: ${tarballPath}`);
     }
-  });
+  }, 120_000);
 
   afterAll(async () => {
-    await cleanupTempDir();
     if (tarballPath && existsSync(tarballPath)) {
-      rmSync(tarballPath, { force: true });
+      try {
+        rmSync(tarballPath, { force: true });
+      } catch {
+        // best-effort; temp dir cleanup may still remove it
+      }
     }
-  });
+    await cleanupTempDir();
+  }, 90_000);
 
   describe('Package Structure', () => {
     it('package.json has required fields', () => {
