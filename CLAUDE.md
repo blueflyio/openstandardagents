@@ -42,7 +42,7 @@ Source of truth: **ai.json → control_primitives** (run order: **control_primit
 - `node .agents-workspace/validate.mjs --json` — machine-readable
 - `node .agents-workspace/validate-deps.mjs` — dependency compliance (ai.json dependency_standards)
 - `node .agents-workspace/validate-deps.mjs --fix-report` — npm converge commands
-- `node .agents-workspace/validate-project-layout.mjs` — per-project canonical layout (OWNERSHIP.md)
+- `node .agents-workspace/validate-project-layout.mjs` — per-project canonical layout (BLU-OWNERSHIP.md)
 - `node .agents-workspace/scaffold-project-layout.mjs <path>` — create .agents/ and docs/ in one project
 - `node .agents-workspace/validate-three-layer.mjs` — OSSA three-layer (workspace_semantics, spec docs, plans/ossa-three-layer/)
 - `node .agents-workspace/check-ownership.mjs <service> <concern>` — ownership boundary check

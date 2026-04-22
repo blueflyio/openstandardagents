@@ -60,6 +60,71 @@
           "description": "JSON Schema for structured output"
         }
       }
+    },
+    "fallback_models": {
+      "type": "array",
+      "description": "Ordered fallback LLM configs when the primary is unavailable (resilience). Distinct from advisor_pattern.",
+      "items": {
+        "type": "object",
+        "required": ["provider", "model"],
+        "properties": {
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+          "max_tokens": { "type": "integer", "minimum": 1 },
+          "maxTokens": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "advisor_pattern": {
+      "type": "object",
+      "description": "Two-model advisor escalation (primary handles most work; advisor on trigger). Distinct from token_efficiency routing cascade.",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "primary_capability_tier": {
+          "type": "string",
+          "enum": ["efficiency", "balanced", "frontier"]
+        },
+        "advisor": {
+          "type": "object",
+          "properties": {
+            "provider": { "type": "string" },
+            "model": { "type": "string" },
+            "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "maxTokens": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": true
+        },
+        "escalation_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ambiguous_error",
+              "low_confidence",
+              "repeated_tool_failure",
+              "repeated_reasoning_failure",
+              "architecture_decision",
+              "security_sensitive",
+              "max_primary_iterations",
+              "stuck_or_looping",
+              "user_request",
+              "custom"
+            ]
+          }
+        },
+        "max_advisor_calls_per_turn": { "type": "integer", "minimum": 0, "default": 1 },
+        "max_advisor_calls_per_session": { "type": "integer", "minimum": 0 },
+        "handoff": {
+          "type": "string",
+          "enum": ["guidance_to_primary", "substitute_response", "append_review"],
+          "default": "guidance_to_primary"
+        },
+        "custom_trigger_expression": { "type": "string" }
+      },
+      "additionalProperties": true
     }
   },
   "required": ["provider", "model"],

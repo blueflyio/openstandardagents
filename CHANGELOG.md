@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **OSSA v0.5 Zod contracts** (`src/types/generated/ossa-0.5.1.zod.ts`): `LlmSpecification`, `LlmAdvisorPattern`, `LlmProviderRef`, enums, and `OssaAgentSchema` with `superRefine` when `advisor_pattern.enabled` requires `advisor.provider` / `advisor.model`
+- **`ValidationZodService` schema resolution**: `loadZodSchema` tries patch (`ossa-0.5.2.zod.js`), minor family (`ossa-0.5.zod.js`), then canonical **`ossa-0.5.1.zod.js`** for all `ossa/v0.5*` manifests
+- **Unit tests**: `tests/unit/validation/ossa-v05-advisor-zod.test.ts` (reference example, minimal agent, routing-only, bad advisor, `ValidationZodService` + `ossa/v0.5.2`)
+- **Reusable LLM component**: `spec/schema/components/llm-config.schema.json` extended with `fallback_models` and `advisor_pattern` aligned to `spec/v0.5/agent.schema.json`
+
 ## [0.5.1] - 2026-03-21
 
 ### Added

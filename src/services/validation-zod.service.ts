@@ -47,35 +47,58 @@ function zodErrorToErrorObject(error: z.ZodError, path = ''): ErrorObject[] {
 }
 
 /**
+ * Module ids to try for a manifest schema version (e.g. 0.5.2 -> 0.5.2, 0.5, 0.5.1 canonical).
+ */
+function zodSchemaModuleCandidates(version: string): string[] {
+  const normalized = version.replace(/-.*$/, '');
+  const ids: string[] = [`../types/generated/ossa-${normalized}.zod.js`];
+  const mm = normalized.match(/^(\d+)\.(\d+)\.\d+$/);
+  if (mm) {
+    ids.push(`../types/generated/ossa-${mm[1]}.${mm[2]}.zod.js`);
+  }
+  if (normalized.startsWith('0.5.') && normalized !== '0.5.1') {
+    ids.push('../types/generated/ossa-0.5.1.zod.js');
+  }
+  if (normalized === '0.5') {
+    ids.push('../types/generated/ossa-0.5.1.zod.js');
+  }
+  return [...new Set(ids)];
+}
+
+/**
  * Load Zod schema for version
  * Falls back to basic schema if version-specific not found
  */
 async function loadZodSchema(version: string): Promise<z.ZodType<unknown>> {
-  // Normalize version (strip -dev suffix and prerelease identifiers)
   const normalizedVersion = version.replace(/-.*$/, '');
+  const candidates = zodSchemaModuleCandidates(normalizedVersion);
 
-  // Try to load the version-specific Zod schema
-  try {
-    const { OssaAgentSchema } = await import(
-      `../types/generated/ossa-${normalizedVersion}.zod.js`
-    );
-    return OssaAgentSchema as z.ZodType<unknown>;
-  } catch {
-    // Ultimate fallback - create minimal schema
-    return z
-      .object({
-        apiVersion: z.string(),
-        kind: z.string().optional(),
-        metadata: z
-          .object({
-            name: z.string(),
-          })
-          .passthrough()
-          .optional(),
-        spec: z.record(z.string(), z.unknown()).optional(),
-      })
-      .passthrough();
+  for (const moduleId of candidates) {
+    try {
+      const mod = await import(moduleId);
+      const Schema = mod.OssaAgentSchema as z.ZodType<unknown> | undefined;
+      if (Schema) {
+        return Schema;
+      }
+    } catch {
+      // try next candidate
+    }
   }
+
+  // Ultimate fallback - create minimal schema
+  return z
+    .object({
+      apiVersion: z.string(),
+      kind: z.string().optional(),
+      metadata: z
+        .object({
+          name: z.string(),
+        })
+        .passthrough()
+        .optional(),
+      spec: z.record(z.string(), z.unknown()).optional(),
+    })
+    .passthrough();
 }
 
 @injectable()
