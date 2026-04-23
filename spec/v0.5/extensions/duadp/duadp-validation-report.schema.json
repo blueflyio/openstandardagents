@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/v0.5/extensions/duadp/duadp-validation-report.schema.json",
+  "title": "DUADP validation report (OSSA manifest)",
+  "description": "Structured response from a host-local DUADP validation pipeline (e.g. Drupal service ai_agents_ossa.duadp_validation) after checking an OSSA manifest against spec/v0.5/agent.schema.json.",
+  "type": "object",
+  "required": [
+    "valid"
+  ],
+  "properties": {
+    "valid": {
+      "type": "boolean",
+      "description": "True when the manifest passes all blocking rules."
+    },
+    "apiVersion": {
+      "type": "string",
+      "description": "OSSA apiVersion read from the validated document, if present."
+    },
+    "errors": {
+      "type": "array",
+      "description": "Blocking validation errors.",
+      "items": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "instancePath": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "description": "Non-blocking diagnostics.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "manifest_ref": {
+      "type": "string",
+      "description": "URI, entity UUID, or checksum tying this report to the validated manifest."
+    }
+  },
+  "additionalProperties": true
+}

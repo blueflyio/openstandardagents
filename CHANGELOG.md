@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **DUADP Phase A (OSSA v0.5.2 prep)**: `protocols.duadp` (`DUADPProtocol`) and optional `extensions.duadp` (`DuadpExtension`) in `spec/v0.5/agent.schema.json`; JSON Schemas under `spec/v0.5/extensions/duadp/` for validation reports and export bundles; reference contract `openapi/duadp-ossa-binding.yaml`; example `examples/duadp/minimal-duadp-protocol.ossa.yaml`
+
 ## [0.5.1] - 2026-03-21
 
 ### Added
