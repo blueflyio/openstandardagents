@@ -68,11 +68,16 @@ export interface ToolDefinition {
   handler?: (args: Record<string, unknown>) => Promise<string>;
 }
 
+export type RuntimeEvent =
+  | { type: 'tool_call'; tool: string; args: unknown }
+  | { type: 'tool_result'; tool: string; result: string };
+
 export class AnthropicAdapter {
   private client: Anthropic;
   private manifest: OssaManifest;
   private tools: Map<string, ToolDefinition> = new Map();
   private conversationHistory: MessageParam[] = [];
+  private eventSink?: (event: RuntimeEvent) => void;
 
   constructor(manifest: OssaManifest, apiKey?: string) {
     this.manifest = manifest;
@@ -84,6 +89,14 @@ export class AnthropicAdapter {
     // This ensures tools are available immediately via getTools()
     // without waiting for the first chat() call
     this.initializeTools();
+  }
+
+  /**
+   * Optional event sink for observability (tool calls/results).
+   * Used by daemon execution service to emit structured events.
+   */
+  setEventSink(sink: ((event: RuntimeEvent) => void) | undefined): void {
+    this.eventSink = sink;
   }
 
   /**
@@ -346,9 +359,12 @@ export class AnthropicAdapter {
       });
     }
 
+    this.eventSink?.({ type: 'tool_call', tool: name, args });
     if (tool.handler) {
       try {
-        return await tool.handler(args);
+        const result = await tool.handler(args);
+        this.eventSink?.({ type: 'tool_result', tool: name, result });
+        return result;
       } catch (error) {
         return JSON.stringify({
           error: `Error executing ${name}: ${error instanceof Error ? error.message : String(error)}`,

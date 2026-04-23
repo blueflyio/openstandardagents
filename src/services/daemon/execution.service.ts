@@ -20,7 +20,11 @@ import { ManifestRepository } from '../../repositories/manifest.repository.js';
 import { ValidationService } from '../../services/validation.service.js';
 import { OpenAIAdapter } from '../../services/runtime/openai.adapter.js';
 import { AnthropicAdapter } from '../../services/runtime/anthropic.adapter.js';
-import type { OssaManifest } from '../../services/runtime/openai.adapter.js';
+import { AzureAdapter } from '../../services/runtime/azure.adapter.js';
+import { BedrockAdapter } from '../../services/runtime/bedrock.adapter.js';
+import { GeminiAdapter } from '../../services/runtime/gemini.adapter.js';
+import { MistralAdapter } from '../../services/runtime/mistral.adapter.js';
+import { OllamaAdapter } from '../../services/runtime/ollama.adapter.js';
 import { logger } from '../../utils/logger.js';
 
 // Load .env for API keys (keys stay local, never sent over WS)
@@ -122,6 +126,15 @@ const RUNTIME_ENV_KEYS: Record<RuntimeAdapter, string> = {
   gemini: 'GOOGLE_API_KEY',
   mistral: 'MISTRAL_API_KEY',
   ollama: '', // Ollama runs locally, no key needed
+};
+
+type RuntimeChatAdapter = {
+  initialize(): void;
+  chat(
+    userMessage: string,
+    options?: { verbose?: boolean; maxTurns?: number }
+  ): Promise<string>;
+  setEventSink?: (sink: ((event: any) => void) | undefined) => void;
 };
 
 @injectable()
@@ -312,7 +325,7 @@ export class ExecutionService extends EventEmitter {
       if (signal.aborted) return;
 
       // Create adapter based on selected runtime
-      const adapter = this.createAdapter(runtime, manifest as OssaManifest);
+      const adapter = this.createAdapter(runtime, manifest as any);
       if (!adapter) {
         this.completeExecution(
           executionId,
@@ -363,29 +376,35 @@ export class ExecutionService extends EventEmitter {
 
   /**
    * Create the appropriate runtime adapter
-   * Currently OpenAI and Anthropic are fully implemented.
-   * Others return null (stub — adapters exist in src/services/runtime/).
+   * Adapters share a minimal initialize()/chat() interface; runtime-specific
+   * config is read from manifest extensions and environment variables.
    */
   private createAdapter(
     runtime: RuntimeAdapter,
-    manifest: OssaManifest
-  ): OpenAIAdapter | AnthropicAdapter | null {
+    manifest: any
+  ): RuntimeChatAdapter | null {
     switch (runtime) {
       case 'openai':
-      case 'azure':
         return new OpenAIAdapter(manifest);
+      case 'azure':
+        return new AzureAdapter(manifest);
       case 'anthropic':
       case 'claude':
         return new AnthropicAdapter(
           manifest as import('../../services/runtime/anthropic.adapter.js').OssaManifest
         );
-      // Stub adapters — files exist but don't share a common interface yet.
-      // When they implement initialize()/chat(), wire them here.
       case 'gemini':
+        return new GeminiAdapter(
+          manifest as import('../../services/runtime/gemini.adapter.js').OssaManifest
+        );
       case 'mistral':
+        return new MistralAdapter({ manifest });
       case 'ollama':
+        return new OllamaAdapter({ manifest });
       case 'bedrock':
-        return null;
+        return new BedrockAdapter(manifest, {
+          profile: manifest?.extensions?.bedrock?.profile,
+        });
       default:
         return null;
     }
@@ -398,13 +417,19 @@ export class ExecutionService extends EventEmitter {
    * the adapters don't expose a hook interface yet.
    */
   private wrapToolEvents(
-    adapter: OpenAIAdapter | AnthropicAdapter,
+    adapter: RuntimeChatAdapter,
     executionId: string
   ): void {
-    // The adapters have private executeTool methods. We can't cleanly hook
-    // into them without modifying the adapter classes. For now, we emit
-    // a stdout event noting the adapter is running. Real tool-level events
-    // will be added when adapters expose an event interface.
+    if (typeof adapter.setEventSink === 'function') {
+      adapter.setEventSink((event: any) => {
+        if (!event || typeof event !== 'object') return;
+        if (event.type === 'tool_call') {
+          this.emitEvent(executionId, 'tool_call', JSON.stringify(event));
+        } else if (event.type === 'tool_result') {
+          this.emitEvent(executionId, 'tool_result', JSON.stringify(event));
+        }
+      });
+    }
     this.emitEvent(executionId, 'stdout', 'Execution started');
   }
 

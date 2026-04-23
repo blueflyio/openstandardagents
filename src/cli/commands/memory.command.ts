@@ -12,6 +12,8 @@ import chalk from 'chalk';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Command } from 'commander';
+import { ManifestRepository } from '../../repositories/manifest.repository.js';
+import type { OssaAgent } from '../../types/index.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -41,6 +43,161 @@ function tierPath(memRoot: string, tier: MemoryTier): string {
   return path.join(memRoot, tier);
 }
 
+const INDEX_FILENAME = 'manifest-index.json';
+
+type MemoryIndexPayload = {
+  agentName: string;
+  indexedAt: string;
+  manifestPath: string;
+  metadata: {
+    name?: string;
+    version?: string;
+    description?: string;
+  };
+  skills: string[];
+  capabilities: unknown[];
+  tools: Array<Record<string, unknown>>;
+};
+
+function writeJsonFile(filePath: string, data: unknown): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf-8');
+}
+
+function buildMemoryIndex(
+  agentName: string,
+  manifestPath: string,
+  manifest: OssaAgent
+): MemoryIndexPayload {
+  const meta = manifest.metadata;
+  const legacy = manifest.agent;
+  const spec = manifest.spec;
+
+  const tools: Array<Record<string, unknown>> = [];
+  if (spec?.tools?.length) {
+    for (const t of spec.tools) {
+      tools.push({
+        type: t.type,
+        name: t.name,
+        description: t.description,
+        capabilityId: t.capabilityId,
+      });
+    }
+  }
+  if (legacy?.tools?.length) {
+    for (const t of legacy.tools) {
+      if (typeof t === 'string') {
+        tools.push({ name: t, type: 'string' });
+      } else if (t && typeof t === 'object') {
+        tools.push(t as Record<string, unknown>);
+      }
+    }
+  }
+
+  const capabilities: unknown[] = [];
+  if (spec?.capabilities?.length) {
+    capabilities.push(...spec.capabilities);
+  }
+  if (legacy?.capabilities?.length) {
+    capabilities.push(...legacy.capabilities);
+  }
+
+  const skills = [...(manifest.skills ?? [])];
+
+  return {
+    agentName,
+    indexedAt: new Date().toISOString(),
+    manifestPath,
+    metadata: {
+      name: meta?.name ?? legacy?.name,
+      version: meta?.version ?? legacy?.version,
+      description: meta?.description ?? legacy?.description,
+    },
+    skills,
+    capabilities,
+    tools,
+  };
+}
+
+function listTierMemoryFiles(tierDir: string): string[] {
+  if (!fs.existsSync(tierDir)) {
+    return [];
+  }
+  return fs
+    .readdirSync(tierDir)
+    .filter((f) => {
+      const lower = f.toLowerCase();
+      return lower.endsWith('.json') || lower.endsWith('.yaml') || lower.endsWith('.yml');
+    })
+    .map((f) => path.join(tierDir, f));
+}
+
+function fileContainsQuery(filePath: string, qLower: string): boolean {
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  if (raw.toLowerCase().includes(qLower)) {
+    return true;
+  }
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.json') {
+    try {
+      const obj = JSON.parse(raw) as Record<string, unknown>;
+      return objectValuesContain(obj, qLower);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function objectValuesContain(obj: unknown, qLower: string): boolean {
+  if (obj === null || obj === undefined) {
+    return false;
+  }
+  if (typeof obj === 'string') {
+    return obj.toLowerCase().includes(qLower);
+  }
+  if (typeof obj === 'number' || typeof obj === 'boolean') {
+    return String(obj).toLowerCase().includes(qLower);
+  }
+  if (Array.isArray(obj)) {
+    return obj.some((item) => objectValuesContain(item, qLower));
+  }
+  if (typeof obj === 'object') {
+    return Object.values(obj as Record<string, unknown>).some((v) =>
+      objectValuesContain(v, qLower)
+    );
+  }
+  return false;
+}
+
+function resolveManifestIndexHit(
+  indexPath: string,
+  qLower: string
+): string | null {
+  if (!fs.existsSync(indexPath)) {
+    return null;
+  }
+  try {
+    const idx = JSON.parse(fs.readFileSync(indexPath, 'utf-8')) as MemoryIndexPayload;
+    const hay = [
+      idx.metadata?.name,
+      idx.metadata?.version,
+      idx.metadata?.description,
+      ...idx.skills,
+      ...idx.tools.map((t) => String(t.name ?? t.type ?? '')),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    if (hay.includes(qLower)) {
+      return `manifest metadata/skills/tools match (see ${INDEX_FILENAME})`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Subcommand: init
 // ---------------------------------------------------------------------------
@@ -64,7 +221,6 @@ const memoryInitCommand = new Command('init')
 
     for (const tier of MEMORY_TIERS) {
       const dir = tierPath(memRoot, tier);
-      // TODO: Replace with OSSA-aware mkdir once MemoryService is implemented.
       fs.mkdirSync(dir, { recursive: true });
       console.log(chalk.green(`  ✓ ${tier}/`));
     }
@@ -119,16 +275,25 @@ const memoryIndexCommand = new Command('index')
         process.exit(1);
       }
 
-      // TODO: Load manifest via ManifestRepository, extract capabilities/tools,
-      // and write structured JSON entries into workspaceTier/.
-      // Example output file: workspace/capabilities.json, workspace/tools.json
+      fs.mkdirSync(workspaceTier, { recursive: true });
+
+      const manifestRepo = new ManifestRepository();
+      const manifest = await manifestRepo.load(manifestPath);
+      const indexPayload = buildMemoryIndex(agentName, manifestPath, manifest);
+
+      writeJsonFile(path.join(workspaceTier, INDEX_FILENAME), indexPayload);
+      writeJsonFile(path.join(workspaceTier, 'capabilities.json'), {
+        capabilities: indexPayload.capabilities,
+      });
+      writeJsonFile(path.join(workspaceTier, 'tools.json'), { tools: indexPayload.tools });
+      writeJsonFile(path.join(workspaceTier, 'skills.json'), { skills: indexPayload.skills });
+
+      console.log(chalk.green(`  Wrote ${INDEX_FILENAME}, capabilities.json, tools.json, skills.json`));
       console.log(
-        chalk.yellow(
-          `[TODO] Real indexing not yet implemented.\n` +
-            `Would read ${manifestPath} and write catalogued entries to ${workspaceTier}/`
+        chalk.cyan(
+          `  Tools: ${indexPayload.tools.length}  Capabilities: ${indexPayload.capabilities.length}  Skills: ${indexPayload.skills.length}`
         )
       );
-      console.log(chalk.green('  ✓ Index stub complete'));
     }
   );
 
@@ -167,24 +332,47 @@ const memoryResolveCommand = new Command('resolve')
       console.log(chalk.blue(`Resolving query: "${query}" for agent: ${agentName}`));
       console.log(chalk.gray(`  Tiers: ${tiersToSearch.join(' → ')}\n`));
 
+      const qLower = query.trim().toLowerCase();
+      if (!qLower) {
+        console.error(chalk.red('Query must be a non-empty string.'));
+        process.exit(1);
+      }
+
+      let found: { tier: MemoryTier; file: string; detail: string } | null = null;
+
       for (const tier of tiersToSearch) {
         const dir = tierPath(memRoot, tier);
         if (!fs.existsSync(dir)) {
-          console.log(chalk.gray(`  [${tier}] directory not found — skipping`));
+          console.log(chalk.gray(`  [${tier}] directory not found - skipping`));
           continue;
         }
 
-        // TODO: Implement real resolution logic — scan JSON/YAML files in the
-        // tier directory for entries whose key/tags match the query string.
-        console.log(chalk.yellow(`  [${tier}] TODO: scan ${dir} for "${query}"`));
+        const indexHit = resolveManifestIndexHit(path.join(dir, INDEX_FILENAME), qLower);
+        if (indexHit) {
+          found = { tier, file: path.join(dir, INDEX_FILENAME), detail: indexHit };
+          break;
+        }
+
+        for (const file of listTierMemoryFiles(dir)) {
+          if (fileContainsQuery(file, qLower)) {
+            found = { tier, file, detail: 'content match' };
+            break;
+          }
+        }
+        if (found) {
+          break;
+        }
       }
 
       console.log('');
-      console.log(
-        chalk.gray(
-          '[TODO] Resolution not yet implemented. No result returned.'
-        )
-      );
+      if (found) {
+        console.log(chalk.green(`Match in tier "${found.tier}":`));
+        console.log(chalk.gray(`  File: ${found.file}`));
+        console.log(chalk.gray(`  ${found.detail}`));
+      } else {
+        console.log(chalk.yellow('No match in searched tiers.'));
+        process.exitCode = 1;
+      }
     }
   );
 
@@ -247,15 +435,29 @@ const memoryPromoteCommand = new Command('promote')
       console.log(chalk.gray(`  From: ${fromDir}`));
       console.log(chalk.gray(`  To:   ${toDir}\n`));
 
-      // TODO: Locate the entry file in fromDir, copy it to toDir, then
-      // optionally remove or archive the source entry.
-      console.log(
-        chalk.yellow(
-          `[TODO] Promotion not yet implemented.\n` +
-            `Would copy key "${entryKey}" from ${options.from}/ to ${options.to}/.`
-        )
-      );
-      console.log(chalk.green('  ✓ Promote stub complete'));
+      const safeKey = path.basename(entryKey);
+      const candidates = [
+        path.join(fromDir, safeKey),
+        path.join(fromDir, `${safeKey}.json`),
+        path.join(fromDir, `${safeKey}.yaml`),
+        path.join(fromDir, `${safeKey}.yml`),
+      ];
+      const source = candidates.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+      if (!source) {
+        console.error(
+          chalk.red(
+            `No file found in ${options.from}/ for key "${safeKey}". Tried: ${safeKey}, ${safeKey}.json, .yaml, .yml`
+          )
+        );
+        process.exit(1);
+      }
+
+      fs.mkdirSync(toDir, { recursive: true });
+      const dest = path.join(toDir, path.basename(source));
+      fs.copyFileSync(source, dest);
+      fs.unlinkSync(source);
+
+      console.log(chalk.green(`  Moved ${path.basename(source)} -> ${options.to}/`));
     }
   );
 

@@ -75,15 +75,28 @@ export interface ToolDefinition {
   handler?: (args: any) => Promise<string>;
 }
 
+export type RuntimeEvent =
+  | { type: 'tool_call'; tool: string; args: unknown }
+  | { type: 'tool_result'; tool: string; result: string };
+
 export class OpenAIAdapter {
   private manifest: OssaManifest;
   private tools: Map<string, ToolDefinition> = new Map();
   private messages: ModelMessage[] = [];
   private apiKey?: string;
+  private eventSink?: (event: RuntimeEvent) => void;
 
   constructor(manifest: OssaManifest, apiKey?: string) {
     this.manifest = manifest;
     this.apiKey = apiKey || process.env.OPENAI_API_KEY;
+  }
+
+  /**
+   * Optional event sink for observability (tool calls/results).
+   * Used by daemon execution service to emit structured events.
+   */
+  setEventSink(sink: ((event: RuntimeEvent) => void) | undefined): void {
+    this.eventSink = sink;
   }
 
   /**
@@ -180,10 +193,12 @@ export class OpenAIAdapter {
         description: def.description,
         parameters: z.any(),
         execute: async (args: any) => {
+          this.eventSink?.({ type: 'tool_call', tool: name, args });
           if (options?.verbose) {
             console.log(`  → ${name}(${JSON.stringify(args)})`);
           }
           const result = await def.handler!(args);
+          this.eventSink?.({ type: 'tool_result', tool: name, result });
           
           // Publish tool execution as a StateClaim (Evidence)
           await this.publishStateClaim(contractPlaneUrl, {
