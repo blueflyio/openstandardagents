@@ -1,5 +1,14 @@
 # AI Assistant Instructions
 
+## Model routing & lessons (workspace-level)
+
+- **Routing policy:** `~/Sites/blueflyio/.agents/context/model-routing-policy.yaml`
+  (provider-agnostic: Anthropic / OpenAI / Google / local-via-LiteLLM; tiers cheap/standard/premium)
+- **Lessons learned:** `~/Sites/blueflyio/.agents/rules/AGENT-LESSONS-LEARNED.md`
+  (failure patterns + surgical fix recipes — read BEFORE mutating composer, services.yml, libraries.yml, or core.extension)
+- **OSSA role manifests:** `~/Sites/blueflyio/.agents/manifests/<role>/manifest.ossa.yaml`
+- **Operating rule:** Do NOT default to premium-tier (Opus / GPT-5 / Gemini 2.5 Pro) for audit, summary, or routine code review. Use cheap or standard. Premium requires declared reason + budget.
+
 **This file is a pointer. The rules are in AGENTS.md. The bible is OWNERSHIP.md.**
 
 ## BEFORE YOU DO ANYTHING

@@ -100,9 +100,6 @@ import { langfuseCommand } from './commands/langfuse.command.js';
 // Lifecycle & curation commands
 import { createLifecycleCommand } from './commands/lifecycle.command.js';
 
-// Memory tier management
-import { memoryCommand } from './commands/memory.command.js';
-
 // Additional commands (previously unregistered)
 import { agentWizardCommand } from './commands/agent-wizard.command.js';
 import { docsCommand } from './commands/docs.command.js';
@@ -119,6 +116,7 @@ import { migrateLangchainCommand } from './commands/migrate-langchain.command.js
 import { releaseCommand } from './commands/release.command.js';
 import { serveCommand } from './commands/serve.command.js';
 import { syncCommand } from './commands/sync.command.js';
+import { createGitHubSyncCommand } from './commands/github-sync.command.js';
 import { upgradeCommand } from './commands/upgrade.command.js';
 
 // Extension system (SOLID: Open/Closed via registry pattern)
@@ -250,7 +248,6 @@ program.addCommand(agentsCommandGroup);
 program.addCommand(agentsLocalCommandGroup);
 program.addCommand(agentCardCommand);
 program.addCommand(generateGaidCommand);
-program.addCommand(memoryCommand);
 
 // --- Development ---
 program.addCommand(generateCommand);
@@ -321,6 +318,7 @@ for (const cmd of [
   migrateLangchainCommand,
   upgradeCommand,
   syncCommand,
+  createGitHubSyncCommand(),
   dependenciesCommand,
   knowledgeCommandGroup,
   taxonomyCommandGroup,
