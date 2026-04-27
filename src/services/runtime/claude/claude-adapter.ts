@@ -145,6 +145,7 @@ export class ClaudeAdapter {
         buildMessageCreateParams({
           model: this.parser.getModel(),
           systemPrompt: this.parser.getSystemPrompt(),
+          cacheSystemPrompt: this.parser.getCaching()?.systemPrompt,
           maxTokens: this.parser.getMaxTokens(),
           temperature: this.parser.getTemperature(),
           messages: this.conversationHistory,
@@ -271,6 +272,7 @@ export class ClaudeAdapter {
       buildMessageCreateParams({
         model: this.parser.getModel(),
         systemPrompt: this.parser.getSystemPrompt(),
+        cacheSystemPrompt: this.parser.getCaching()?.systemPrompt,
         maxTokens: this.parser.getMaxTokens(),
         temperature: this.parser.getTemperature(),
         messages: this.conversationHistory,

@@ -6,8 +6,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Tool } from '@anthropic-ai/sdk/resources/messages';
 import type { MessageParam } from '@anthropic-ai/sdk/resources/messages';
-import { DEFAULT_MODELS, buildSamplingParams } from './config.js';
+import { DEFAULT_MODELS } from './config.js';
 import type { AnthropicConfig } from './config.js';
+import { buildMessageCreateParams } from './request-builder.js';
 import type { OssaAgent } from '../../types/index.js';
 
 /**
@@ -21,6 +22,10 @@ export class AnthropicClient {
     requestCount: 0,
     totalInputTokens: 0,
     totalOutputTokens: 0,
+    /** Tokens written to the prompt cache on the first request that creates it. */
+    totalCacheCreationInputTokens: 0,
+    /** Tokens read from the prompt cache (priced at the discounted cache rate). */
+    totalCacheReadInputTokens: 0,
   };
 
   constructor(config: AnthropicConfig) {
@@ -50,24 +55,27 @@ export class AnthropicClient {
     tools?: Tool[];
     max_tokens?: number;
   }) {
-    const model = this.config.model || DEFAULT_MODELS.default;
-    const response = await this.client.messages.create({
-      model,
-      system: params.system,
+    const requestParams = buildMessageCreateParams({
+      model: this.config.model || DEFAULT_MODELS.default,
+      systemPrompt: params.system,
+      cacheSystemPrompt: this.config.caching?.systemPrompt,
+      maxTokens: params.max_tokens || this.config.maxTokens || 4096,
+      temperature: this.config.temperature,
+      topP: this.config.topP,
       messages: params.messages,
       tools: params.tools,
-      max_tokens: params.max_tokens || this.config.maxTokens || 4096,
-      ...buildSamplingParams(model, {
-        temperature: this.config.temperature,
-        topP: this.config.topP,
-      }),
-      stop_sequences: this.config.stopSequences,
+      stopSequences: this.config.stopSequences,
     });
+    const response = await this.client.messages.create(requestParams);
 
     // Update stats
     this.stats.requestCount++;
     this.stats.totalInputTokens += response.usage.input_tokens;
     this.stats.totalOutputTokens += response.usage.output_tokens;
+    this.stats.totalCacheCreationInputTokens +=
+      response.usage.cache_creation_input_tokens ?? 0;
+    this.stats.totalCacheReadInputTokens +=
+      response.usage.cache_read_input_tokens ?? 0;
 
     return response;
   }
@@ -81,19 +89,18 @@ export class AnthropicClient {
     tools?: Tool[];
     max_tokens?: number;
   }) {
-    const model = this.config.model || DEFAULT_MODELS.default;
-    const stream = await this.client.messages.stream({
-      model,
-      system: params.system,
+    const requestParams = buildMessageCreateParams({
+      model: this.config.model || DEFAULT_MODELS.default,
+      systemPrompt: params.system,
+      cacheSystemPrompt: this.config.caching?.systemPrompt,
+      maxTokens: params.max_tokens || this.config.maxTokens || 4096,
+      temperature: this.config.temperature,
+      topP: this.config.topP,
       messages: params.messages,
       tools: params.tools,
-      max_tokens: params.max_tokens || this.config.maxTokens || 4096,
-      ...buildSamplingParams(model, {
-        temperature: this.config.temperature,
-        topP: this.config.topP,
-      }),
-      stop_sequences: this.config.stopSequences,
+      stopSequences: this.config.stopSequences,
     });
+    const stream = await this.client.messages.stream(requestParams);
 
     this.stats.requestCount++;
     return stream;
@@ -119,6 +126,8 @@ export class AnthropicClient {
       requestCount: 0,
       totalInputTokens: 0,
       totalOutputTokens: 0,
+      totalCacheCreationInputTokens: 0,
+      totalCacheReadInputTokens: 0,
     };
   }
 

@@ -115,6 +115,11 @@ export interface AnthropicExtension {
   tools?: ClaudeTool[];
   streaming?: boolean;
   stop_sequences?: string[];
+  /** Opt-in prompt caching. Off by default. */
+  caching?: {
+    /** Send system prompt with `cache_control: { type: 'ephemeral' }`. */
+    systemPrompt?: boolean;
+  };
 }
 
 /**
