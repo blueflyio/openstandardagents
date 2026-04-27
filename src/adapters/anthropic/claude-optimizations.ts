@@ -109,7 +109,7 @@ export function generateClaudeClientCode(
     code += '// Streaming configuration\n';
     code += 'async function streamResponse(messages) {\n';
     code += '  const stream = await client.messages.stream({\n';
-    code += "    model: 'claude-sonnet-4.5-20250929',\n";
+    code += "    model: 'claude-sonnet-4-6',\n";
     code += '    max_tokens: 4096,\n';
     code += '    messages,\n';
     code += '  });\n\n';
@@ -127,7 +127,7 @@ export function generateClaudeClientCode(
     code +=
       'async function createMessageWithCaching(messages, systemPrompt) {\n';
     code += '  return await client.messages.create({\n';
-    code += "    model: 'claude-sonnet-4.5-20250929',\n";
+    code += "    model: 'claude-sonnet-4-6',\n";
     code += '    max_tokens: 4096,\n';
     code += '    system: [\n';
     code += '      {\n';
@@ -147,7 +147,7 @@ export function generateClaudeClientCode(
     code += '// Tool use (function calling)\n';
     code += 'async function executeWithTools(messages, tools) {\n';
     code += '  return await client.messages.create({\n';
-    code += "    model: 'claude-sonnet-4.5-20250929',\n";
+    code += "    model: 'claude-sonnet-4-6',\n";
     code += '    max_tokens: 4096,\n';
     code += '    tools, // Pass tool definitions\n';
     code += '    messages,\n';
@@ -160,7 +160,7 @@ export function generateClaudeClientCode(
     code += '// Vision support (image analysis)\n';
     code += 'async function analyzeImage(imageUrl, prompt) {\n';
     code += '  return await client.messages.create({\n';
-    code += "    model: 'claude-sonnet-4.5-20250929',\n";
+    code += "    model: 'claude-sonnet-4-6',\n";
     code += '    max_tokens: 4096,\n';
     code += '    messages: [\n';
     code += '      {\n';

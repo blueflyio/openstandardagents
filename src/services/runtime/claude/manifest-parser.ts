@@ -30,8 +30,8 @@ export class ManifestParser {
       return this.manifest.spec.llm.model;
     }
 
-    // Default to latest Claude Sonnet
-    return 'claude-3-5-sonnet-20241022';
+    // Default to current GA Sonnet (was claude-3-5-sonnet-20241022, now retired)
+    return 'claude-sonnet-4-6';
   }
 
   /**

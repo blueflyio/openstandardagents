@@ -6,6 +6,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Tool } from '@anthropic-ai/sdk/resources/messages';
 import type { MessageParam } from '@anthropic-ai/sdk/resources/messages';
+import { DEFAULT_MODELS, buildSamplingParams } from './config.js';
 import type { AnthropicConfig } from './config.js';
 import type { OssaAgent } from '../../types/index.js';
 
@@ -49,14 +50,17 @@ export class AnthropicClient {
     tools?: Tool[];
     max_tokens?: number;
   }) {
+    const model = this.config.model || DEFAULT_MODELS.default;
     const response = await this.client.messages.create({
-      model: this.config.model || 'claude-3-5-sonnet-20241022',
+      model,
       system: params.system,
       messages: params.messages,
       tools: params.tools,
       max_tokens: params.max_tokens || this.config.maxTokens || 4096,
-      temperature: this.config.temperature,
-      top_p: this.config.topP,
+      ...buildSamplingParams(model, {
+        temperature: this.config.temperature,
+        topP: this.config.topP,
+      }),
       stop_sequences: this.config.stopSequences,
     });
 
@@ -77,14 +81,17 @@ export class AnthropicClient {
     tools?: Tool[];
     max_tokens?: number;
   }) {
+    const model = this.config.model || DEFAULT_MODELS.default;
     const stream = await this.client.messages.stream({
-      model: this.config.model || 'claude-3-5-sonnet-20241022',
+      model,
       system: params.system,
       messages: params.messages,
       tools: params.tools,
       max_tokens: params.max_tokens || this.config.maxTokens || 4096,
-      temperature: this.config.temperature,
-      top_p: this.config.topP,
+      ...buildSamplingParams(model, {
+        temperature: this.config.temperature,
+        topP: this.config.topP,
+      }),
       stop_sequences: this.config.stopSequences,
     });
 
