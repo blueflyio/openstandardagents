@@ -6,7 +6,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { ManifestParser } from './manifest-parser.js';
 import { CapabilityMapper } from './capability-mapper.js';
-import { buildSamplingParams } from '../../../adapters/anthropic/config.js';
+import { buildMessageCreateParams } from '../../../adapters/anthropic/request-builder.js';
 import type {
   OssaManifestWithAnthropic,
   ClaudeMessage,
@@ -140,21 +140,18 @@ export class ClaudeAdapter {
         console.log(`\n[Turn ${turnCount}/${maxTurns}]`);
       }
 
-      // Call Claude API
-      const model = this.parser.getModel();
-      const response = await this.client.messages.create({
-        model,
-        max_tokens: this.parser.getMaxTokens(),
-        // Sampling params are model-family-aware: Opus 4.7 removes them, other
-        // Claude 4+ rejects both temperature AND top_p in the same request.
-        ...buildSamplingParams(model, {
+      // Call Claude API via shared request builder
+      const response = await this.client.messages.create(
+        buildMessageCreateParams({
+          model: this.parser.getModel(),
+          systemPrompt: this.parser.getSystemPrompt(),
+          maxTokens: this.parser.getMaxTokens(),
           temperature: this.parser.getTemperature(),
-        }),
-        system: this.parser.getSystemPrompt(),
-        messages: this.conversationHistory,
-        tools: tools.length > 0 ? tools : undefined,
-        stop_sequences: this.parser.getStopSequences(),
-      });
+          messages: this.conversationHistory,
+          tools,
+          stopSequences: this.parser.getStopSequences(),
+        })
+      );
 
       if (options?.verbose) {
         console.log(
@@ -270,19 +267,16 @@ export class ClaudeAdapter {
 
     const tools = this.mapper.getClaudeTools();
 
-    const model = this.parser.getModel();
-    const stream = await this.client.messages.stream({
-      model,
-      max_tokens: this.parser.getMaxTokens(),
-      // Sampling params are model-family-aware: Opus 4.7 removes them, other
-      // Claude 4+ rejects both temperature AND top_p in the same request.
-      ...buildSamplingParams(model, {
+    const stream = await this.client.messages.stream(
+      buildMessageCreateParams({
+        model: this.parser.getModel(),
+        systemPrompt: this.parser.getSystemPrompt(),
+        maxTokens: this.parser.getMaxTokens(),
         temperature: this.parser.getTemperature(),
-      }),
-      system: this.parser.getSystemPrompt(),
-      messages: this.conversationHistory,
-      tools: tools.length > 0 ? tools : undefined,
-    });
+        messages: this.conversationHistory,
+        tools,
+      })
+    );
 
     // Return async generator
     return (async function* () {
