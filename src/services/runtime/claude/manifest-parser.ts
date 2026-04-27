@@ -106,6 +106,15 @@ export class ManifestParser {
   }
 
   /**
+   * Get prompt-caching opt-in flags from `extensions.anthropic.caching`.
+   * Returns `undefined` when no caching block is present (caller treats as
+   * "off"). Off by default to avoid surprise cache writes.
+   */
+  getCaching(): { systemPrompt?: boolean } | undefined {
+    return this.manifest.extensions?.anthropic?.caching;
+  }
+
+  /**
    * Get Anthropic extension configuration
    */
   getAnthropicExtension(): AnthropicExtension | undefined {

@@ -46,6 +46,11 @@ export interface OssaManifest {
       tools?: Tool[];
       streaming?: boolean;
       stop_sequences?: string[];
+      /** Opt-in prompt caching. Off by default. */
+      caching?: {
+        /** Send system prompt with `cache_control: { type: 'ephemeral' }`. */
+        systemPrompt?: boolean;
+      };
     };
     [key: string]: unknown;
   };
@@ -163,6 +168,13 @@ export class AnthropicAdapter {
    */
   private getStopSequences(): string[] | undefined {
     return this.manifest.extensions?.anthropic?.stop_sequences;
+  }
+
+  /**
+   * Get prompt-caching opt-in flags from `extensions.anthropic.caching`.
+   */
+  private getCaching(): { systemPrompt?: boolean } | undefined {
+    return this.manifest.extensions?.anthropic?.caching;
   }
 
   /**
@@ -393,6 +405,7 @@ export class AnthropicAdapter {
       const requestParams = buildMessageCreateParams({
         model: this.getModel(),
         systemPrompt: this.getSystemPrompt(),
+        cacheSystemPrompt: this.getCaching()?.systemPrompt,
         maxTokens: this.getMaxTokens(),
         temperature: this.getTemperature(),
         messages: this.conversationHistory,
@@ -527,6 +540,7 @@ export class AnthropicAdapter {
       const requestParams = buildMessageCreateParams({
         model: this.getModel(),
         systemPrompt: this.getSystemPrompt(),
+        cacheSystemPrompt: this.getCaching()?.systemPrompt,
         maxTokens: this.getMaxTokens(),
         temperature: this.getTemperature(),
         messages: this.conversationHistory,

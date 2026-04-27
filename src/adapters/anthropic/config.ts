@@ -140,6 +140,21 @@ export const DEFAULT_RATE_LIMITS: Required<RateLimitConfig> = {
 };
 
 /**
+ * Prompt caching configuration. Opt-in only — the Anthropic API charges a
+ * one-time write cost on the first request that creates the cache entry, so
+ * caching is off by default. Recommended for long stable system prompts.
+ */
+export interface CachingConfig {
+  /**
+   * When true, the system prompt is sent with `cache_control: ephemeral` so
+   * subsequent requests within the cache window read it back without paying
+   * the full input-token cost. Tracked on `Usage` as
+   * `cache_creation_input_tokens` / `cache_read_input_tokens`.
+   */
+  systemPrompt?: boolean;
+}
+
+/**
  * Anthropic adapter configuration
  */
 export interface AnthropicConfig {
@@ -165,6 +180,8 @@ export interface AnthropicConfig {
   timeout?: number;
   /** Enable debug logging */
   debug?: boolean;
+  /** Opt-in prompt caching. Off by default. */
+  caching?: CachingConfig;
 }
 
 /**
@@ -182,6 +199,7 @@ export const DEFAULT_CONFIG: Required<
   streaming: false,
   timeout: 120000, // 2 minutes
   debug: false,
+  caching: { systemPrompt: false },
 };
 
 /**
@@ -205,6 +223,10 @@ export function mergeConfig(
     baseURL: userConfig?.baseURL || 'https://api.anthropic.com',
     timeout: userConfig?.timeout ?? DEFAULT_CONFIG.timeout,
     debug: userConfig?.debug ?? DEFAULT_CONFIG.debug,
+    caching: {
+      ...DEFAULT_CONFIG.caching,
+      ...userConfig?.caching,
+    },
   };
 }
 
