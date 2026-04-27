@@ -56,7 +56,10 @@ describe('content block preservation (round-trip)', () => {
       role: 'assistant',
       content: [redacted] as MessageParam['content'],
     });
-    const blocks = ossa.content as Array<{ blockType?: string; original?: unknown }>;
+    const blocks = ossa.content as Array<{
+      blockType?: string;
+      original?: unknown;
+    }>;
     expect(blocks[0].blockType).toBe('redacted_thinking');
     expect(blocks[0].original).toEqual(redacted);
 

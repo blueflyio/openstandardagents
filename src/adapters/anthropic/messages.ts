@@ -192,8 +192,7 @@ export function convertFromAnthropicMessage(
       // web_search_tool_result, document, and any future SDK block type.
       // Preserving the original block keeps thinking-block signatures intact
       // so subsequent turns continue to validate against Anthropic's API.
-      const blockType =
-        (block as { type?: string }).type ?? 'unknown';
+      const blockType = (block as { type?: string }).type ?? 'unknown';
       content.push({ type: 'passthrough', blockType, original: block });
     }
   }
