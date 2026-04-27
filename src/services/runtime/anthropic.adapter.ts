@@ -6,16 +6,13 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type {
   MessageParam,
-  MessageCreateParams,
   Tool,
   ToolUseBlock,
   TextBlock,
   ContentBlock,
 } from '@anthropic-ai/sdk/resources/messages';
-import {
-  DEFAULT_MODELS,
-  buildSamplingParams,
-} from '../../adapters/anthropic/config.js';
+import { DEFAULT_MODELS } from '../../adapters/anthropic/config.js';
+import { buildMessageCreateParams } from '../../adapters/anthropic/request-builder.js';
 
 export interface OssaManifest {
   apiVersion: string;
@@ -392,30 +389,16 @@ export class AnthropicAdapter {
         console.log(`\n[Turn ${turnCount}/${maxTurns}]`);
       }
 
-      // Prepare request parameters
-      const model = this.getModel();
-      const requestParams: MessageCreateParams = {
-        model,
-        max_tokens: this.getMaxTokens(),
-        // Sampling params are model-family-aware: Opus 4.7 removes them, other
-        // Claude 4+ rejects both temperature AND top_p in the same request.
-        ...buildSamplingParams(model, {
-          temperature: this.getTemperature(),
-        }),
-        system: this.getSystemPrompt(),
+      // Prepare request parameters via shared builder
+      const requestParams = buildMessageCreateParams({
+        model: this.getModel(),
+        systemPrompt: this.getSystemPrompt(),
+        maxTokens: this.getMaxTokens(),
+        temperature: this.getTemperature(),
         messages: this.conversationHistory,
-      };
-
-      // Add tools if available
-      if (tools.length > 0) {
-        requestParams.tools = tools;
-      }
-
-      // Add stop sequences if configured
-      const stopSequences = this.getStopSequences();
-      if (stopSequences) {
-        requestParams.stop_sequences = stopSequences;
-      }
+        tools,
+        stopSequences: this.getStopSequences(),
+      });
 
       // Call Claude API
       const response = await this.client.messages.create(requestParams);
@@ -540,30 +523,16 @@ export class AnthropicAdapter {
         yield `\n[Turn ${turnCount}/${maxTurns}]\n`;
       }
 
-      // Prepare request parameters
-      const model = this.getModel();
-      const requestParams: MessageCreateParams = {
-        model,
-        max_tokens: this.getMaxTokens(),
-        // Sampling params are model-family-aware: Opus 4.7 removes them, other
-        // Claude 4+ rejects both temperature AND top_p in the same request.
-        ...buildSamplingParams(model, {
-          temperature: this.getTemperature(),
-        }),
-        system: this.getSystemPrompt(),
+      // Prepare request parameters via shared builder
+      const requestParams = buildMessageCreateParams({
+        model: this.getModel(),
+        systemPrompt: this.getSystemPrompt(),
+        maxTokens: this.getMaxTokens(),
+        temperature: this.getTemperature(),
         messages: this.conversationHistory,
-      };
-
-      // Add tools if available
-      if (tools.length > 0) {
-        requestParams.tools = tools;
-      }
-
-      // Add stop sequences if configured
-      const stopSequences = this.getStopSequences();
-      if (stopSequences) {
-        requestParams.stop_sequences = stopSequences;
-      }
+        tools,
+        stopSequences: this.getStopSequences(),
+      });
 
       // Stream the response
       const stream = await this.client.messages.stream(requestParams);
