@@ -28,8 +28,7 @@
         "Role",
         "Task",
         "Workflow",
-        "Flow",
-        "Role"
+        "Flow"
       ],
       "description": "Resource type: Agent (agentic loops), Task (deterministic steps), Workflow (composition), Flow (streaming), or Role (IDE/CLI behavioral overlay)"
     },
