@@ -266,6 +266,15 @@ workspaceCommand
     '--no-with-primitives',
     'Skip curated primitive script copy into .agents-workspace/'
   )
+  .option(
+    '--dry-run',
+    'Show what would be created without writing to disk'
+  )
+  .option(
+    '--backup',
+    'Backup existing workspace before overwriting (requires --force)'
+  )
+  .option('--json', 'Machine-readable JSON output')
   .action(async (options) => {
     try {
       const cwd = process.cwd();
@@ -274,9 +283,65 @@ workspaceCommand
         getDefaultWorkspaceDir()
       );
 
+      // Dry-run mode
+      if (options.dryRun) {
+        const { dryRunSync } = await import('../../validation/structure-validator.js');
+        const changes = dryRunSync(cwd).filter((c) =>
+          c.path.startsWith('.agents-workspace/')
+        );
+
+        if (options.json) {
+          const { outputJSON: outJSON } = await import('../utils/index.js');
+          outJSON({
+            command: 'workspace init',
+            mode: 'dry-run',
+            changes,
+            summary: {
+              create: changes.filter((c) => c.action === 'create').length,
+              skip: changes.filter((c) => c.action === 'skip').length,
+            },
+          });
+        } else {
+          console.log(chalk.blue('Dry run: ossa workspace init'));
+          console.log('');
+          for (const change of changes) {
+            const icon =
+              change.action === 'create'
+                ? chalk.green('+')
+                : chalk.gray('·');
+            const label =
+              change.action === 'create'
+                ? chalk.green(change.path)
+                : chalk.gray(change.path);
+            console.log(`  ${icon} ${label}  ${chalk.gray(change.reason)}`);
+          }
+          console.log('');
+          const creates = changes.filter((c) => c.action === 'create').length;
+          console.log(chalk.gray(`  ${creates} to create, ${changes.length - creates} already exist`));
+        }
+        process.exit(0);
+      }
+
+      // Backup existing workspace before force overwrite
+      if (fs.existsSync(workspaceDir) && options.force && options.backup) {
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const backupDir = `${workspaceDir}.backup-${timestamp}`;
+        fs.cpSync(workspaceDir, backupDir, { recursive: true });
+        if (!options.json) {
+          console.log(chalk.gray(`  Backed up to ${path.basename(backupDir)}/`));
+        }
+      }
+
       if (fs.existsSync(workspaceDir) && !options.force) {
-        console.log(chalk.yellow('⚠ .agents-workspace/ already exists'));
-        console.log(chalk.gray('  Use --force to overwrite'));
+        if (options.json) {
+          outputJSON({
+            success: false,
+            error: '.agents-workspace/ already exists. Use --force to overwrite.',
+          });
+        } else {
+          console.log(chalk.yellow('⚠ .agents-workspace/ already exists'));
+          console.log(chalk.gray('  Use --force to overwrite'));
+        }
         process.exit(1);
       }
 

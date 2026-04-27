@@ -10,7 +10,9 @@ import * as yaml from 'yaml';
 import chalk from 'chalk';
 import {
   getDefaultWorkspaceDir,
+  getDefaultOutputDir,
   getRequiredWorkspaceDirs,
+  getRequiredAgentsDirs,
   getWorkspacePolicyPath,
   getWorkspaceRegistryPath,
 } from '../config/defaults.js';
@@ -100,12 +102,16 @@ export function runWorkspaceValidate(options: WorkspaceValidateOptions = {}): Wo
   }
 
   if (!options.json) console.log(chalk.blue('Running built-in workspace checks...'));
+
+  let hasFailure = false;
+
+  // --- .agents-workspace/ checks ---
   const dirs = getRequiredWorkspaceDirs();
   for (const d of dirs) {
     const p = path.join(workspaceDir, d);
     if (!fs.existsSync(p) || !fs.statSync(p).isDirectory()) {
       console.error(chalk.red(`Missing or not a directory: .agents-workspace/${d}`));
-      return { ok: false };
+      hasFailure = true;
     }
   }
   const registryPath = path.join(workspaceDir, getWorkspaceRegistryPath());
@@ -115,7 +121,7 @@ export function runWorkspaceValidate(options: WorkspaceValidateOptions = {}): Wo
       yaml.parse(fs.readFileSync(registryPath, 'utf-8'));
     } catch (e) {
       console.error(chalk.red('Invalid registry YAML:'), (e as Error).message);
-      return { ok: false };
+      hasFailure = true;
     }
   }
   if (fs.existsSync(policyPath)) {
@@ -123,9 +129,66 @@ export function runWorkspaceValidate(options: WorkspaceValidateOptions = {}): Wo
       yaml.parse(fs.readFileSync(policyPath, 'utf-8'));
     } catch (e) {
       console.error(chalk.red('Invalid policy YAML:'), (e as Error).message);
-      return { ok: false };
+      hasFailure = true;
     }
   }
+
+  // --- .agents/ checks (Phase 4: structure validation) ---
+  const agentsDir = path.join(cwd, getDefaultOutputDir());
+  if (fs.existsSync(agentsDir)) {
+    if (!options.json) console.log(chalk.blue('Checking .agents/ structure...'));
+    const agentsDirs = getRequiredAgentsDirs();
+    for (const d of agentsDirs) {
+      const p = path.join(agentsDir, d);
+      if (!fs.existsSync(p) || !fs.statSync(p).isDirectory()) {
+        console.error(chalk.red(`Missing or not a directory: .agents/${d}`));
+        hasFailure = true;
+      }
+    }
+
+    // Check registry.yaml exists and parses
+    const agentsRegistryPath = path.join(agentsDir, 'registry.yaml');
+    if (fs.existsSync(agentsRegistryPath)) {
+      try {
+        yaml.parse(fs.readFileSync(agentsRegistryPath, 'utf-8'));
+      } catch (e) {
+        console.error(chalk.red('Invalid .agents/registry.yaml:'), (e as Error).message);
+        hasFailure = true;
+      }
+    } else {
+      if (!options.json) {
+        console.log(chalk.yellow('  ⚠ .agents/registry.yaml not found'));
+      }
+    }
+
+    // Secret file scan
+    const secretPatterns = [/\.env$/, /\.env\..+$/, /\.key$/, /\.pem$/, /\.p12$/, /\.pfx$/, /credentials\.json$/, /secrets\.ya?ml$/, /\.secret$/];
+    const scanDir = (dir: string) => {
+      if (!fs.existsSync(dir)) return;
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          scanDir(fullPath);
+        } else if (entry.isFile()) {
+          for (const pattern of secretPatterns) {
+            if (pattern.test(entry.name)) {
+              console.error(chalk.red(`  Secret file detected: ${path.relative(cwd, fullPath)}`));
+              hasFailure = true;
+              break;
+            }
+          }
+        }
+      }
+    };
+    scanDir(agentsDir);
+  }
+
+  if (hasFailure) {
+    if (options.json) console.log(JSON.stringify({ ok: false }));
+    return { ok: false };
+  }
+
   if (!options.json) console.log(chalk.green('Workspace validation passed'));
   return { ok: true };
 }
