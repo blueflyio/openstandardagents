@@ -7,6 +7,13 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ManifestParser } from './manifest-parser.js';
 import { CapabilityMapper } from './capability-mapper.js';
 import { buildMessageCreateParams } from '../../../adapters/anthropic/request-builder.js';
+import {
+  ensureMaxTokensWithinNonStreaming,
+  classifyTerminalStopReason,
+  shouldContinueOnPauseTurn,
+  chatResultToString,
+  type ChatResult,
+} from '../../../adapters/anthropic/runtime-safety.js';
 import type {
   OssaManifestWithAnthropic,
   ClaudeMessage,
@@ -120,9 +127,26 @@ export class ClaudeAdapter {
   }
 
   /**
-   * Send a message and get a response
+   * Send a message and get a string response (back-compat). Internally
+   * delegates to `chatResult()` and stringifies via `chatResultToString`.
    */
   async chat(userMessage: string, options?: ClaudeRunOptions): Promise<string> {
+    return chatResultToString(await this.chatResult(userMessage, options));
+  }
+
+  /**
+   * Send a message and get a typed `ChatResult`. Distinguishes refusal,
+   * model_context_window_exceeded, and pause_turn boundary outcomes that
+   * the legacy `chat()` string return cannot express. Pre-flight enforces
+   * the non-streaming `max_tokens` ceiling.
+   */
+  async chatResult(
+    userMessage: string,
+    options?: ClaudeRunOptions
+  ): Promise<ChatResult> {
+    // Pre-flight: refuse non-streaming requests that would silently time out.
+    ensureMaxTokensWithinNonStreaming(this.parser.getMaxTokens());
+
     // Add user message to history
     this.conversationHistory.push({
       role: 'user',
@@ -132,6 +156,7 @@ export class ClaudeAdapter {
     const tools = this.mapper.getClaudeTools();
     let turnCount = 0;
     const maxTurns = options?.maxTurns || 10;
+    let lastStopReason: string | null = null;
 
     while (turnCount < maxTurns) {
       turnCount++;
@@ -168,6 +193,8 @@ export class ClaudeAdapter {
         role: 'assistant',
         content: response.content,
       });
+
+      lastStopReason = response.stop_reason;
 
       // Check if we need to execute tools
       const toolUses = response.content.filter(
@@ -225,32 +252,25 @@ export class ClaudeAdapter {
         continue;
       }
 
-      // Check if we have a text response
-      const textBlocks = response.content.filter(
-        (block) => block.type === 'text'
-      );
-
-      if (textBlocks.length > 0) {
-        return textBlocks
-          .map((block) => (block.type === 'text' ? block.text : ''))
-          .join('\n');
+      // pause_turn: model paused mid-turn. Resend the same conversation
+      // (assistant content already pushed above) so it can continue. The
+      // surrounding while-loop budget bounds how many continuations we allow.
+      if (shouldContinueOnPauseTurn(response.stop_reason)) {
+        if (options?.verbose) {
+          console.log('  [pause_turn — continuing bounded by maxTurns]');
+        }
+        continue;
       }
 
-      // No text and no tool calls - unexpected
-      if (response.stop_reason === 'end_turn') {
-        return '';
-      }
-
-      // Max tokens or stop sequence reached
-      if (
-        response.stop_reason === 'max_tokens' ||
-        response.stop_reason === 'stop_sequence'
-      ) {
-        return '[Response truncated due to length limit]';
-      }
+      // Terminal: classify and return.
+      return classifyTerminalStopReason(response.stop_reason, response.content);
     }
 
-    return '[Max turns reached without completion]';
+    // Loop budget exhausted.
+    if (shouldContinueOnPauseTurn(lastStopReason)) {
+      return { type: 'pause_turn_unbounded' };
+    }
+    return { type: 'max_turns_reached' };
   }
 
   /**
