@@ -12,6 +12,10 @@ import type {
   TextBlock,
   ContentBlock,
 } from '@anthropic-ai/sdk/resources/messages';
+import {
+  DEFAULT_MODELS,
+  buildSamplingParams,
+} from '../../adapters/anthropic/config.js';
 
 export interface OssaManifest {
   apiVersion: string;
@@ -109,8 +113,8 @@ export class AnthropicAdapter {
     if (this.manifest.spec.llm?.model) {
       return this.manifest.spec.llm.model;
     }
-    // Default to latest Claude 3.5 Sonnet
-    return 'claude-3-5-sonnet-20241022';
+    // Default to current GA Sonnet (was claude-3-5-sonnet-20241022, now retired)
+    return DEFAULT_MODELS.default;
   }
 
   /**
@@ -389,10 +393,15 @@ export class AnthropicAdapter {
       }
 
       // Prepare request parameters
+      const model = this.getModel();
       const requestParams: MessageCreateParams = {
-        model: this.getModel(),
+        model,
         max_tokens: this.getMaxTokens(),
-        temperature: this.getTemperature(),
+        // Sampling params are model-family-aware: Opus 4.7 removes them, other
+        // Claude 4+ rejects both temperature AND top_p in the same request.
+        ...buildSamplingParams(model, {
+          temperature: this.getTemperature(),
+        }),
         system: this.getSystemPrompt(),
         messages: this.conversationHistory,
       };
@@ -532,10 +541,15 @@ export class AnthropicAdapter {
       }
 
       // Prepare request parameters
+      const model = this.getModel();
       const requestParams: MessageCreateParams = {
-        model: this.getModel(),
+        model,
         max_tokens: this.getMaxTokens(),
-        temperature: this.getTemperature(),
+        // Sampling params are model-family-aware: Opus 4.7 removes them, other
+        // Claude 4+ rejects both temperature AND top_p in the same request.
+        ...buildSamplingParams(model, {
+          temperature: this.getTemperature(),
+        }),
         system: this.getSystemPrompt(),
         messages: this.conversationHistory,
       };

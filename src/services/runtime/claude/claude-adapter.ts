@@ -6,6 +6,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { ManifestParser } from './manifest-parser.js';
 import { CapabilityMapper } from './capability-mapper.js';
+import { buildSamplingParams } from '../../../adapters/anthropic/config.js';
 import type {
   OssaManifestWithAnthropic,
   ClaudeMessage,
@@ -140,10 +141,15 @@ export class ClaudeAdapter {
       }
 
       // Call Claude API
+      const model = this.parser.getModel();
       const response = await this.client.messages.create({
-        model: this.parser.getModel(),
+        model,
         max_tokens: this.parser.getMaxTokens(),
-        temperature: this.parser.getTemperature(),
+        // Sampling params are model-family-aware: Opus 4.7 removes them, other
+        // Claude 4+ rejects both temperature AND top_p in the same request.
+        ...buildSamplingParams(model, {
+          temperature: this.parser.getTemperature(),
+        }),
         system: this.parser.getSystemPrompt(),
         messages: this.conversationHistory,
         tools: tools.length > 0 ? tools : undefined,
@@ -264,10 +270,15 @@ export class ClaudeAdapter {
 
     const tools = this.mapper.getClaudeTools();
 
+    const model = this.parser.getModel();
     const stream = await this.client.messages.stream({
-      model: this.parser.getModel(),
+      model,
       max_tokens: this.parser.getMaxTokens(),
-      temperature: this.parser.getTemperature(),
+      // Sampling params are model-family-aware: Opus 4.7 removes them, other
+      // Claude 4+ rejects both temperature AND top_p in the same request.
+      ...buildSamplingParams(model, {
+        temperature: this.parser.getTemperature(),
+      }),
       system: this.parser.getSystemPrompt(),
       messages: this.conversationHistory,
       tools: tools.length > 0 ? tools : undefined,
