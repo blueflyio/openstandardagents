@@ -8,33 +8,46 @@ import {
 
 describe('buildSamplingParams (P0)', () => {
   it('omits all sampling on Opus 4.7', () => {
-    expect(buildSamplingParams('claude-opus-4-7', { temperature: 0.7, topP: 0.9, topK: 40 }))
-      .toEqual({});
+    expect(
+      buildSamplingParams('claude-opus-4-7', {
+        temperature: 0.7,
+        topP: 0.9,
+        topK: 40,
+      })
+    ).toEqual({});
   });
 
   it('omits all sampling on a future Opus 4.7 dated snapshot', () => {
-    expect(buildSamplingParams('claude-opus-4-7-20260115', { temperature: 0.7 }))
-      .toEqual({});
+    expect(
+      buildSamplingParams('claude-opus-4-7-20260115', { temperature: 0.7 })
+    ).toEqual({});
   });
 
   it('on Claude 4+ prefers temperature over top_p when both are set', () => {
-    expect(buildSamplingParams('claude-sonnet-4-6', { temperature: 0.5, topP: 0.9 }))
-      .toEqual({ temperature: 0.5 });
+    expect(
+      buildSamplingParams('claude-sonnet-4-6', { temperature: 0.5, topP: 0.9 })
+    ).toEqual({ temperature: 0.5 });
   });
 
   it('on Claude 4+ falls back to top_p when only top_p is set', () => {
-    expect(buildSamplingParams('claude-sonnet-4-6', { topP: 0.9 }))
-      .toEqual({ top_p: 0.9 });
+    expect(buildSamplingParams('claude-sonnet-4-6', { topP: 0.9 })).toEqual({
+      top_p: 0.9,
+    });
   });
 
   it('on Claude 4+ passes top_k through', () => {
-    expect(buildSamplingParams('claude-haiku-4-5', { temperature: 0.5, topK: 40 }))
-      .toEqual({ temperature: 0.5, top_k: 40 });
+    expect(
+      buildSamplingParams('claude-haiku-4-5', { temperature: 0.5, topK: 40 })
+    ).toEqual({ temperature: 0.5, top_k: 40 });
   });
 
   it('pre-Claude-4 passes temperature AND top_p both', () => {
-    expect(buildSamplingParams('claude-3-5-sonnet-20241022', { temperature: 0.5, topP: 0.9 }))
-      .toEqual({ temperature: 0.5, top_p: 0.9 });
+    expect(
+      buildSamplingParams('claude-3-5-sonnet-20241022', {
+        temperature: 0.5,
+        topP: 0.9,
+      })
+    ).toEqual({ temperature: 0.5, top_p: 0.9 });
   });
 
   it('omits undefined fields', () => {

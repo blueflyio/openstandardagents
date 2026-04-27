@@ -88,8 +88,9 @@ const UNTYPED_STOP_REASONS = {
  */
 export function extractText(content: ContentBlock[]): string {
   return content
-    .filter((block): block is ContentBlock & { type: 'text'; text: string } =>
-      block.type === 'text'
+    .filter(
+      (block): block is ContentBlock & { type: 'text'; text: string } =>
+        block.type === 'text'
     )
     .map((block) => block.text)
     .join('\n');

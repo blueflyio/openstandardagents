@@ -86,7 +86,9 @@ export function buildMessageCreateParams(
  * `cache_control: { type: 'ephemeral' }`. The block array form is required
  * because the plain string form does not accept cache_control.
  */
-export function buildCachedSystemBlocks(systemPrompt: string): TextBlockParam[] {
+export function buildCachedSystemBlocks(
+  systemPrompt: string
+): TextBlockParam[] {
   return [
     {
       type: 'text',
