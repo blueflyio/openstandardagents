@@ -4,6 +4,7 @@
  */
 
 import type {
+  ContentBlockParam,
   MessageParam,
   TextBlock,
   ToolUseBlock,
@@ -19,7 +20,17 @@ export interface OssaMessage {
 }
 
 /**
- * OSSA message content types
+ * OSSA message content types.
+ *
+ * The first four variants are first-class types OSSA can read directly.
+ *
+ * `passthrough` is a lossless escape hatch for any Claude content block
+ * OSSA cannot execute itself — `thinking`, `redacted_thinking` (with
+ * `signature`), `server_tool_use`, `web_search_tool_result`, `document`,
+ * and any future block types added by the SDK. We do not invent semantic
+ * support for these; we simply round-trip the original block through
+ * conversation history so the model sees its own thoughts again on the
+ * next turn.
  */
 export type OssaMessageContent =
   | { type: 'text'; text: string }
@@ -35,6 +46,13 @@ export type OssaMessageContent =
       tool_use_id: string;
       content: string;
       is_error?: boolean;
+    }
+  | {
+      type: 'passthrough';
+      /** The block's `type` field, mirrored for inspection without unwrapping. */
+      blockType: string;
+      /** The original SDK block, preserved verbatim for round-trip. */
+      original: unknown;
     };
 
 /**
@@ -102,13 +120,20 @@ export function convertToAnthropicMessages(messages: OssaMessage[]): {
                 input: block.input,
               };
             }
-            // tool_result
-            return {
-              type: 'tool_result' as const,
-              tool_use_id: block.tool_use_id,
-              content: block.content,
-              is_error: block.is_error,
-            };
+            if (block.type === 'tool_result') {
+              return {
+                type: 'tool_result' as const,
+                tool_use_id: block.tool_use_id,
+                content: block.content,
+                is_error: block.is_error,
+              };
+            }
+            // Lossless pass-through: unwrap the preserved original SDK block
+            // (thinking/redacted_thinking with signature, server_tool_use,
+            // web_search_tool_result, document, or anything we haven't given
+            // first-class handling to). Cast is safe because the block was
+            // produced by the SDK on a prior turn.
+            return block.original as ContentBlockParam;
           }),
   }));
 
@@ -161,8 +186,16 @@ export function convertFromAnthropicMessage(
             : JSON.stringify(block.content),
         is_error: block.is_error,
       });
+    } else {
+      // Lossless pass-through for blocks OSSA cannot semantically execute:
+      // thinking (with signature), redacted_thinking, server_tool_use,
+      // web_search_tool_result, document, and any future SDK block type.
+      // Preserving the original block keeps thinking-block signatures intact
+      // so subsequent turns continue to validate against Anthropic's API.
+      const blockType =
+        (block as { type?: string }).type ?? 'unknown';
+      content.push({ type: 'passthrough', blockType, original: block });
     }
-    // Ignore other block types (thinking, document, server_tool_use, etc.)
   }
 
   return { role: anthropicMessage.role, content };
