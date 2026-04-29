@@ -10,49 +10,37 @@ import type { OssaAgent } from '../../types/index.js';
 
 /**
  * Pricing per 1K tokens (input/output)
+ * Now derived from the unified pricing source of truth.
  */
+import {
+  MODEL_PRICING_UNIFIED,
+  toPer1K,
+  findPricing as findPricingUnified,
+} from '../pricing/model-pricing.js';
+
 interface ModelPricing {
   input: number;
   output: number;
 }
 
 /**
- * Provider pricing map
+ * Provider pricing map — auto-generated from unified source.
+ * All prices in USD per 1K tokens (converted from per-1M source).
  */
-const PRICING_MAP: Record<string, Record<string, ModelPricing>> = {
-  openai: {
-    'gpt-4': { input: 0.03, output: 0.06 },
-    'gpt-4-turbo': { input: 0.01, output: 0.03 },
-    'gpt-4o': { input: 0.005, output: 0.015 },
-    'gpt-4o-mini': { input: 0.00015, output: 0.0006 },
-    'gpt-3.5-turbo': { input: 0.0005, output: 0.0015 },
-    'o1-preview': { input: 0.015, output: 0.06 },
-    'o1-mini': { input: 0.003, output: 0.012 },
-  },
-  anthropic: {
-    'claude-opus-4': { input: 0.015, output: 0.075 },
-    'claude-sonnet-4': { input: 0.003, output: 0.015 },
-    'claude-haiku-4': { input: 0.00025, output: 0.00125 },
-    'claude-3-opus': { input: 0.015, output: 0.075 },
-    'claude-3-sonnet': { input: 0.003, output: 0.015 },
-    'claude-3-haiku': { input: 0.00025, output: 0.00125 },
-  },
-  google: {
-    'gemini-1.5-pro': { input: 0.00125, output: 0.005 },
-    'gemini-1.5-flash': { input: 0.000075, output: 0.0003 },
-    'gemini-pro': { input: 0.0005, output: 0.0015 },
-  },
-  cohere: {
-    'command-r-plus': { input: 0.003, output: 0.015 },
-    'command-r': { input: 0.0005, output: 0.0015 },
-    command: { input: 0.001, output: 0.002 },
-  },
-  mistral: {
-    'mistral-large': { input: 0.004, output: 0.012 },
-    'mistral-medium': { input: 0.0027, output: 0.0081 },
-    'mistral-small': { input: 0.001, output: 0.003 },
-  },
-};
+const PRICING_MAP: Record<string, Record<string, ModelPricing>> = (() => {
+  const map: Record<string, Record<string, ModelPricing>> = {};
+  for (const entry of Object.values(MODEL_PRICING_UNIFIED)) {
+    const provider = entry.provider;
+    if (!map[provider]) map[provider] = {};
+    // Use the model key (e.g., 'claude-sonnet-4') not the full model ID
+    const key = Object.entries(MODEL_PRICING_UNIFIED)
+      .find(([, v]) => v === entry)?.[0];
+    if (key) {
+      map[provider][key] = toPer1K(entry);
+    }
+  }
+  return map;
+})();
 
 /**
  * Default usage estimates (tokens per request)
