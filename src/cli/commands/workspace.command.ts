@@ -36,6 +36,10 @@ import {
   getWorkspaceRegistryPath,
 } from '../../config/defaults.js';
 import { getVersion } from '../../utils/version.js';
+import {
+  FIX_BARE_ORIGIN_FETCH_MJS,
+  VALIDATE_BARE_ORIGIN_FETCH_MJS,
+} from '../workspace-bare-origin-scripts.js';
 import { handleCommandError, outputJSON } from '../utils/index.js';
 
 export const workspaceCommand = new Command('workspace').description(
@@ -415,6 +419,23 @@ Global conventions and standards that apply to all agents in this workspace.
         console.log(chalk.gray('  Created/updated .agents/ baseline'));
       }
 
+      const validateBarePath = path.join(
+        workspaceDir,
+        'validate-bare-origin-fetch.mjs'
+      );
+      const fixBarePath = path.join(workspaceDir, 'fix-bare-origin-fetch.mjs');
+      fs.writeFileSync(validateBarePath, VALIDATE_BARE_ORIGIN_FETCH_MJS, {
+        encoding: 'utf8',
+        mode: 0o755,
+      });
+      console.log(chalk.gray('  Created validate-bare-origin-fetch.mjs'));
+      fs.writeFileSync(fixBarePath, FIX_BARE_ORIGIN_FETCH_MJS, {
+        encoding: 'utf8',
+        mode: 0o755,
+      });
+      console.log(chalk.gray('  Created fix-bare-origin-fetch.mjs'));
+
+
       console.log('');
       console.log(chalk.green('✓ Workspace initialized'));
       console.log('');
@@ -429,7 +450,12 @@ Global conventions and standards that apply to all agents in this workspace.
       );
       console.log(
         chalk.gray(
-          '  3. Run `ossa agents-local add <agent-name>` in each project to create .agents/<agent-name>/manifest.ossa.yaml'
+          '  3. Run `ossa agents init` (or `ossa agent init`) in each project to create .agents/'
+        )
+      );
+      console.log(
+        chalk.gray(
+          '  4. Optional: add validate-bare-origin-fetch.mjs to ai.json control_primitives.run_order if you use bare clone roots'
         )
       );
 
@@ -693,7 +719,7 @@ workspaceCommand
       if (found.length === 0) {
         console.log(chalk.yellow('No agents discovered'));
         console.log(
-          chalk.gray('  Create agents with `ossa agents-local add <agent-name>`')
+          chalk.gray('  Create agents with `ossa agents init` or `ossa agent init`')
         );
         process.exit(0);
       }

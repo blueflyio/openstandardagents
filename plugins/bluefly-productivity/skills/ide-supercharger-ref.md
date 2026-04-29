@@ -88,7 +88,7 @@ ${env:WORKSPACE_ROOT}/                  → Root workspace
 │   ├── agentic-flows/
 │   ├── studio-ui/
 │   └── ... (18 total)
-├── all_drupal_custom/              → Drupal custom code
+├── worktrees/              → Drupal custom code
 ├── demo_llm-platform/              → Drupal DDEV site
 ├── gitlab_components/              → CI/CD components
 ├── security-policies/              → Cedar policies
