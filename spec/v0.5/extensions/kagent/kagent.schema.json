@@ -5,6 +5,16 @@
   "description": "Native integration with GitLab's Kagent framework for Kubernetes-native agent deployment, management, and orchestration. Enables GitLab CI/CD integration, Kubernetes-native deployment, service mesh integration, and GitLab agent registry compatibility.",
   "type": "object",
   "properties": {
+    "api_version": {
+      "type": "string",
+      "pattern": "^kagent\\.dev/v[a-zA-Z0-9]+$",
+      "description": "Kagent API version (e.g., kagent.dev/v1alpha2)",
+      "examples": ["kagent.dev/v1alpha1", "kagent.dev/v1alpha2"]
+    },
+    "deployment": {
+      "$ref": "#/definitions/DeploymentConfig",
+      "description": "Kagent deployment strategy and configuration"
+    },
     "kubernetes": {
       "$ref": "#/definitions/KubernetesConfig",
       "description": "Kubernetes deployment configuration for GitLab Kagent"
@@ -33,6 +43,47 @@
   "required": ["kubernetes"],
   "additionalProperties": false,
   "definitions": {
+    "DeploymentConfig": {
+      "type": "object",
+      "description": "Kagent deployment strategy and scaling configuration",
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "Number of agent replicas"
+        },
+        "strategy": {
+          "type": "string",
+          "enum": ["RollingUpdate", "Recreate"],
+          "default": "RollingUpdate",
+          "description": "Deployment strategy"
+        },
+        "image": {
+          "type": "string",
+          "description": "Container image for the agent"
+        },
+        "imagePullPolicy": {
+          "type": "string",
+          "enum": ["Always", "IfNotPresent", "Never"],
+          "default": "IfNotPresent"
+        },
+        "env": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": "string" },
+              "valueFrom": { "type": "object" }
+            },
+            "required": ["name"]
+          },
+          "description": "Environment variables for agent container"
+        }
+      },
+      "additionalProperties": false
+    },
     "KubernetesConfig": {
       "type": "object",
       "description": "Kubernetes-native deployment configuration",
