@@ -75,6 +75,11 @@ export const exportCommand = new Command('export')
     'Show all supported export platforms and their status'
   )
   .option(
+    '--profile <profile>',
+    'Serialization profile: compact (60-120 tokens), fingerprint (15-30 tokens), full (default)',
+    'full'
+  )
+  .option(
     '--save-to-gitlab',
     'Trigger openstandard-generated-agents GitLab pipeline to build and persist this agent'
   )
@@ -120,6 +125,7 @@ exportCommand.action(
       listPlatforms?: boolean;
       saveToGitlab?: boolean;
       gitlabProject?: string;
+      profile?: string;
     }
   ) => {
     const useColor = shouldUseColor(options);
@@ -336,6 +342,45 @@ exportCommand.action(
       // Load manifest
       const manifestRepo = container.get(ManifestRepository);
       const manifest = await manifestRepo.load(manifestPath);
+
+      // Serialization profile (compact/fingerprint/full)
+      if (options.profile && options.profile !== 'full') {
+        const { SerializationService } = await import('../../services/serialization/serialization.service.js');
+        const serializer = new SerializationService();
+        const validProfiles = ['compact', 'fingerprint', 'full'] as const;
+        const profile = options.profile as typeof validProfiles[number];
+
+        if (!validProfiles.includes(profile)) {
+          console.error(
+            useColor
+              ? chalk.red(`Error: Invalid profile "${options.profile}". Use: compact, fingerprint, full`)
+              : `Error: Invalid profile "${options.profile}". Use: compact, fingerprint, full`
+          );
+          process.exit(1);
+        }
+
+        const serialized = serializer.serialize(manifest, profile);
+        const output = options.format === 'json'
+          ? JSON.stringify(serialized, null, 2)
+          : yaml.stringify(serialized);
+
+        if (options.output && !options.dryRun) {
+          const outputPath = path.resolve(process.cwd(), options.output);
+          fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+          fs.writeFileSync(outputPath, output);
+          const fullSize = JSON.stringify(manifest).length;
+          const compactSize = JSON.stringify(serialized).length;
+          const reduction = Math.round((1 - compactSize / fullSize) * 100);
+          console.log(
+            useColor
+              ? chalk.green(`✓ ${profile} manifest written to ${options.output} (${reduction}% reduction)`)
+              : `${profile} manifest written to ${options.output} (${reduction}% reduction)`
+          );
+        } else {
+          console.log(output);
+        }
+        return;
+      }
 
       // Perfect Agent generation (standalone or appended to platform export)
       const hasPerfectAgentFlags =
