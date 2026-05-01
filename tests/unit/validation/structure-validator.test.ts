@@ -8,7 +8,16 @@ import {
 } from '../../../src/validation/structure-validator.js';
 import { AGENTS_DIR } from '../../../src/utils/constants.js';
 
-jest.mock('fs');
+jest.mock('fs', () => {
+  const actualFs = jest.requireActual('fs');
+  return {
+    ...actualFs,
+    existsSync: jest.fn((p: string) => actualFs.existsSync(p)),
+    readFileSync: jest.fn((p: string, enc: any) => actualFs.readFileSync(p, enc)),
+    statSync: jest.fn((p: string) => actualFs.statSync(p)),
+    readdirSync: jest.fn((p: string) => actualFs.readdirSync(p)),
+  };
+});
 jest.mock('path', () => {
   const actualPath = jest.requireActual('path');
   return {
