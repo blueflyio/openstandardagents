@@ -106,7 +106,7 @@ generate:mr:summary:
   stage: .pre
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .ai_mr_summary_template
@@ -202,7 +202,7 @@ track:deployment:metrics:
   stage: .post
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .value_stream_analytics
@@ -321,7 +321,7 @@ update:knowledge:graph:
   stage: .post
   image: node:22-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .knowledge_graph_config

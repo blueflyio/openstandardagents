@@ -18,7 +18,7 @@
 .ossa-migrate-base:
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   before_script:
     - echo "Installing dependencies..."

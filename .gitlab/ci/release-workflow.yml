@@ -16,7 +16,7 @@ create-dev-tag:release:
     - .needs-all-tests
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   before_script:
     - apk add --no-cache curl jq git bash
@@ -161,7 +161,7 @@ detect-release-version:
   stage: .pre
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   before_script:
     - apk add --no-cache curl jq git
@@ -240,7 +240,7 @@ create-rc-tag:
   stage: release
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   before_script:
     - apk add --no-cache curl jq git bash
@@ -376,7 +376,7 @@ sync-version-files:
   stage: .pre
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   # NOTE: Cannot use needs: [create-dev-tag:release] as it runs in .post stage (after this stage)
   # Job gracefully handles missing dev-tag.env file
@@ -443,7 +443,7 @@ create-gitlab-release:
   stage: .post
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   before_script:
     - apk add --no-cache git bash curl jq

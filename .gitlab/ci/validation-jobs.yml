@@ -17,7 +17,7 @@ validate:ossa:
   stage: validate
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .npm-cache
@@ -180,7 +180,7 @@ validate:scripts-version:
   stage: validate
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .npm-cache
@@ -242,7 +242,7 @@ validate:changelog:
   stage: validate
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .npm-cache
@@ -272,7 +272,7 @@ validate:adoption-blockers:
   stage: validate
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .npm-cache
@@ -352,7 +352,7 @@ validate:kagent-examples:
   stage: validate
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .npm-cache

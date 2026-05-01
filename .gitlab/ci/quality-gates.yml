@@ -14,7 +14,7 @@ quality:gates:fast:
   stage: quality
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .rules:fast
@@ -34,7 +34,7 @@ quality:gates:full:
   stage: quality
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .rules:full
