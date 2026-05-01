@@ -74,6 +74,16 @@
             }
           },
           "additionalProperties": false
+        },
+        "cli": {
+          "type": "object",
+          "description": "CLI wizard structural metadata for tracking scaffolding and projection context",
+          "additionalProperties": true
+        },
+        "exports": {
+          "type": "object",
+          "description": "Target-specific export parity tracking and metadata",
+          "additionalProperties": true
         }
       },
       "additionalProperties": true

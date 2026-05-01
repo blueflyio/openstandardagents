@@ -733,12 +733,18 @@ components:
         enabled:
           type: boolean
           default: false
+        enforce:
+          type: boolean
+          default: false
+          description: If true, agent execution should block if the graph is unreachable
         provider:
           type: string
           enum:
             - neo4j
             - memgraph
             - dgraph
+            - gkg
+            - gitlab-orbit
         connection:
           $ref: "#/components/schemas/GraphConnection"
     GraphConnection:
@@ -747,6 +753,10 @@ components:
         endpoint:
           type: string
           format: uri
+        mcp_endpoint:
+          type: string
+          format: uri
+          description: MCP SSE transport URL
         credentials_ref:
           type: string
     AgentType:

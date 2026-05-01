@@ -1520,3 +1520,61 @@ See also: https://www.drupal.org/project/orchestration
     }
   }
 );
+
+// ============================================================================
+// Subcommand: export audit
+// ============================================================================
+exportCommand
+  .command('audit')
+  .description('Audit export parity for supported runtimes')
+  .option('--source <path>', 'Path to agent directory')
+  .action(async (options: { source?: string }) => {
+    try {
+      const sourceDir = path.resolve(process.cwd(), options.source || '.');
+      const manifestPath = path.join(sourceDir, 'manifest.ossa.yaml');
+      
+      if (!fs.existsSync(manifestPath)) {
+        console.error(chalk.red(`Error: No manifest found at ${manifestPath}`));
+        process.exit(1);
+      }
+      
+      const exportsDir = path.join(sourceDir, 'exports');
+      let missingCount = 0;
+      
+      const runtimes = ['openai', 'langgraph', 'crewai', 'autogen', 'copilotkit'];
+      
+      console.log(chalk.blue('Export Parity Audit'));
+      console.log(chalk.gray('─'.repeat(50)));
+      
+      if (!fs.existsSync(exportsDir)) {
+        console.log(chalk.yellow('⚠ exports directory is completely missing'));
+        for (const runtime of runtimes) {
+          console.log(`  ${chalk.red('✗')} ${runtime}: missing artifacts`);
+          missingCount++;
+        }
+      } else {
+        for (const runtime of runtimes) {
+          const runtimeDir = path.join(exportsDir, runtime);
+          if (!fs.existsSync(runtimeDir)) {
+            console.log(`  ${chalk.red('✗')} ${runtime}: missing artifacts`);
+            missingCount++;
+          } else {
+            console.log(`  ${chalk.green('✓')} ${runtime}: valid artifacts found`);
+          }
+        }
+      }
+      
+      console.log(chalk.gray('─'.repeat(50)));
+      
+      if (missingCount > 0) {
+        console.log(chalk.red(`Audit failed: ${missingCount} runtimes are missing export artifacts.`));
+        process.exit(1);
+      } else {
+        console.log(chalk.green('✓ Parity audit passed.'));
+        process.exit(0);
+      }
+    } catch (error) {
+      console.error(chalk.red('Error:'), error instanceof Error ? error.message : String(error));
+      process.exit(1);
+    }
+  });

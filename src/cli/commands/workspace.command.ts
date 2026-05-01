@@ -275,9 +275,10 @@ workspaceCommand
     'Backup existing workspace before overwriting (requires --force)'
   )
   .option('--json', 'Machine-readable JSON output')
+  .option('--cwd <dir>', 'Working directory', process.cwd())
   .action(async (options) => {
     try {
-      const cwd = process.cwd();
+      const cwd = path.resolve(options.cwd);
       const workspaceDir = path.resolve(
         cwd,
         getDefaultWorkspaceDir()
@@ -520,6 +521,15 @@ Global conventions and standards that apply to all agents in this workspace.
           '  4. Optional: add validate-bare-origin-fetch.mjs to ai.json control_primitives.run_order if you use bare clone roots'
         )
       );
+
+      // Add .agents-workspace to .gitignore
+      const gitignorePath = path.join(cwd, '.gitignore');
+      let gitignoreContent = '';
+      try { gitignoreContent = fs.readFileSync(gitignorePath, 'utf8'); } catch (e) {}
+      if (!gitignoreContent.includes('.agents-workspace')) {
+        fs.appendFileSync(gitignorePath, '\n.agents-workspace\n');
+        console.log(chalk.gray('  Added .agents-workspace to .gitignore'));
+      }
 
       process.exit(0);
     } catch (error) {
@@ -1026,19 +1036,55 @@ policyCommand
     }
   });
 
-// ============================================================================
-// Subcommand: workspace sync
-// ============================================================================
 workspaceCommand
   .command('sync')
   .description('Sync workspace registry with discovered agents')
-  .action(async () => {
-    // Just run discover without dry-run
-    const discover = workspaceCommand.commands.find(
-      (c) => c.name() === 'discover'
-    );
-    if (discover) {
-      await discover.parseAsync(['discover'], { from: 'user' });
+  .option('--source <dir>', 'Source directory for agent definitions')
+  .option('--cwd <dir>', 'Working directory', process.cwd())
+  .action(async (options) => {
+    try {
+      const cwd = path.resolve(options.cwd);
+      if (options.source) {
+        // Handle projection: copy from source to .agents/
+        const sourceDir = path.resolve(cwd, options.source);
+        const agentsDir = path.join(cwd, '.agents');
+        fs.mkdirSync(agentsDir, { recursive: true });
+        
+        // Find manifests in source
+        const files = await glob('**/manifest.ossa.yaml', { cwd: sourceDir });
+        for (const file of files) {
+          const content = fs.readFileSync(path.join(sourceDir, file), 'utf8');
+          const manifest = yaml.parse(content);
+          if (manifest.metadata?.name) {
+            const targetDir = path.join(agentsDir, manifest.metadata.name);
+            fs.mkdirSync(targetDir, { recursive: true });
+            fs.copyFileSync(path.join(sourceDir, file), path.join(targetDir, 'manifest.ossa.yaml'));
+          }
+        }
+        
+        // Also just copy the root manifest if it exists
+        if (fs.existsSync(path.join(sourceDir, 'manifest.ossa.yaml'))) {
+          const content = fs.readFileSync(path.join(sourceDir, 'manifest.ossa.yaml'), 'utf8');
+          const manifest = yaml.parse(content);
+          if (manifest.metadata?.name) {
+            const targetDir = path.join(agentsDir, manifest.metadata.name);
+            fs.mkdirSync(targetDir, { recursive: true });
+            fs.copyFileSync(path.join(sourceDir, 'manifest.ossa.yaml'), path.join(targetDir, 'manifest.ossa.yaml'));
+          }
+        }
+        console.log(chalk.green(`✓ Projected agents to .agents/`));
+        process.exit(0);
+      }
+
+      // Default behavior: run discover
+      const discover = workspaceCommand.commands.find(
+        (c) => c.name() === 'discover'
+      );
+      if (discover) {
+        await discover.parseAsync(['discover'], { from: 'user' });
+      }
+    } catch (error) {
+      handleCommandError(error);
     }
   });
 

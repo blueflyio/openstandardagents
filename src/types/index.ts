@@ -780,6 +780,17 @@ export interface OssaAgent {
         context_retention?: string;
       };
     };
+    /** Knowledge Graph integration */
+    knowledge_graph?: {
+      enabled?: boolean;
+      enforce?: boolean;
+      provider?: 'neo4j' | 'memgraph' | 'dgraph' | 'gkg' | 'gitlab-orbit';
+      connection?: {
+        endpoint?: string;
+        mcp_endpoint?: string;
+        credentials_ref?: string;
+      };
+    };
   };
   // v0.5: Security Posture
   security?: SecurityPosture;

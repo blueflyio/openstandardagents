@@ -155,6 +155,7 @@ export type Tool = z.infer<typeof toolSchema>;
 
 export const graphConnectionSchema = z.object({
   endpoint: z.string().url().optional(),
+  mcp_endpoint: z.string().url().optional(),
   credentials_ref: z.string().optional(),
 });
 
@@ -162,7 +163,8 @@ export type GraphConnection = z.infer<typeof graphConnectionSchema>;
 
 export const knowledgeGraphSchema = z.object({
   enabled: z.boolean().optional(),
-  provider: z.enum(['neo4j', 'memgraph', 'dgraph']).optional(),
+  enforce: z.boolean().optional(),
+  provider: z.enum(['neo4j', 'memgraph', 'dgraph', 'gkg', 'gitlab-orbit']).optional(),
   connection: graphConnectionSchema.optional(),
 });
 
