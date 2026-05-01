@@ -55,7 +55,7 @@ variables:
 # Add to CI/CD variables
 # Settings → CI/CD → Variables → Add variable
 # Key: GITLAB_OBSERVABILITY_TOKEN
-# Value: glpat-EXAMPLE_TOKEN_REPLACE_ME
+# Value: glpat-YOUR_TOKEN_HERE
 # Protected: Yes
 # Masked: Yes
 ```

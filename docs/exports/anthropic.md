@@ -787,7 +787,7 @@ const adapter = new AnthropicAdapter(manifest, {
 echo $ANTHROPIC_API_KEY
 
 # Get new key from console.anthropic.com
-export ANTHROPIC_API_KEY=sk-ant-your-new-key
+export ANTHROPIC_API_KEY=sk-ant-YOUR_ANTHROPIC_KEY_HERE
 ```
 
 ### Rate Limiting
