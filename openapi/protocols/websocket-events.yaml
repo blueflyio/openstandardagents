@@ -59,6 +59,19 @@ paths:
             Sec-WebSocket-Accept:
               schema:
                 type: string
+        "200":
+          description: OK - Fallback metadata response when WebSocket upgrade is not requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  message:
+                    type: string
+                    example: "WebSocket endpoint. Please use Connection: Upgrade header."
         "401":
           description: Unauthorized - Invalid or missing authentication
           content:

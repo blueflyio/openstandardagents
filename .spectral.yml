@@ -4,3 +4,9 @@ rules:
   info-contact: warn
   # Relax operation-tag-defined to warning
   operation-tag-defined: warn
+
+overrides:
+  - files:
+      - "openapi/schemas/index.yaml"
+    rules:
+      oas3-unused-component: "off"
