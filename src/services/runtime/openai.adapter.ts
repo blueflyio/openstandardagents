@@ -5,7 +5,10 @@
 
 import * as crypto from 'crypto';
 import { createOpenAI } from '@ai-sdk/openai';
-import { ToolLoopAgent, stepCountIs, type ModelMessage } from 'ai';
+import * as aiPkg from 'ai';
+const ToolLoopAgent = (aiPkg as any).ToolLoopAgent;
+const stepCountIs = (aiPkg as any).stepCountIs;
+type ModelMessage = any;
 import { z } from 'zod';
 
 export interface OssaManifest {

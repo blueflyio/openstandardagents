@@ -7,7 +7,7 @@
 
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { injectable } from 'inversify';
+import { injectable, inject } from 'inversify';
 import type { OssaAgent } from '../../types/index.js';
 import { ManifestRepository } from '../../repositories/manifest.repository.js';
 import { AgentsMdService } from './agents-md.service.js';
@@ -34,8 +34,8 @@ export interface DiscoveredAgentsMd {
 @injectable()
 export class AgentsMdDiscoveryService {
   constructor(
-    private readonly manifestRepo: ManifestRepository,
-    private readonly agentsMdService: AgentsMdService
+    @inject(ManifestRepository) private readonly manifestRepo: ManifestRepository,
+    @inject(AgentsMdService) private readonly agentsMdService: AgentsMdService
   ) {}
 
   /**
