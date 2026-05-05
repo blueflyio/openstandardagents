@@ -58,6 +58,14 @@ export type {
   AnthropicContentBlock,
 } from './messages.js';
 
+// Export adapter and converter
+export { AnthropicAdapter } from './adapter.js';
+export { AnthropicToolsConverter } from './converter.js';
+export type {
+  AnthropicAgentConfig,
+  AnthropicToolDefinition,
+} from './converter.js';
+
 /**
  * Version information
  */
