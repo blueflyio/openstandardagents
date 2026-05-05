@@ -635,7 +635,7 @@ railway up --config railway.staging.json --environment staging
 
 ### Commercial Support
 
-Contact BlueFly.io for enterprise support:
+Contact bluefly.io.io for enterprise support:
 - Email: support@bluefly.io
 - Priority support
 - Custom deployment assistance

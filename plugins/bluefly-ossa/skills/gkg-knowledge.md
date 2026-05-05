@@ -18,7 +18,7 @@ allowed-tools:
 
 ## Overview
 
-GKG is the semantic search layer across the entire BlueFly Agent Platform. It indexes all agents, services, packages, policies, recipes, workflows, documents, and people into a queryable graph.
+GKG is the semantic search layer across the entire bluefly.io Agent Platform. It indexes all agents, services, packages, policies, recipes, workflows, documents, and people into a queryable graph.
 
 - **URL**: https://gkg.bluefly.internal
 - **Port**: 3015

@@ -1,6 +1,6 @@
 ---
 name: bluefly-platform
-description: Use BlueFly Agent Platform config and endpoints. Reads from /Volumes/AgentPlatform/config when mounted; otherwise use workspace config-templates and public URLs.
+description: Use bluefly.io Agent Platform config and endpoints. Reads from /Volumes/AgentPlatform/config when mounted; otherwise use workspace config-templates and public URLs.
 metadata:
   short-description: Platform config, MCP/GKG URLs, worktrees, BuildKit
 triggers:
@@ -10,9 +10,9 @@ triggers:
     priority: medium
 ---
 
-# BlueFly Platform Context
+# bluefly.io Platform Context
 
-Use this skill when the user is working in the BlueFly Agent Platform workspace or asks about worktrees, MCP, GKG, A2A, or infrastructure endpoints. Config is authoritative at **/Volumes/AgentPlatform/config** when the NAS volume is mounted; otherwise use workspace `config-templates/` and the public URLs below.
+Use this skill when the user is working in the bluefly.io Agent Platform workspace or asks about worktrees, MCP, GKG, A2A, or infrastructure endpoints. Config is authoritative at **/Volumes/AgentPlatform/config** when the NAS volume is mounted; otherwise use workspace `config-templates/` and the public URLs below.
 
 ## Config locations
 

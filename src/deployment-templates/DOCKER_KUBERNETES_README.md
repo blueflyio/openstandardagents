@@ -640,4 +640,4 @@ MIT License - See LICENSE file for details
 
 **Version:** 1.0.0
 **Last Updated:** 2026-02-04
-**Maintainer:** BlueFly.io DevOps Team
+**Maintainer:** bluefly.io.io DevOps Team

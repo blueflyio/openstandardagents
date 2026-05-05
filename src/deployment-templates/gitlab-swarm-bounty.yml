@@ -1,4 +1,4 @@
-# BlueFly Synaptic Mesh - Swarm Execution Node
+# bluefly.io Synaptic Mesh - Swarm Execution Node
 # This template is injected into all Agent repositories.
 # It responds to "Bounties" (Issues) or Merge Requests from other Agents.
 # It spins up an ephemeral OpenAI Swarm routed via LiteLLM to perform the task.
@@ -64,7 +64,7 @@ swarm_execution:
 
       worker = Agent(
           name="WorkerNode",
-          instructions="You are an execution node in the BlueFly Synaptic Mesh. You complete bounties by writing code.",
+          instructions="You are an execution node in the bluefly.io Synaptic Mesh. You complete bounties by writing code.",
           functions=[fetch_canvas_memory]
       )
 

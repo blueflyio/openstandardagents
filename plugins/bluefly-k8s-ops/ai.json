@@ -3,7 +3,7 @@
   "identity": {
     "gaid": "agent://bluefly.io/plugins/k8s-ops",
     "name": "bluefly-k8s-ops",
-    "description": "Kubernetes and infrastructure operations plugin for BlueFly Agent Platform. Includes k8s ops, kagent management, and observability.",
+    "description": "Kubernetes and infrastructure operations plugin for bluefly.io Agent Platform. Includes k8s ops, kagent management, and observability.",
     "homepage": "https://blueflyagents.com",
     "repository": "https://gitlab.com/blueflyio/agent-platform/plugins/k8s-ops"
   },
