@@ -116,41 +116,6 @@ function copyWorkspacePrimitives(workspaceDir: string): string[] {
   return copied;
 }
 
-/** Cursor / IDE MCP stdio launchers (bash + 1Password / npx). */
-function copyWorkspaceMcpLaunchers(workspaceDir: string): string[] {
-  const __filename = fileURLToPath(import.meta.url);
-  const __dirname = path.dirname(__filename);
-  const packageRoot = path.resolve(__dirname, '../../..');
-  const sourceDir = path.join(packageRoot, 'templates/workspace-mcp');
-  const targetDir = path.join(workspaceDir, 'mcp');
-  const copied: string[] = [];
-
-  if (!fs.existsSync(sourceDir)) {
-    return copied;
-  }
-
-  fs.mkdirSync(targetDir, { recursive: true });
-  const entries = fs.readdirSync(sourceDir, { withFileTypes: true });
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith('.sh')) {
-      continue;
-    }
-    const sourcePath = path.join(sourceDir, entry.name);
-    const targetPath = path.join(targetDir, entry.name);
-    if (!fs.existsSync(targetPath)) {
-      fs.copyFileSync(sourcePath, targetPath);
-      try {
-        fs.chmodSync(targetPath, 0o755);
-      } catch {
-        // Windows or read-only FS: ignore chmod
-      }
-      copied.push(`mcp/${entry.name}`);
-    }
-  }
-
-  return copied;
-}
-
 interface DiscoveredProjectEntry {
   project: string;
   path: string;
@@ -401,14 +366,6 @@ Global conventions and standards that apply to all agents in this workspace.
           console.log(
             chalk.gray(
               `  Copied ${copiedPrimitives.length} workspace primitive script(s)`
-            )
-          );
-        }
-        const copiedMcp = copyWorkspaceMcpLaunchers(workspaceDir);
-        if (copiedMcp.length > 0) {
-          console.log(
-            chalk.gray(
-              `  Copied ${copiedMcp.length} MCP launcher script(s) to mcp/`
             )
           );
         }
