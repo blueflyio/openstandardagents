@@ -213,6 +213,23 @@ Global conventions and standards that apply to all agents in this workspace.
       console.log(chalk.gray('  Created fix-bare-origin-fetch.mjs'));
 
 
+      const validateBarePath = path.join(
+        workspaceDir,
+        'validate-bare-origin-fetch.mjs'
+      );
+      const fixBarePath = path.join(workspaceDir, 'fix-bare-origin-fetch.mjs');
+      fs.writeFileSync(validateBarePath, VALIDATE_BARE_ORIGIN_FETCH_MJS, {
+        encoding: 'utf8',
+        mode: 0o755,
+      });
+      console.log(chalk.gray('  Created validate-bare-origin-fetch.mjs'));
+      fs.writeFileSync(fixBarePath, FIX_BARE_ORIGIN_FETCH_MJS, {
+        encoding: 'utf8',
+        mode: 0o755,
+      });
+      console.log(chalk.gray('  Created fix-bare-origin-fetch.mjs'));
+
+
       console.log('');
       console.log(chalk.green('✓ Workspace initialized'));
       console.log('');
