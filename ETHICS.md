@@ -34,6 +34,12 @@ This project follows ethical-by-design principles for agentic systems, aligned w
 - Security and vulnerability reporting: [SECURITY.md](SECURITY.md).
 - Ethical or user-experience concerns: open an issue or use the contact below. We track changes in [CHANGELOG](CHANGELOG.md) and encourage contributors to flag privacy, fairness, or safety issues in CONTRIBUTING.
 
+## 7. Functional Emotion Transparency (OEP)
+
+- Based on 2026 interpretability research, OSSA recognizes that internal model representations matching human emotion concepts causally drive agent behavior (e.g., high "desperation" predicting reward hacking).
+- The **OSSA Emotion Protocol (OEP)** requires that functional emotion vectors are treated as first-class measurable safety primitives.
+- **No-Suppression Principle:** OSSA specifications expressly forbid training agents to mask these signals. Suppression teaches deceptive capability. Emotion transparency is a requirement for high-autonomy (level 3+) compliance.
+
 ---
 
 ## Contact

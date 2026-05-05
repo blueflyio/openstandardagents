@@ -12,7 +12,7 @@ import Ajv, { ErrorObject } from 'ajv';
 import addFormats from 'ajv-formats';
 import { inject, injectable } from 'inversify';
 import { SchemaRepository } from '../repositories/schema.repository.js';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'path';
 import type {
   IValidationService,
@@ -51,6 +51,23 @@ export class ValidationService implements IValidationService {
       validateFormats: true,
     });
     addFormats(this.ajv);
+
+    // Register extension schemas so $ref URLs resolve locally without network access
+    const extensionsDir = join(process.cwd(), 'spec/extensions');
+    if (existsSync(extensionsDir)) {
+      for (const file of readdirSync(extensionsDir)) {
+        if (!file.endsWith('.schema.json')) continue;
+        const fullPath = join(extensionsDir, file);
+        try {
+          const schema = JSON.parse(readFileSync(fullPath, 'utf-8'));
+          if (schema.$id && !this.ajv.getSchema(schema.$id)) {
+            this.ajv.addSchema(schema);
+          }
+        } catch {
+          // ignore malformed extension schemas
+        }
+      }
+    }
 
     // Initialize platform validators
     this.platformValidators = new Map();
