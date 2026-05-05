@@ -120,7 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Summary
 Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resulting in 47% LOC reduction, SDK adoption, and complete Skills pipeline implementation.
 
-### 🎯 Key Metrics
+### Key Metrics
 - **16,574 LOC removed** (47% codebase reduction: 35,425 → 18,851)
 - **3,713 LOC directly deleted** (dead code elimination)
 - **513 LOC removed from Anthropic adapter** (25.8% reduction via SDK migration)
@@ -130,7 +130,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
 - **Tests: 19 new Skills pipeline tests** (100% passing)
 - **SDK adoption: 22% → 28%** (Anthropic now uses official @anthropic-ai/sdk)
 
-### ✨ New Features
+### New Features
 
 #### Skills Pipeline (P0-1, P0-2, P0-3 from PRD)
 - **`ossa skills research`** - Index Claude Skills from curated sources
@@ -187,7 +187,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
   - Extended by both NPM converter and GitLab package generator
   - Eliminates 99 LOC of duplication
 
-### 🔧 Changes
+### Changes
 
 #### Build System
 - **Fixed broken build** - Restored 3 critical services from git history:
@@ -220,7 +220,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
   - `SkillsGeneratorService`
   - `SkillsExportService`
 
-### 🗑️ Removed
+### Removed
 
 #### Dead Code Elimination (3,713 LOC)
 - **production-exporter.legacy.ts** - 3,096 LOC Drupal dead code
@@ -237,7 +237,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
 #### Export Cleanup
 - Removed production-exporter.legacy.ts export from index.ts (5 lines)
 
-### 📚 Documentation
+### Documentation
 
 #### README Repositioning
 - **Positioning**: Changed to "infrastructure bridge" between protocols and platforms
@@ -274,7 +274,7 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
   - New scripts: publish:check, publish:dry-run
 - **NPM_PUBLICATION_STATUS.md** - Publication status tracker
 
-### 🧪 Testing
+### Testing
 - **19 new Skills pipeline tests** - 100% passing
   - SkillsResearchService: 7 tests
   - SkillsGeneratorService: 6 tests
@@ -282,21 +282,21 @@ Phase 0 - Foundation fixes + tech debt reduction. Massive codebase cleanup resul
 - **NPM converter tests**: 53/53 passing
 - **GitLab generator tests**: 20/21 passing (1 skip)
 
-### 📦 Dependencies
+### Dependencies
 - **@anthropic-ai/sdk** - Official Anthropic SDK (new dependency)
 - No breaking dependency changes
 
-### 🐛 Bug Fixes
+### Bug Fixes
 - **Build failures** - Fixed 10 TypeScript errors by restoring missing services
 - **Duplicate code** - Eliminated 99 LOC of duplication via BasePackageGenerator
 
-### 💡 Known Issues
+### Known Issues
 - **Jest type configuration** - Skills pipeline tests have TypeScript errors
   - Tests run and pass (19/19) but TypeScript doesn't recognize Jest globals
   - Needs @types/jest configuration in tsconfig or test setup file
 - **GitLab generator test** - 1 test skipped (20/21 passing)
 
-### 🚀 Migration Guide
+### Migration Guide
 No breaking changes. This release is purely additive with tech debt reduction.
 
 #### New Commands
@@ -317,24 +317,24 @@ npm run publish:dry-run                 # Test publication without publishing
   - SDK handles serialization automatically
   - Better TypeScript types
 
-### 📋 Exit Criteria (ALL MET ✅)
-- ✅ Build passes (npm run build succeeds)
-- ✅ Tests pass (19 new tests, 100% pass rate)
-- ✅ Dead code deleted (3,096 LOC)
-- ✅ Duplicate code consolidated (2,731 LOC → shared base)
-- ✅ Anthropic uses SDK client (not custom serialization)
-- ✅ Each adapter has status (via honest status reporting)
-- ✅ README reflects infrastructure bridge positioning
-- ✅ Ready for npm publish (scripts, docs, config all prepared)
+### Exit Criteria (ALL MET )
+- Build passes (npm run build succeeds)
+- Tests pass (19 new tests, 100% pass rate)
+- Dead code deleted (3,096 LOC)
+- Duplicate code consolidated (2,731 LOC → shared base)
+- Anthropic uses SDK client (not custom serialization)
+- Each adapter has status (via honest status reporting)
+- README reflects infrastructure bridge positioning
+- Ready for npm publish (scripts, docs, config all prepared)
 
-### 🎯 Next Steps
+### Next Steps
 - Fix Jest type configuration for Skills pipeline tests
 - Run publish:check validation
 - Publish to npm registry
 - **Phase 1**: Multi-format import (Oracle Agent Spec, AGENTS.md)
 - **Phase 2-4**: Additional SDK migrations (Kubernetes, Docker, GitLab)
 
-### 🙏 Credits
+### Credits
 Phase 0 completed via 7-agent parallel execution:
 1. **Build Fixer** - Restored missing services
 2. **Drupal Cleanup** - Deleted 3,096 LOC legacy code
@@ -384,7 +384,7 @@ Every registered command now works. Every version reference is correct. The READ
 
 ### Added
 
-**🚀 GitLab Duo Agent Platform Export (Comprehensive Implementation)**
+**GitLab Duo Agent Platform Export (Comprehensive Implementation)**
 
 Complete production-ready GitLab Duo integration enabling OSSA agents to run natively on GitLab's Agent Platform.
 
@@ -541,7 +541,7 @@ Complete agent registration infrastructure enabling global agent discovery, veri
   - 🆔 Generate Global Agent ID (GAID)? (default: yes)
   - Organization name for GAID (default: blueflyio)
   - Serial number prefix (default: AG)
-  - 📡 Register agent to platform registry? (default: no)
+  - Register agent to platform registry? (default: no)
   - Registry API URL (default: https://mesh.bluefly.internal)
 - Serial number format: `{PREFIX}-{TIMESTAMP}-{RANDOM}`
   - Example: `AG-1K2L3M-4N5P`
@@ -709,7 +709,7 @@ All 11 platforms now generate complete, production-ready packages validated by c
 
 ### Added
 
-**🎯 The Ultimate Agent Specification Standard - "The OpenAPI for Agents"**
+**The Ultimate Agent Specification Standard - "The OpenAPI for Agents"**
 
 This release transforms OSSA from a manifest format into THE definitive agent specification standard that will define what AI agents ARE for the next 5 years.
 
@@ -821,7 +821,7 @@ authentication:
 
 ### Backward Compatibility
 
-✅ **All v0.4.3 manifests work unchanged in v0.4.4**
+**All v0.4.3 manifests work unchanged in v0.4.4**
 - All new fields are optional
 - No breaking schema changes
 - Existing validation unchanged
