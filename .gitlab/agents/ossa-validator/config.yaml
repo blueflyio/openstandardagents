@@ -253,7 +253,7 @@ metadata:
     - security
     - compliance
 
-  author: "BlueFly Agents Platform"
+  author: "bluefly.io Agents Platform"
   license: "MIT"
   repository: "https://gitlab.com/blueflyio/ossa/openstandardagents"
   documentation: "https://openstandardagents.org/docs/validation"

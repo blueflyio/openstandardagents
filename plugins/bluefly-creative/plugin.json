@@ -1,8 +1,8 @@
 {
   "name": "bluefly-creative",
   "version": "0.1.0",
-  "description": "Creative and visual design tools for BlueFly Agent Platform.",
-  "author": "BlueFly.io",
+  "description": "Creative and visual design tools for bluefly.io Agent Platform.",
+  "author": "bluefly.io.io",
   "skills": [
     "skills/algorithmic-art.md",
     "skills/canvas-design.md",

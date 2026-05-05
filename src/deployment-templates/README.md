@@ -459,7 +459,7 @@ See platform-specific guides for scaling commands.
 
 ### Commercial Support
 
-BlueFly.io offers:
+bluefly.io.io offers:
 - Custom deployment configurations
 - Performance optimization
 - 24/7 support

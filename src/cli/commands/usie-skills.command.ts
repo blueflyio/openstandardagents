@@ -14,7 +14,7 @@
  *   ossa skills config            — show ~/.ossa/adapters.yaml and active adapters
  *
  * Config: ~/.ossa/adapters.yaml
- * DUADP node: DUADP_NODE_URL env (default: https://discover.copaw.us)
+ * DUADP node: DUADP_NODE_URL env (default: https://discover.duadp.org)
  *
  * SOD: This CLI is a thin consumer of the DUADP /api/v1/ingest endpoint.
  *      No adapter logic here — that lives in @bluefly/duadp SDK.
@@ -28,7 +28,7 @@ import os from 'node:os';
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
-const DUADP_NODE = process.env.DUADP_NODE_URL ?? 'https://discover.copaw.us';
+const DUADP_NODE = process.env.DUADP_NODE_URL ?? 'https://discover.duadp.org';
 const OSSA_CONFIG_DIR = path.join(os.homedir(), '.ossa');
 const ADAPTERS_YAML = path.join(OSSA_CONFIG_DIR, 'adapters.yaml');
 

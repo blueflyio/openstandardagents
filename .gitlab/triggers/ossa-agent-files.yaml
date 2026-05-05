@@ -35,7 +35,7 @@ description: |
 
 # Trigger metadata for discoverability
 metadata:
-  author: "BlueFly Agents Platform"
+  author: "bluefly.io Agents Platform"
   license: "MIT"
   tags:
     - ossa

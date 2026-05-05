@@ -32,7 +32,7 @@
     "production",
     "devops"
   ],
-  "author": "BlueFly.io DevOps Team",
+  "author": "bluefly.io.io DevOps Team",
   "license": "MIT",
   "dependencies": {
     "handlebars": "^4.7.8",

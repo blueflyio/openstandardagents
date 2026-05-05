@@ -1,0 +1,51 @@
+spec:
+  inputs:
+    control_plane_project:
+      type: string
+      description: Canonical requirements control-plane project
+      default: 'blueflyio/ossa/openstandardagents'
+    requirements_map:
+      type: string
+      description: Path to the local requirements map
+      default: '.gitlab/requirements-map.yml'
+    output:
+      type: string
+      description: Output path for the evidence artifact
+      default: 'requirements-evidence.json'
+    stage:
+      type: string
+      description: CI stage for evidence generation
+      default: 'validate'
+    status:
+      type: string
+      description: Reported evidence status
+      default: 'passed'
+---
+requirements:evidence:
+  stage: $[[ inputs.stage ]]
+  image: node:22-slim
+  script:
+    - |
+      MR_ARGS=""
+      if [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
+        MR_ARGS="--mr ${CI_MERGE_REQUEST_IID}"
+      fi
+      npx -y @bluefly/agent-buildkit gitlab requirements evidence \
+        --source-project "$CI_PROJECT_PATH" \
+        --control-plane "$[[ inputs.control_plane_project ]]" \
+        --repo-path "$CI_PROJECT_DIR" \
+        --map "$[[ inputs.requirements_map ]]" \
+        --pipeline "$CI_PIPELINE_ID" \
+        --status "$[[ inputs.status ]]" \
+        --output "$[[ inputs.output ]]" \
+        ${MR_ARGS}
+  artifacts:
+    when: always
+    reports:
+      requirements_v2: $[[ inputs.output ]]
+    paths:
+      - $[[ inputs.output ]]
+    expire_in: 7 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH

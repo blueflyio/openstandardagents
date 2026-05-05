@@ -22,6 +22,7 @@ export {
   type ExportResult,
   type ExportFile,
   type ExportOptions,
+  type ConfigResult,
   type ValidationResult,
   type ValidationError,
   type ValidationWarning,

@@ -31,3 +31,13 @@ This is the reference implementation of OSSA (Open Standard for Software Agents)
 - Current spec version: ossa/v0.4
 - Schema at `spec/v0.4/agent.schema.json`
 - Manifest structure: `apiVersion`, `kind`, `metadata`, `spec`, `extensions`
+
+## Requirements Control Plane
+- Treat `blueflyio/ossa/openstandardagents` Plan > Requirements as the canonical requirements control plane.
+- Requirement descriptions should start with YAML front matter containing:
+  `canonical_key`, `owning_project`, `delivery_projects`, `source_kind`, `source_refs`,
+  `evidence_refs`, `last_curated_sha`, `last_audited_sha`, `curation_agent`,
+  `audit_agent`, `confidence`, and `state_model`.
+- Codex is the curator/orchestrator. GitLab Duo is the auditor and fact-checker.
+- Enforce separation of duties: never let `curation_agent` and `audit_agent` be the same identity.
+- Use `.gitlab/requirements-map.yml` to decide which changed files belong to which requirement domain.

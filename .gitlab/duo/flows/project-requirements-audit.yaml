@@ -1,0 +1,81 @@
+# GitLab Duo External Agent: Project Requirements Audit
+# Audits Codex-curated requirements against the source project.
+
+injectGatewayToken: true
+image: node:22-slim
+
+commands:
+  - apt-get update --quiet && apt-get install --yes curl git jq && rm -rf /var/lib/apt/lists/*
+  - curl -sL "https://raw.githubusercontent.com/upciti/wakemeops/main/assets/install_repository" | bash
+  - apt-get install -y glab
+  - mkdir -p ~/.config/glab-cli
+  - |
+    cat > ~/.config/glab-cli/config.yml <<EOF
+    hosts:
+      $AI_FLOW_GITLAB_HOSTNAME:
+        token: $AI_FLOW_GITLAB_TOKEN
+        is_oauth2: "true"
+        client_id: "bypass"
+        oauth2_refresh_token: ""
+        oauth2_expiry_date: "01 Jan 50 00:00 UTC"
+        api_host: $AI_FLOW_GITLAB_HOSTNAME
+        user: DuoRequirementsAuditor
+    check_update: "false"
+    git_protocol: https
+    EOF
+  - chmod 600 ~/.config/glab-cli/config.yml
+  - git config --global user.email "duo-requirements-auditor@gitlab.com"
+  - git config --global user.name "Duo Requirements Auditor"
+  - export ANTHROPIC_AUTH_TOKEN=$AI_FLOW_AI_GATEWAY_TOKEN
+  - export ANTHROPIC_CUSTOM_HEADERS=$AI_FLOW_AI_GATEWAY_HEADERS
+  - export ANTHROPIC_BASE_URL="https://cloud.gitlab.com/ai/v1/proxy/anthropic"
+  - |
+    PROJECT_PATH="${AI_FLOW_PROJECT_PATH:-$CI_PROJECT_PATH}"
+    cat > .requirements-audit-query.json <<EOF
+    {
+      "query": "query RequirementsAudit($fullPath: ID!, $search: String) { project(fullPath: $fullPath) { requirements(first: 100, search: $search) { nodes { iid title description state webUrl updatedAt } } } }",
+      "variables": {
+        "fullPath": "blueflyio/ossa/openstandardagents",
+        "search": "${PROJECT_PATH}"
+      }
+    }
+    EOF
+  - |
+    curl --silent --show-error --fail \
+      --header "PRIVATE-TOKEN: $AI_FLOW_GITLAB_TOKEN" \
+      --header "Content-Type: application/json" \
+      --data @.requirements-audit-query.json \
+      "https://$AI_FLOW_GITLAB_HOSTNAME/api/graphql" \
+      > .requirements-audit.json
+  - |
+    claude --allowedTools="Bash(glab:*),Bash(git:*),Bash(cat:*),Bash(jq:*),Bash(curl:*)" --permission-mode acceptEdits --verbose --output-format stream-json -p "
+    You are the GitLab Duo Requirements Auditor.
+
+    Canonical control plane:
+    - Project: blueflyio/ossa/openstandardagents
+    - Requirements source: Plan > Requirements
+
+    Current delivery project: ${AI_FLOW_PROJECT_PATH:-$CI_PROJECT_PATH}
+
+    Your job:
+    1. Read .gitlab/requirements-map.yml if it exists.
+    2. Inspect the changed files in the current merge request or branch.
+    3. Read .requirements-audit.json for the matching canonical requirements.
+    4. Verify that Codex-curated requirement descriptions begin with YAML front matter containing:
+       canonical_key, owning_project, delivery_projects, source_kind, source_refs,
+       evidence_refs, last_curated_sha, last_audited_sha, curation_agent, audit_agent,
+       confidence, and state_model.
+    5. Enforce separation of duties: curation_agent and audit_agent must differ.
+    6. Check that source_refs map to changed files and the requirements map.
+    7. If a requirement is marked satisfied without strong evidence, treat that as an audit failure.
+
+    Output:
+    - If CI_MERGE_REQUEST_IID is set, post one MR note with sections:
+      Audit verdict
+      Matching requirements
+      Findings
+      Required fixes
+    - If there are no issues, explicitly say the audit passed.
+    - Do not edit requirement text directly in this flow.
+    "
+

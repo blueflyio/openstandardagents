@@ -99,3 +99,35 @@ triggers:
       - push.paths matches ".*\\.(md|yaml|yml|json)$"
       - schedule.cron == "0 */6 * * *"
 
+  # ========================================================================
+  # Requirements Audit Trigger
+  # ========================================================================
+  - name: requirements-audit-trigger
+    description: "Audit Codex-curated canonical requirements against source changes"
+    service_account: bot-requirements-auditor
+    event_types:
+      - assign
+      - mention
+      - merge_request_opened
+      - merge_request_updated
+    flow_config:
+      source: configuration_path
+      path: .gitlab/duo/flows/project-requirements-audit.yaml
+    conditions:
+      - merge_request.draft == false
+
+  # ========================================================================
+  # Requirements Fact Check Trigger
+  # ========================================================================
+  - name: requirements-fact-check-trigger
+    description: "Fact-check requirement source refs, evidence refs, and duplicate risk"
+    service_account: bot-requirements-fact-checker
+    event_types:
+      - assign
+      - mention
+      - merge_request_updated
+    flow_config:
+      source: configuration_path
+      path: .gitlab/duo/flows/requirements-fact-checker.yaml
+    conditions:
+      - merge_request.draft == false

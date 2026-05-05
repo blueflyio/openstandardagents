@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openstandardagents.org/schemas/extensions/cognition.schema.json",
   "title": "OSSA Cognition Extension",
-  "description": "Declares agent session capabilities, hypothesis behavior, and alignment gates for collaborative multi-agent cognition",
+  "description": "Declares agent session capabilities, hypothesis behavior, alignment gates for collaborative multi-agent cognition, and functional emotion monitoring policy (OEP v0.1.0).",
   "type": "object",
   "properties": {
     "session": {
@@ -81,6 +81,10 @@
         }
       },
       "additionalProperties": false
+    },
+    "emotion": {
+      "$ref": "https://openstandardagents.org/schemas/extensions/emotion.schema.json",
+      "description": "Functional emotion monitoring policy (OSSA Emotion Protocol, OEP v0.1.0). Declares which emotion vectors to track, safety thresholds, and transparency requirements. Required when spec.autonomy.level >= 3."
     }
   },
   "additionalProperties": false
