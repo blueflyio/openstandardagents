@@ -17,8 +17,6 @@ import { CursorAdapter } from './cursor/adapter.js';
 import { ClaudeCodeAdapter } from './claude-code/adapter.js';
 import { MobileAgentAdapter } from './mobile-agent/adapter.js';
 import { LangflowPlatformAdapter } from './langflow/platform-adapter.js';
-import { SymfonyAiPlatformAdapter } from './symfony/platform-adapter.js';
-import { ClaudeAgentSdkAdapter } from './claude-agent-sdk/adapter.js';
 // Config-only adapters (lightweight JSON export for MCP tool responses)
 import { KagentConfigAdapter } from './kubernetes/config-adapter.js';
 import { DockerConfigAdapter } from './docker/config-adapter.js';
@@ -42,9 +40,6 @@ export function initializeAdapters(): void {
 
   // Register LangFlow adapter (OSSA -> LangFlow flow JSON for CI + Studio)
   registry.register(new LangflowPlatformAdapter());
-
-  // Register Symfony AI adapter (OSSA -> PHP bootstrap for symfony/ai-agent)
-  registry.register(new SymfonyAiPlatformAdapter());
 
   // Register MCP adapter
   registry.register(new MCPAdapter());
@@ -73,9 +68,6 @@ export function initializeAdapters(): void {
   // Register MobileAgent adapter
   registry.register(new MobileAgentAdapter());
 
-  // Register Claude Agent SDK adapter
-  registry.register(new ClaudeAgentSdkAdapter());
-
   // Config-only adapters (lightweight JSON for MCP convert)
   registry.register(new KagentConfigAdapter());
   registry.register(new DockerConfigAdapter());
@@ -83,6 +75,8 @@ export function initializeAdapters(): void {
   registry.register(new AnthropicConfigAdapter());
   registry.register(new AutogenConfigAdapter());
   registry.register(new SemanticKernelConfigAdapter());
+
+  // console.log(`Registered ${registry.size} export adapters`);
 }
 
 // Export registry for use in commands
