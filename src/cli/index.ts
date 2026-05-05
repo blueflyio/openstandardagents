@@ -48,6 +48,7 @@ import { importCommand } from './commands/import.command.js';
 import { infoCommand } from './commands/info.command.js';
 import { initCommand } from './commands/init.command.js';
 import { installCommand } from './commands/install.command.js';
+import { installLocalCommand } from './commands/install-local.command.js';
 import { lintCommand } from './commands/lint.command.js';
 import { llmsTxtCommand } from './commands/llms-txt.command.js';
 import { migrateBatchCommand } from './commands/migrate-batch.command.js';
@@ -265,6 +266,7 @@ program.addCommand(testCommand);
 // --- Distribution ---
 program.addCommand(publishCommand);
 program.addCommand(installCommand);
+program.addCommand(installLocalCommand);
 program.addCommand(updateCommand);
 program.addCommand(searchCommand);
 

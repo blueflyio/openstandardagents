@@ -19,12 +19,11 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
+import { loadWorkspaceAi } from './load-workspace-ai.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BARE = join(ROOT, '__BARE_REPOS');
 const WORKTREES = join(ROOT, 'worktrees');
-const AI_JSON = join(ROOT, 'ai.json');
-
 const flags = new Set(process.argv.slice(2));
 const jsonOutput = flags.has('--json');
 
@@ -46,8 +45,8 @@ function git(args, cwd) {
 
 let aiConfig;
 try {
-  aiConfig = JSON.parse(readFileSync(AI_JSON, 'utf-8'));
-  pass('ai.json loaded');
+  aiConfig = loadWorkspaceAi(ROOT);
+  pass('ai.json loaded (merged with context_authority_path when present)');
 } catch (e) {
   fail(`ai.json missing or invalid: ${e.message}`);
   report();

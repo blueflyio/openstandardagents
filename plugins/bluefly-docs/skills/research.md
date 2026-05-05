@@ -30,7 +30,7 @@ allowed-tools:
 | 5 | GKG: Global Knowledge Graph Design | gkg-design.pdf |
 | 6 | A2A Telemetry Protocol | a2a-telemetry-protocol.pdf |
 | 7 | Separation of Duties in AI Systems | separation-of-duties-ai.pdf |
-| 8 | BlueFly Platform Security Model | platform-security-model.pdf |
+| 8 | bluefly.io Platform Security Model | platform-security-model.pdf |
 
 ## GitLab Wikis (63 Repos)
 

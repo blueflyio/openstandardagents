@@ -17,7 +17,7 @@ metadata:
     agent_id: compliance-scanner
     version: 2.0.0
     publisher:
-      name: BlueFly.io
+      name: bluefly.io.io
       email: agents@bluefly.io
       website: https://openstandardagents.org
       pgp_key: 4AEE18F83AFDEB23

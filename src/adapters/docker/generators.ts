@@ -736,17 +736,17 @@ POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
 POSTGRES_DB=agent_db
 POSTGRES_USER=agent
-POSTGRES_PASSWORD=changeme
+POSTGRES_PASSWORD=op://blueflyiollc/agent-db/password
 
 # Redis
 REDIS_HOST=redis
 REDIS_PORT=6379
-REDIS_PASSWORD=
+REDIS_PASSWORD=op://blueflyiollc/agent-redis/password
 
 # LLM Configuration
 LLM_PROVIDER=${llm?.provider || 'anthropic'}
-LLM_MODEL=${llm?.model || 'claude-sonnet-3-5'}
-LLM_API_KEY=your-api-key-here
+LLM_MODEL=${llm?.model || 'claude-sonnet-4-6'}
+LLM_API_KEY=op://blueflyiollc/anthropic/api_key
 LLM_MAX_TOKENS=${llm?.maxTokens || 4000}
 LLM_TEMPERATURE=${llm?.temperature || 0.7}
 
@@ -755,8 +755,8 @@ ENABLE_METRICS=true
 METRICS_PORT=9090
 
 # Security
-JWT_SECRET=generate-a-secure-random-secret
-API_KEY=your-api-key-here
+JWT_SECRET=op://blueflyiollc/agent-jwt/secret
+API_KEY=op://blueflyiollc/agent-api/key
 
 # OSSA Configuration
 OSSA_VERSION=${manifest.apiVersion}

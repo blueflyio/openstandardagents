@@ -7,7 +7,7 @@ info:
     Owned by ossa-studio (studio.blueflyagents.com) per OWNERSHIP.md.
     Triggers ossa-deploy pipeline for build/score/publish lifecycle.
   contact:
-    name: BlueFly.io
+    name: bluefly.io.io
     url: https://bluefly.io
   license:
     name: MIT

@@ -316,7 +316,7 @@ See: [generate-config.js](./generate-config.js)
 
 ### Commercial Support
 
-BlueFly.io offers:
+bluefly.io.io offers:
 - Custom deployment configurations
 - Performance optimization
 - Migration assistance

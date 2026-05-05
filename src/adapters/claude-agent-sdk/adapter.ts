@@ -30,6 +30,7 @@ import type {
   PermissionMode,
   ClaudeAgentSdkExportOptions,
 } from './types.js';
+import { resolveModel } from '../../utils/model-resolver.js';
 
 export class ClaudeAgentSdkAdapter extends BaseExporter {
   readonly platform = 'claude-agent-sdk';
@@ -207,18 +208,7 @@ export class ClaudeAgentSdkAdapter extends BaseExporter {
   }
 
   private mapModel(llm: Record<string, unknown> | undefined): ClaudeModel {
-    if (!llm) return 'claude-sonnet-4-20250514';
-    const model = typeof llm === 'string' ? llm : (llm.model as string);
-    if (!model) return 'claude-sonnet-4-20250514';
-
-    // Map common model patterns
-    if (model.includes('opus')) return 'claude-opus-4-20250514';
-    if (model.includes('haiku')) return 'claude-haiku-4-5-20251001';
-    if (model.includes('sonnet')) return 'claude-sonnet-4-20250514';
-    if (model.includes('claude')) return model; // pass-through exact Claude models
-
-    // Default for non-Claude models
-    return 'claude-sonnet-4-20250514';
+    return resolveModel(llm) as ClaudeModel;
   }
 
   private mapPermissionMode(manifest: OssaAgent): PermissionMode {

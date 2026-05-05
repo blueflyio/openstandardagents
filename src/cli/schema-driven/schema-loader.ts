@@ -85,6 +85,23 @@ export class SchemaLoader {
     });
     addFormats(this.ajv);
 
+    // Register extension schemas so $ref URLs resolve locally without network access
+    const extensionsDir = path.join(__dirname, '../../../spec/extensions');
+    if (fs.existsSync(extensionsDir)) {
+      for (const file of fs.readdirSync(extensionsDir)) {
+        if (!file.endsWith('.schema.json')) continue;
+        const fullPath = path.join(extensionsDir, file);
+        try {
+          const extSchema = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+          if (extSchema.$id && !this.ajv.getSchema(extSchema.$id)) {
+            this.ajv.addSchema(extSchema);
+          }
+        } catch {
+          // ignore malformed extension schemas
+        }
+      }
+    }
+
     // Compile validator
     this.validator = this.ajv.compile(this.schema);
 
