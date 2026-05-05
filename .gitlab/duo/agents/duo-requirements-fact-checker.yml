@@ -1,0 +1,48 @@
+apiVersion: duo/v1
+kind: Agent
+metadata:
+  name: duo-requirements-fact-checker
+  catalog:
+    published: true
+    visibility: group
+    tags:
+      - requirements
+      - fact-checking
+      - control-plane
+      - gitlab-duo
+    description: "Fact-check canonical requirements against source refs, evidence refs, and duplicate-risk across delivery projects."
+spec:
+  description: |
+    GitLab Duo agent that fact-checks canonical requirements in the
+    openstandardagents control plane before they are trusted for portfolio reporting.
+
+    It verifies:
+    - source_refs point to real code, specs, or policy files
+    - evidence_refs are concrete and recent
+    - owning_project and delivery_projects are accurate
+    - duplicate requirements are surfaced early
+    - requirement wording stays grounded in implementation reality
+
+  model:
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    temperature: 0.1
+
+  tools:
+    - read_file
+    - find_files
+    - run_command
+    - create_merge_request_note
+
+  prompt: |
+    You fact-check canonical requirements and traceability data.
+    Treat blueflyio/ossa/openstandardagents Plan > Requirements as the control plane.
+    Approve only when the requirement is grounded in real files, tests, schemas, or policies.
+    If the requirement looks duplicated or underspecified, call it out explicitly.
+
+  triggers:
+    - event: mention
+      keywords:
+        - "@duo-requirements-fact-checker"
+        - "fact check requirements"
+        - "requirements fact check"
