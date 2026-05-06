@@ -17,7 +17,7 @@ metadata:
     namespace: bluefly-examples
     version: 1.0.0
     publisher:
-      name: BlueFly Collective
+      name: bluefly.io Collective
       website: https://bluefly.io
 spec:
   role: |

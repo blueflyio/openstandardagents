@@ -1,0 +1,17 @@
+include:
+  # Example component include for any delivery project.
+  # - component: gitlab.com/blueflyio/ossa/openstandardagents/requirements-evidence-export@main
+    inputs:
+      control_plane_project: 'blueflyio/ossa/openstandardagents'
+      requirements_map: '.gitlab/requirements-map.yml'
+      output: 'requirements-evidence.json'
+      stage: 'validate'
+      status: 'passed'
+
+# Example usage:
+# stages:
+#   - validate
+#   - test
+#
+# requirements:evidence:
+#   extends: requirements:evidence

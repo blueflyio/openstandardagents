@@ -52,7 +52,11 @@
     },
     "cognition": {
       "$ref": "#/definitions/Cognition",
-      "description": "Reasoning pattern, trace config, and governance for auditable cognition (v0.5.0 draft)"
+      "description": "Reasoning pattern, trace config, governance, and functional emotion monitoring policy for auditable cognition (v0.5.0). Use cognition.emotion for OSSA Emotion Protocol (OEP) configuration."
+    },
+    "emotion": {
+      "$ref": "https://openstandardagents.org/schemas/extensions/emotion.schema.json",
+      "description": "Shorthand reference to the OSSA Emotion Protocol (OEP v0.1.0) functional emotion monitoring extension. When cognition is also present, prefer cognition.emotion for co-located configuration. Required when spec.autonomy.level >= 3."
     },
     "governance": {
       "$ref": "#/definitions/Governance",
@@ -455,7 +459,7 @@
           "maxLength": 200,
           "description": "Publisher display name (person or organization)",
           "examples": [
-            "BlueFly.io",
+            "bluefly.io.io",
             "OSSA Contributors",
             "Jane Smith"
           ]

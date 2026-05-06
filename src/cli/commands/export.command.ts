@@ -20,7 +20,7 @@ import { generatePerfectAgentBundle } from '../../adapters/base/common-file-gene
 import { CrewAIAdapter } from '../../adapters/crewai/adapter.js';
 import { DockerExporter } from '../../adapters/docker/docker-exporter.js';
 import { DrupalManifestExporter } from '../../adapters/drupal/manifest-exporter.js';
-import { GitLabConverter } from '../../adapters/gitlab/converter.js';
+import { GitLabExporter } from '../../adapters/gitlab/gitlab-exporter.js';
 import { GitLabDuoPackageGenerator } from '../../adapters/gitlab/package-generator.js';
 import { KubernetesManifestGenerator } from '../../adapters/kubernetes/generator.js';
 import { LangChainAdapter } from '../../adapters/langchain/adapter.js';
@@ -45,7 +45,7 @@ export const exportCommand = new Command('export')
   .argument('[manifest]', 'Path to OSSA agent manifest')
   .option(
     '-p, --platform <platform>',
-    'Target platform (kagent, langchain, langflow, crewai, symfony, temporal, n8n, gitlab, gitlab-agent, docker, kubernetes, npm, drupal, orchestration, agent-skills, agent-card)'
+    'Target platform (kagent, langchain, langflow, crewai, autogen, anthropic, openai-agents-sdk, symfony, temporal, n8n, gitlab, gitlab-agent, docker, kubernetes, npm, drupal, orchestration, agent-skills, agent-card)'
   )
   .option('-o, --output <file>', 'Output file path')
   .option('--format <format>', 'Output format (yaml, json, python)', 'yaml')
@@ -73,6 +73,11 @@ export const exportCommand = new Command('export')
   .option(
     '--list-platforms',
     'Show all supported export platforms and their status'
+  )
+  .option(
+    '--profile <profile>',
+    'Serialization profile: compact (60-120 tokens), fingerprint (15-30 tokens), full (default)',
+    'full'
   )
   .option(
     '--save-to-gitlab',
@@ -120,6 +125,7 @@ exportCommand.action(
       listPlatforms?: boolean;
       saveToGitlab?: boolean;
       gitlabProject?: string;
+      profile?: string;
     }
   ) => {
     const useColor = shouldUseColor(options);
@@ -336,6 +342,45 @@ exportCommand.action(
       // Load manifest
       const manifestRepo = container.get(ManifestRepository);
       const manifest = await manifestRepo.load(manifestPath);
+
+      // Serialization profile (compact/fingerprint/full)
+      if (options.profile && options.profile !== 'full') {
+        const { SerializationService } = await import('../../services/serialization/serialization.service.js');
+        const serializer = new SerializationService();
+        const validProfiles = ['compact', 'fingerprint', 'full'] as const;
+        const profile = options.profile as typeof validProfiles[number];
+
+        if (!validProfiles.includes(profile)) {
+          console.error(
+            useColor
+              ? chalk.red(`Error: Invalid profile "${options.profile}". Use: compact, fingerprint, full`)
+              : `Error: Invalid profile "${options.profile}". Use: compact, fingerprint, full`
+          );
+          process.exit(1);
+        }
+
+        const serialized = serializer.serialize(manifest, profile);
+        const output = options.format === 'json'
+          ? JSON.stringify(serialized, null, 2)
+          : yaml.stringify(serialized);
+
+        if (options.output && !options.dryRun) {
+          const outputPath = path.resolve(process.cwd(), options.output);
+          fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+          fs.writeFileSync(outputPath, output);
+          const fullSize = JSON.stringify(manifest).length;
+          const compactSize = JSON.stringify(serialized).length;
+          const reduction = Math.round((1 - compactSize / fullSize) * 100);
+          console.log(
+            useColor
+              ? chalk.green(`✓ ${profile} manifest written to ${options.output} (${reduction}% reduction)`)
+              : `${profile} manifest written to ${options.output} (${reduction}% reduction)`
+          );
+        } else {
+          console.log(output);
+        }
+        return;
+      }
 
       // Perfect Agent generation (standalone or appended to platform export)
       const hasPerfectAgentFlags =
@@ -782,10 +827,42 @@ exportCommand.action(
         }
 
         case 'gitlab': {
-          const converter = new GitLabConverter();
-          output = converter.generateYAML(manifest);
-          defaultExtension = 'yml';
-          break;
+          log('Generating GitLab CI deployment package...');
+          
+          const gitlabExporter = new GitLabExporter();
+          const gitlabResult = await gitlabExporter.export(manifest);
+
+          if (!gitlabResult.success) {
+            throw new Error(gitlabResult.error || 'GitLab export failed');
+          }
+
+          const agentName = manifest.metadata?.name || 'agent';
+          const gitlabOutputDir = options.output || `./${agentName}-gitlab`;
+
+          if (!options.dryRun) {
+            fs.mkdirSync(gitlabOutputDir, { recursive: true });
+
+            for (const file of gitlabResult.files) {
+              const filePath = path.join(gitlabOutputDir, file.path);
+              const fileDir = path.dirname(filePath);
+              fs.mkdirSync(fileDir, { recursive: true });
+              fs.writeFileSync(filePath, file.content);
+              logVerbose(`  Created: ${file.path}`);
+            }
+
+            logSuccess(`\nGitLab package exported to: ${gitlabOutputDir}`);
+            log(`  ${gitlabResult.files.length} files generated`);
+          } else {
+            log(
+              `\nDRY RUN: Would generate ${gitlabResult.files.length} files in: ${gitlabOutputDir}`
+            );
+            logVerbose('Files to be created:');
+            for (const file of gitlabResult.files) {
+              logVerbose(`  - ${file.path} (${file.content.length} bytes)`);
+            }
+          }
+
+          return;
         }
 
         case 'gitlab-agent': {
@@ -1366,6 +1443,150 @@ See also: https://www.drupal.org/project/orchestration
           }
 
           return; // Early return to skip single-file write
+        }
+
+        case 'autogen': {
+          log('Generating AutoGen multi-agent package (Python)...');
+
+          const { AutoGenAdapter } = await import(
+            '../../adapters/autogen/adapter.js'
+          );
+          const autogenAdapter = new AutoGenAdapter();
+          const autogenResult = await autogenAdapter.export(manifest, {
+            validate: options.validate !== false,
+          });
+
+          if (!autogenResult.success) {
+            throw new Error(autogenResult.error || 'AutoGen export failed');
+          }
+
+          const autogenOutputDir =
+            options.output ||
+            `./autogen-${manifest.metadata?.name || 'agent'}`;
+
+          if (!options.dryRun) {
+            fs.mkdirSync(autogenOutputDir, { recursive: true });
+
+            for (const file of autogenResult.files) {
+              const filePath = path.join(autogenOutputDir, file.path);
+              const fileDir = path.dirname(filePath);
+              fs.mkdirSync(fileDir, { recursive: true });
+              fs.writeFileSync(filePath, file.content);
+              logVerbose(`  Created: ${file.path}`);
+            }
+
+            logSuccess(
+              `\nAutoGen package exported to: ${autogenOutputDir}`
+            );
+            log(`  ${autogenResult.files.length} files generated`);
+          } else {
+            log(
+              `\nDRY RUN: Would generate ${autogenResult.files.length} files in: ${autogenOutputDir}`
+            );
+            for (const file of autogenResult.files) {
+              logVerbose(`  - ${file.path} (${file.content.length} bytes)`);
+            }
+          }
+
+          return;
+        }
+
+        case 'anthropic':
+        case 'anthropic-tools': {
+          log(
+            'Generating Anthropic Messages API agent (Python + TypeScript)...'
+          );
+
+          const { AnthropicAdapter } = await import(
+            '../../adapters/anthropic/adapter.js'
+          );
+          const anthropicAdapter = new AnthropicAdapter();
+          const anthropicResult = await anthropicAdapter.export(manifest, {
+            validate: options.validate !== false,
+          });
+
+          if (!anthropicResult.success) {
+            throw new Error(
+              anthropicResult.error || 'Anthropic export failed'
+            );
+          }
+
+          const anthropicOutputDir =
+            options.output ||
+            `./anthropic-${manifest.metadata?.name || 'agent'}`;
+
+          if (!options.dryRun) {
+            fs.mkdirSync(anthropicOutputDir, { recursive: true });
+
+            for (const file of anthropicResult.files) {
+              const filePath = path.join(anthropicOutputDir, file.path);
+              const fileDir = path.dirname(filePath);
+              fs.mkdirSync(fileDir, { recursive: true });
+              fs.writeFileSync(filePath, file.content);
+              logVerbose(`  Created: ${file.path}`);
+            }
+
+            logSuccess(
+              `\nAnthropic package exported to: ${anthropicOutputDir}`
+            );
+            log(`  ${anthropicResult.files.length} files generated`);
+          } else {
+            log(
+              `\nDRY RUN: Would generate ${anthropicResult.files.length} files in: ${anthropicOutputDir}`
+            );
+            for (const file of anthropicResult.files) {
+              logVerbose(`  - ${file.path} (${file.content.length} bytes)`);
+            }
+          }
+
+          return;
+        }
+
+        case 'claude-agent-sdk': {
+          log('Exporting OSSA manifest to Claude Agent SDK package...');
+
+          const claudeSdkAdapter = registry.getAdapter('claude-agent-sdk');
+          if (!claudeSdkAdapter) {
+            throw new Error(
+              'Claude Agent SDK adapter not registered. Ensure initializeAdapters() was called.'
+            );
+          }
+
+          const claudeSdkResult = await claudeSdkAdapter.export(manifest, {
+            validate: options.validate !== false,
+          });
+
+          if (!claudeSdkResult.success) {
+            throw new Error(claudeSdkResult.error || 'Claude Agent SDK export failed');
+          }
+
+          const claudeSdkName =
+            manifest.metadata?.name
+              ?.toLowerCase()
+              .replace(/[^a-z0-9-]/g, '-') || 'claude-agent';
+          const claudeSdkOutputDir = options.output || `./${claudeSdkName}`;
+
+          if (!options.dryRun && claudeSdkResult.files.length > 0) {
+            fs.mkdirSync(claudeSdkOutputDir, { recursive: true });
+            for (const file of claudeSdkResult.files) {
+              const filePath = path.join(claudeSdkOutputDir, file.path);
+              const fileDir = path.dirname(filePath);
+              fs.mkdirSync(fileDir, { recursive: true });
+              fs.writeFileSync(filePath, file.content);
+              logVerbose(`  Created: ${file.path}`);
+            }
+            logSuccess(
+              `\nClaude Agent SDK package exported to: ${claudeSdkOutputDir}`
+            );
+            log(`  ${claudeSdkResult.files.length} files generated`);
+            log(`  Run: cd ${claudeSdkOutputDir} && npm install && npm run build`);
+          } else if (options.dryRun) {
+            log(
+              `\nDRY RUN: Would generate ${claudeSdkResult.files.length} files in: ${claudeSdkOutputDir}`
+            );
+            claudeSdkResult.files.forEach((f) => logVerbose(`  - ${f.path}`));
+          }
+          return;
         }
 
         default:

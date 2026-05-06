@@ -57,6 +57,7 @@ COPY --from=builder --chown=nodejs:nodejs /app/package*.json ./
 
 # Copy scripts
 COPY --chown=nodejs:nodejs scripts/ ./scripts/
+RUN chmod +x ./scripts/*.sh
 
 # Switch to non-root user
 USER nodejs

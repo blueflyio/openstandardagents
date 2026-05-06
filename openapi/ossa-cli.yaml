@@ -12,7 +12,7 @@ info:
     - API-First development (spec drives implementation)
     - Zero type drift between spec and implementation
   contact:
-    name: BlueFly.io
+    name: bluefly.io.io
     url: https://bluefly.io
   license:
     name: MIT

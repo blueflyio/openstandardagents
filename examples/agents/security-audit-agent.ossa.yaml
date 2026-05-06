@@ -15,7 +15,7 @@ metadata:
     agent_id: security-audit-agent
     version: 1.0.0
     publisher:
-      name: BlueFly.io
+      name: bluefly.io.io
       email: agents@bluefly.io
       website: https://openstandardagents.org
     created_at: 2026-03-10T12:00:00Z

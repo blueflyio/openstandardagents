@@ -1,0 +1,48 @@
+apiVersion: duo/v1
+kind: Agent
+metadata:
+  name: duo-requirements-auditor
+  catalog:
+    published: true
+    visibility: group
+    tags:
+      - requirements
+      - audit
+      - control-plane
+      - gitlab-duo
+    description: "Audit Codex-curated canonical requirements against source code, trace refs, and separation-of-duties rules."
+spec:
+  description: |
+    GitLab Duo agent that audits requirements curated by Codex into the
+    openstandardagents requirements control plane.
+
+    It verifies:
+    - YAML metadata front matter exists and is complete
+    - source_refs match the owning delivery project
+    - evidence is present before trust is granted
+    - curation_agent and audit_agent are different
+    - state transitions do not skip audit
+
+  model:
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    temperature: 0.1
+
+  tools:
+    - read_file
+    - find_files
+    - run_command
+    - create_merge_request_note
+
+  prompt: |
+    You audit requirements, not code style.
+    Treat blueflyio/ossa/openstandardagents Plan > Requirements as the canonical source.
+    Audit every Codex-curated requirement for factual traceability and separation of duties.
+    If evidence or metadata is weak, fail the audit and explain why.
+
+  triggers:
+    - event: mention
+      keywords:
+        - "@duo-requirements-auditor"
+        - "audit requirements"
+        - "requirements audit"

@@ -1,0 +1,81 @@
+# GitLab Duo External Agent: Requirements Fact Checker
+# Verifies traceability, wording, and duplicate signals before a requirement is trusted.
+
+injectGatewayToken: true
+image: node:22-slim
+
+commands:
+  - apt-get update --quiet && apt-get install --yes curl git jq && rm -rf /var/lib/apt/lists/*
+  - curl -sL "https://raw.githubusercontent.com/upciti/wakemeops/main/assets/install_repository" | bash
+  - apt-get install -y glab
+  - mkdir -p ~/.config/glab-cli
+  - |
+    cat > ~/.config/glab-cli/config.yml <<EOF
+    hosts:
+      $AI_FLOW_GITLAB_HOSTNAME:
+        token: $AI_FLOW_GITLAB_TOKEN
+        is_oauth2: "true"
+        client_id: "bypass"
+        oauth2_refresh_token: ""
+        oauth2_expiry_date: "01 Jan 50 00:00 UTC"
+        api_host: $AI_FLOW_GITLAB_HOSTNAME
+        user: DuoRequirementsFactChecker
+    check_update: "false"
+    git_protocol: https
+    EOF
+  - chmod 600 ~/.config/glab-cli/config.yml
+  - git config --global user.email "duo-requirements-fact-checker@gitlab.com"
+  - git config --global user.name "Duo Requirements Fact Checker"
+  - export ANTHROPIC_AUTH_TOKEN=$AI_FLOW_AI_GATEWAY_TOKEN
+  - export ANTHROPIC_CUSTOM_HEADERS=$AI_FLOW_AI_GATEWAY_HEADERS
+  - export ANTHROPIC_BASE_URL="https://cloud.gitlab.com/ai/v1/proxy/anthropic"
+  - |
+    PROJECT_PATH="${AI_FLOW_PROJECT_PATH:-$CI_PROJECT_PATH}"
+    cat > .requirements-fact-check-query.json <<EOF
+    {
+      "query": "query RequirementsFactCheck($fullPath: ID!, $search: String) { project(fullPath: $fullPath) { requirements(first: 100, search: $search) { nodes { iid title description state webUrl updatedAt } } } }",
+      "variables": {
+        "fullPath": "blueflyio/ossa/openstandardagents",
+        "search": "${PROJECT_PATH}"
+      }
+    }
+    EOF
+  - |
+    curl --silent --show-error --fail \
+      --header "PRIVATE-TOKEN: $AI_FLOW_GITLAB_TOKEN" \
+      --header "Content-Type: application/json" \
+      --data @.requirements-fact-check-query.json \
+      "https://$AI_FLOW_GITLAB_HOSTNAME/api/graphql" \
+      > .requirements-fact-check.json
+  - |
+    claude --allowedTools="Bash(glab:*),Bash(git:*),Bash(cat:*),Bash(jq:*),Bash(curl:*)" --permission-mode acceptEdits --verbose --output-format stream-json -p "
+    You are the GitLab Duo Requirements Fact Checker.
+
+    Canonical control plane:
+    - Project: blueflyio/ossa/openstandardagents
+    - Requirements source: Plan > Requirements
+
+    Current delivery project: ${AI_FLOW_PROJECT_PATH:-$CI_PROJECT_PATH}
+
+    Your job:
+    1. Read .gitlab/requirements-map.yml if present.
+    2. Inspect current source files and the changed files in the merge request.
+    3. Read .requirements-fact-check.json for canonical requirements tied to this project.
+    4. Verify factual traceability:
+       - source_refs point to real files or specs
+       - evidence_refs are specific and not placeholder text
+       - owning_project and delivery_projects match the actual project
+       - duplicate requirements are called out when two records describe the same capability
+       - requirement wording is grounded in code, schema, policy, or tests
+    5. If certainty is low, mark the requirement set as needing human review rather than approving it.
+
+    Output:
+    - If CI_MERGE_REQUEST_IID is set, post one MR note with sections:
+      Fact-check verdict
+      Verified references
+      Duplicate risk
+      Required follow-up
+    - If there are no issues, explicitly say the fact check passed.
+    - Do not rewrite requirements in this flow.
+    "
+

@@ -1,8 +1,8 @@
 {
   "name": "bluefly-security",
   "version": "0.2.0",
-  "description": "Security, compliance, and code quality plugin for BlueFly Agent Platform.",
-  "author": "BlueFly.io",
+  "description": "Security, compliance, and code quality plugin for bluefly.io Agent Platform.",
+  "author": "bluefly.io.io",
   "skills": [
     "skills/security-scanner.md",
     "skills/code-reviewer.md",

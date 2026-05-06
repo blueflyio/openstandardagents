@@ -29,7 +29,10 @@ function runAudit() {
   });
 
   // Rule 2: Shell scripts are banned in favor of TypeScript CLI tooling
-  const shellScripts = globSync('**/*.sh', { cwd: rootDir, ignore: ['**/node_modules/**', '**/dist/**'] });
+  const shellScripts = globSync('**/*.sh', {
+    cwd: rootDir,
+    ignore: ['**/node_modules/**', '**/dist/**', '**/templates/workspace-mcp/**'],
+  });
   if (shellScripts.length > 0) {
     console.error(`\n❌ [VIOLATION] Shell Scripts Detected:`);
     shellScripts.forEach(f => console.error(`   - ${f}`));

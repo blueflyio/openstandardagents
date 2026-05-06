@@ -32,7 +32,10 @@ stages:
   - deploy
   - sync
 
+# Runner tags: online Bluefly group runners (bluefly-platform.tailcf98b3.ts.net) use `oracle-docker`.
+# Tag `oracle` matched only offline runner 52006808; jobs stayed created with runner: null.
 variables:
+  BLUEFLY_RUNNER_TAG: "oracle-docker"
   NODE_VERSION: "22.14"
   GIT_DEPTH: 0
   # GitLab Observability
@@ -45,7 +48,7 @@ variables:
 
 default:
   tags:
-    - oracle
+    - ${BLUEFLY_RUNNER_TAG}
 
 include:
   # GitLab Ultimate security templates
@@ -65,7 +68,7 @@ include:
 .base-runner:
   image: node:${NODE_VERSION}
   tags:
-    - oracle
+    - ${BLUEFLY_RUNNER_TAG}
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
@@ -123,7 +126,7 @@ validate:uadp-specs:
   stage: validate
   script:
     - 'echo "=== Spectral: UADP OpenAPI 3.1 ==="'
-    - 'npx @stoplight/spectral-cli lint openapi/uadp-openapi.yaml --ruleset spectral:oas'
+    - 'npx @stoplight/spectral-cli lint openapi/uadp-openapi.yaml --ruleset .spectral.yml'
     - 'echo "=== AsyncAPI CLI: UADP AsyncAPI 3.0 ==="'
     - 'npx -y @asyncapi/cli validate openapi/uadp-asyncapi.yaml'
     - 'echo "=== All UADP specs valid ==="'
@@ -351,7 +354,7 @@ release:npmjs:
   stage: release
   image: node:${NODE_VERSION}
   tags:
-    - oracle
+    - ${BLUEFLY_RUNNER_TAG}
   needs:
     - job: build
       artifacts: true
@@ -449,7 +452,7 @@ wiki:publish:
   stage: deploy
   image: node:${NODE_VERSION}
   tags:
-    - oracle
+    - ${BLUEFLY_RUNNER_TAG}
   script:
     - node .gitlab/wiki-publish.cjs
   rules:
@@ -463,7 +466,7 @@ wiki:publish:
 # =============================================================================
 # Syncs main + release/* branches + stable/RC tags to GitHub
 # Auto-creates GitHub releases for every tag
-# GITHUB_TOKEN must be set in CI/CD variables
+# GITHUB_TOKEN must be set in CI/CD variables 
 # =============================================================================
 
 # ci-trigger

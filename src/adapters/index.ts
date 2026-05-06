@@ -19,12 +19,13 @@ import { MobileAgentAdapter } from './mobile-agent/adapter.js';
 import { LangflowPlatformAdapter } from './langflow/platform-adapter.js';
 import { SymfonyAiPlatformAdapter } from './symfony/platform-adapter.js';
 import { ClaudeAgentSdkAdapter } from './claude-agent-sdk/adapter.js';
+// Full adapters (upgraded from config-only)
+import { AutoGenAdapter } from './autogen/adapter.js';
+import { AnthropicAdapter } from './anthropic/adapter.js';
 // Config-only adapters (lightweight JSON export for MCP tool responses)
 import { KagentConfigAdapter } from './kubernetes/config-adapter.js';
 import { DockerConfigAdapter } from './docker/config-adapter.js';
 import { OpenAIConfigAdapter } from './openai-agents/config-adapter.js';
-import { AnthropicConfigAdapter } from './anthropic/config-adapter.js';
-import { AutogenConfigAdapter } from './autogen/config-adapter.js';
 import { SemanticKernelConfigAdapter } from './semantic-kernel/config-adapter.js';
 
 let _initialized = false;
@@ -42,9 +43,6 @@ export function initializeAdapters(): void {
 
   // Register LangFlow adapter (OSSA -> LangFlow flow JSON for CI + Studio)
   registry.register(new LangflowPlatformAdapter());
-
-  // Register Symfony AI adapter (OSSA -> PHP bootstrap for symfony/ai-agent)
-  registry.register(new SymfonyAiPlatformAdapter());
 
   // Register MCP adapter
   registry.register(new MCPAdapter());
@@ -76,13 +74,16 @@ export function initializeAdapters(): void {
   // Register Claude Agent SDK adapter
   registry.register(new ClaudeAgentSdkAdapter());
 
+  // Full adapters (upgraded from config-only to full export)
+  registry.register(new AutoGenAdapter());
+  registry.register(new AnthropicAdapter());
   // Config-only adapters (lightweight JSON for MCP convert)
   registry.register(new KagentConfigAdapter());
   registry.register(new DockerConfigAdapter());
   registry.register(new OpenAIConfigAdapter());
-  registry.register(new AnthropicConfigAdapter());
-  registry.register(new AutogenConfigAdapter());
   registry.register(new SemanticKernelConfigAdapter());
+
+  // console.log(`Registered ${registry.size} export adapters`);
 }
 
 // Export registry for use in commands

@@ -12,6 +12,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { loadWorkspaceAi } from './load-workspace-ai.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const jsonOutput = process.argv.includes('--json');
@@ -79,8 +80,8 @@ for (const file of requiredFiles) {
 
 let ai;
 try {
-  ai = JSON.parse(readText('ai.json'));
-  pass('ai.json parsed');
+  ai = loadWorkspaceAi(ROOT);
+  pass('ai.json parsed (merged with context_authority_path when present)');
 } catch (error) {
   fail(`ai.json invalid: ${error.message}`);
   outputAndExit();
@@ -104,11 +105,10 @@ for (const [name, text] of Object.entries(docs)) {
   }
 }
 
-const NAS_MOUNT = process.env.NAS_MOUNT || '/Volumes/AgentPlatform';
-if (!existsSync(NAS_MOUNT)) {
-  warn(`${NAS_MOUNT} is not mounted; NAS-backed references cannot be verified locally`);
+if (!existsSync('/Volumes/AgentPlatform')) {
+  warn('/Volumes/AgentPlatform is not mounted; NAS-backed references cannot be verified locally');
 } else {
-  pass(`${NAS_MOUNT} mount detected`);
+  pass('/Volumes/AgentPlatform mount detected');
 }
 
 for (const [label, ref] of Object.entries({

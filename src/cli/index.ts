@@ -26,6 +26,7 @@ installGlobalFetch();
 // Core OSSA commands (platform-agnostic)
 import { agentsLocalCommandGroup } from './commands/agents-local.command.js';
 import { agentsMdCommand } from './commands/agents-md.command.js';
+import { agentSingularCommand } from './agent-alias.command.js';
 import { agentsCommandGroup } from './commands/agents.command.js';
 import { buildCommand } from './commands/build.command.js';
 import { complianceCommand } from './commands/compliance.command.js';
@@ -47,6 +48,7 @@ import { importCommand } from './commands/import.command.js';
 import { infoCommand } from './commands/info.command.js';
 import { initCommand } from './commands/init.command.js';
 import { installCommand } from './commands/install.command.js';
+import { installLocalCommand } from './commands/install-local.command.js';
 import { lintCommand } from './commands/lint.command.js';
 import { llmsTxtCommand } from './commands/llms-txt.command.js';
 import { migrateBatchCommand } from './commands/migrate-batch.command.js';
@@ -247,6 +249,7 @@ program.addCommand(migrateCommand);
 
 // --- Agent management ---
 program.addCommand(agentsCommandGroup);
+program.addCommand(agentSingularCommand);
 program.addCommand(agentsLocalCommandGroup);
 program.addCommand(agentCardCommand);
 program.addCommand(generateGaidCommand);
@@ -263,6 +266,7 @@ program.addCommand(testCommand);
 // --- Distribution ---
 program.addCommand(publishCommand);
 program.addCommand(installCommand);
+program.addCommand(installLocalCommand);
 program.addCommand(updateCommand);
 program.addCommand(searchCommand);
 

@@ -584,4 +584,4 @@ kubectl get pods -l ossa.io/agent=creative-agent-naming
 
 ---
 
-**Built with ❤️ by the BlueFly.io team**
+**Built with ❤️ by the bluefly.io.io team**
