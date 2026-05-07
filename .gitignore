@@ -148,3 +148,7 @@ sbom-*.json
 gl-sbom-*.cdx.json
 .gitlab/ci/_archived/
 AGENTS.md
+
+# Generated at build time — do not track
+src/generated/
+json/
