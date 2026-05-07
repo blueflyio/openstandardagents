@@ -1,7 +1,7 @@
 services:
   website:
     build:
-      context: .
+      context: ..
       dockerfile: infra/Dockerfile
       target: website
     container_name: ossa-website
@@ -14,8 +14,8 @@ services:
       - OSSA_SPEC_REF=${OSSA_SPEC_REF:-release/v0.3.x}
       - OSSA_EXAMPLES_REF=${OSSA_EXAMPLES_REF:-release/v0.3.x}
     volumes:
-      - ./website/public:/app/website/public
-      - ./website/lib:/app/website/lib
+      - ../website/public:/app/website/public
+      - ../website/lib:/app/website/lib
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/version"]
