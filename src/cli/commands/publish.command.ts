@@ -52,6 +52,13 @@ publishCommand.action(
       json?: boolean;
     }
   ) => {
+    console.error(`DEPRECATED_COMMAND
+old=ossa publish
+replacement=duadp publish
+proxy_allowed=false
+reason=OSSA does not own runtime discovery or publication`);
+    process.exit(2);
+
     const useColor = shouldUseColor(options);
     const log = (msg: string, color?: (s: string) => string) => {
       if (options.quiet) return;

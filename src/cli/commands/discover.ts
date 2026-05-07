@@ -186,6 +186,13 @@ discoverCommand.action(
       apiKey?: string;
     }
   ) => {
+    console.error(`DEPRECATED_COMMAND
+old=ossa discover
+replacement=duadp discover
+proxy_allowed=false
+reason=OSSA does not own runtime discovery or publication`);
+    process.exit(2);
+
     const registryUrl = resolveRegistryUrl(options);
     try {
       const client = new AgentProtocolClient({

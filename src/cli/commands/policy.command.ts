@@ -21,6 +21,13 @@ const validateSubcommand = new Command('validate')
   .argument('<manifest>', 'Path to the OSSA manifest file (.yaml or .json)')
   .option('-v, --verbose', 'Show detailed validation output')
   .action(async (manifestPath: string, options) => {
+    console.error(`DEPRECATED_COMMAND
+old=ossa policy
+replacement=contractplane policy
+proxy_allowed=false
+reason=OSSA does not own policy decisions`);
+    process.exit(2);
+
     const fullPath = path.resolve(process.cwd(), manifestPath);
     if (!fs.existsSync(fullPath)) {
       console.error(`Error: Manifest file not found at ${fullPath}`);

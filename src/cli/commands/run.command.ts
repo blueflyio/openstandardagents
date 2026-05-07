@@ -46,6 +46,13 @@ export const runCommand = new Command('run')
         maxTurns: string;
       }
     ) => {
+      console.error(`DEPRECATED_COMMAND
+old=ossa run
+replacement=blu execute
+proxy_allowed=false
+reason=OSSA does not execute runtime agents`);
+      process.exit(2);
+
       try {
         // Get services from DI container
         const manifestRepo = container.get(ManifestRepository);

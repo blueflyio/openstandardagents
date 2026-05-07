@@ -30,6 +30,13 @@ releaseCommand
   .option('--from-tag <tag>', 'Start from tag', (val) => val)
   .option('--dry-run', 'Dry run mode', false)
   .action(async (options) => {
+    console.error(`DEPRECATED_COMMAND
+old=ossa release
+replacement=agent-buildkit package/export
+proxy_allowed=false
+reason=OSSA does not deploy artifacts`);
+    process.exit(2);
+
     try {
       const request = ReleaseAnalysisRequestSchema.parse({
         branch: options.branch || 'release/v0.3.x',
@@ -58,6 +65,13 @@ releaseCommand
   .description('Validate changelog follows Keep a Changelog format')
   .option('--path <path>', 'Changelog path', (val) => val)
   .action(async (options) => {
+    console.error(`DEPRECATED_COMMAND
+old=ossa release
+replacement=agent-buildkit package/export
+proxy_allowed=false
+reason=OSSA does not deploy artifacts`);
+    process.exit(2);
+
     try {
       const changelogPath = options.path || 'CHANGELOG.md';
       console.log(chalk.blue(`\n🔍 Validating changelog: ${changelogPath}`));

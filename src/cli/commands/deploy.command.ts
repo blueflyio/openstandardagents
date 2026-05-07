@@ -41,6 +41,13 @@ export const deployCommand = new Command('deploy')
         replicas: string;
       }
     ) => {
+      console.error(`DEPRECATED_COMMAND
+old=ossa deploy
+replacement=agent-buildkit package/export
+proxy_allowed=false
+reason=OSSA does not deploy artifacts`);
+      process.exit(2);
+
       try {
         console.log(chalk.blue(`Deploying agent: ${manifestPath}`));
         console.log(
