@@ -45,7 +45,7 @@ export const exportCommand = new Command('export')
   .argument('[manifest]', 'Path to OSSA agent manifest')
   .option(
     '-p, --platform <platform>',
-    'Target platform (kagent, langchain, langflow, crewai, autogen, anthropic, openai-agents-sdk, symfony, temporal, n8n, gitlab, gitlab-agent, docker, kubernetes, npm, drupal, orchestration, agent-skills, agent-card)'
+    'Target platform (kagent, langchain, langflow, crewai, autogen, anthropic, openai-agents-sdk, symfony, temporal, n8n, gitlab, gitlab-agent, docker, kubernetes, npm, drupal, orchestration, agent-skills, agent-card, blu-town, beads)'
   )
   .option('-o, --output <file>', 'Output file path')
   .option('--format <format>', 'Output format (yaml, json, python)', 'yaml')
@@ -1589,6 +1589,67 @@ See also: https://www.drupal.org/project/orchestration
           return;
         }
 
+
+        case 'blu-town': {
+          const agentName = manifest.metadata?.name || 'agent';
+          const safeAgentName = agentName.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+          const outputDir = options.output || `${process.env.HOME}/gt/settings`;
+          const agentPreset = {
+            version: 1,
+            agents: {
+              [safeAgentName]: {
+                name: safeAgentName,
+                description: manifest.metadata?.description || '',
+                command: 'claude',
+                args: ['--dangerously-skip-permissions'],
+                process_names: ['node', 'claude'],
+                resume_flag: '--resume',
+                resume_style: 'flag',
+                supports_hooks: true,
+                hooks_provider: 'claude',
+                prompt_mode: 'arg',
+                instructions_file: 'AGENTS.md',
+                role: (manifest as any)?.runtime?.role || 'polecat',
+              },
+            },
+          };
+          const perAgentPath = path.join(outputDir, 'agents', `${safeAgentName}.json`);
+          if (!options.dryRun) {
+            fs.mkdirSync(path.join(outputDir, 'agents'), { recursive: true });
+            fs.writeFileSync(perAgentPath, JSON.stringify(agentPreset, null, 2));
+            logSuccess(`\nBlu Town preset exported to: ${perAgentPath}`);
+            log(`  Merge into ~/gt/settings/agents.json to register agent`);
+          } else {
+            log(`\nDRY RUN: Would write Blu Town preset to: ${perAgentPath}`);
+          }
+          return;
+        }
+
+        case 'beads': {
+          const agentName = manifest.metadata?.name || 'agent';
+          const safeAgentName = agentName.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+          const outputDir = options.output || '.beads/actors';
+          const capabilities = (manifest as any)?.capabilities || [];
+          const actorConfig = {
+            actor: safeAgentName,
+            description: manifest.metadata?.description || '',
+            role: (manifest as any)?.runtime?.role || 'polecat',
+            claim_priority: (manifest as any)?.runtime?.role === 'mayor' ? 0 : 1,
+            work_labels: Array.isArray(capabilities) ? capabilities.map((c: string) => c.toLowerCase().replace(/[^a-z0-9-]/g, '-')) : [],
+            memory_policy: 'session',
+            receipt_required: true,
+          };
+          const actorPath = path.join(outputDir, `${safeAgentName}.json`);
+          if (!options.dryRun) {
+            fs.mkdirSync(outputDir, { recursive: true });
+            fs.writeFileSync(actorPath, JSON.stringify(actorConfig, null, 2));
+            logSuccess(`\nBeads actor config exported to: ${actorPath}`);
+            log(`  Run: bd prime to activate in current session`);
+          } else {
+            log(`\nDRY RUN: Would write Beads actor config to: ${actorPath}`);
+          }
+          return;
+        }
         default:
           throw new Error(`Unsupported platform: ${options.platform}`);
       }

@@ -508,6 +508,55 @@ export const PLATFORM_MATRIX: PlatformMatrixEntry[] = [
       'See: https://symfony.com/doc/current/ai/components/agent.html',
     ],
   },
+  {
+    id: 'blu-town',
+    name: 'Blu Town (gt runtime)',
+    description:
+      'Blu Town multi-agent runtime preset \u2014 generates ~/gt/settings/agents.json for the upstream gt CLI',
+    status: 'beta',
+    whatTheyNeed: [
+      'gt (Blu Town runtime) installed: brew install gastown',
+      'bd (Beads) installed: brew install gastown',
+      '~/gt town workspace initialized: gt install ~/gt --git',
+    ],
+    folderStructure: [
+      '.agents/{name}/manifest.ossa.yaml',
+      '~/gt/settings/agents.json (generated or merged preset)',
+      '~/gt/settings/agents/{name}.json (per-agent preset)',
+    ],
+    sdkNpm: ['gt CLI (upstream Blu Town runtime)', 'bd CLI (Beads work ledger)'],
+    exportHow: 'ossa export <manifest> --platform blu-town -o ~/gt/settings/',
+    importHow: 'no',
+    specUsage: [
+      'OSSA manifest -> gt agent preset (command, args, hooks, role, resume_flag, instructions_file).',
+      'spec.runtime.role maps to Mayor vs Polecat. spec.runtime.hooks maps to hooks_provider.',
+      'Export generates per-agent preset and merges into ~/gt/settings/agents.json.',
+    ],
+  },
+  {
+    id: 'beads',
+    name: 'Beads (bd work ledger)',
+    description:
+      'Beads durable work ledger actor config \u2014 generates bd actor mapping from OSSA manifest',
+    status: 'beta',
+    whatTheyNeed: [
+      'bd (Beads) installed: brew install gastown',
+      'bd init in repo',
+      'bd setup claude (or codex/gemini)',
+    ],
+    folderStructure: [
+      '.agents/{name}/manifest.ossa.yaml',
+      '.beads/actors/{name}.json (generated)',
+    ],
+    sdkNpm: ['bd CLI (upstream Beads runtime)'],
+    exportHow: 'ossa export <manifest> --platform beads -o .beads/actors/',
+    importHow: 'no',
+    specUsage: [
+      'OSSA capabilities -> Beads work labels and issue types.',
+      'spec.metadata.name -> actor id. spec.runtime.role -> claim priority.',
+      'Export generates actor config that bd prime uses to inject context.',
+    ],
+  }
 ];
 
 /** Platform IDs that support import (ossa import --from <id>) */
