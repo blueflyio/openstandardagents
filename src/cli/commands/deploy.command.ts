@@ -33,8 +33,8 @@ export const deployCommand = new Command('deploy')
   )
   .action(
     async (
-      manifestPath: string,
-      options: {
+      _manifestPath: string,
+      _options: {
         platform: string;
         all: boolean;
         namespace: string;
@@ -47,48 +47,8 @@ replacement=agent-buildkit package/export
 proxy_allowed=false
 reason=OSSA does not deploy artifacts`);
       process.exit(2);
-
-      try {
-        console.log(chalk.blue(`Deploying agent: ${manifestPath}`));
-        console.log(
-          chalk.blue(`Platform: ${options.all ? 'all' : options.platform}\n`)
-        );
-
-        // Load manifest
-        const manifestRepo = container.get(ManifestRepository);
-        const manifest = await manifestRepo.load(manifestPath);
-
-        const platforms = options.all
-          ? ['kagent', 'docker', 'kubernetes']
-          : [options.platform];
-
-        for (const platform of platforms) {
-          console.log(chalk.blue(`\nDeploying to ${platform}...`));
-          try {
-            await deployToPlatform(manifest, platform, {
-              namespace: options.namespace,
-              replicas: parseInt(options.replicas, 10),
-            });
-            console.log(chalk.green(`✓ ${platform} deployment successful`));
-          } catch (error) {
-            console.error(
-              chalk.red(
-                `✗ ${platform} deployment failed: ${error instanceof Error ? error.message : String(error)}`
-              )
-            );
-          }
-        }
-      } catch (error) {
-        console.error(
-          chalk.red(
-            `Deployment failed: ${error instanceof Error ? error.message : String(error)}`
-          )
-        );
-        process.exit(1);
-      }
     }
   );
-
 async function deployToPlatform(
   manifest: { metadata?: { name?: string } },
   platform: string,
