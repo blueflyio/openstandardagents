@@ -20,8 +20,8 @@ OSSA (Open Standard for Software Agents) is a **spec-first** contract:
 ```bash
 pnpm install
 pnpm build
-pnpm exec ossa validate examples/minimal-agent/agent.ossa.yaml
-pnpm exec ossa validate-spec
+pnpm build && pnpm run ossa validate examples/minimal-agent/agent.ossa.yaml
+pnpm run ossa validate-spec
 ```
 
 ## Ecosystem (out of repo)

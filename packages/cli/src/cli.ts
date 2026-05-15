@@ -3,10 +3,22 @@ import { Command } from 'commander';
 import { loadWellKnownFromRepo } from '@bluefly/ossa-discovery';
 import { resolveDid } from '@bluefly/ossa-identity';
 import { validateManifestFile } from '@bluefly/ossa-validator';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+function findRepoRoot(startDir: string): string {
+  let dir = startDir;
+  for (let i = 0; i < 8; i++) {
+    if (existsSync(join(dir, 'spec/v0.5/agent.schema.json'))) {
+      return dir;
+    }
+    dir = join(dir, '..');
+  }
+  return join(startDir, '../../..');
+}
+
+const repoRoot = findRepoRoot(dirname(fileURLToPath(import.meta.url)));
 
 const program = new Command();
 program.name('ossa').description('OSSA v0.5 standards CLI').version('0.5.2');

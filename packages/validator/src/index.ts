@@ -1,5 +1,6 @@
 import type { ErrorObject, ValidateFunction } from 'ajv';
 import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,18 @@ type AjvInstance = {
 const Ajv = require('ajv') as new (opts?: object) => AjvInstance;
 const addFormats = require('ajv-formats') as (ajv: InstanceType<typeof Ajv>) => void;
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+function findRepoRoot(startDir: string): string {
+  let dir = startDir;
+  for (let i = 0; i < 8; i++) {
+    if (existsSync(join(dir, 'spec/v0.5/agent.schema.json'))) {
+      return dir;
+    }
+    dir = join(dir, '..');
+  }
+  return join(startDir, '../../..');
+}
+
+const repoRoot = findRepoRoot(dirname(fileURLToPath(import.meta.url)));
 
 export type ValidationIssue = { path: string; message: string };
 
