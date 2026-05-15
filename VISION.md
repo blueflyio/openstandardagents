@@ -9,7 +9,7 @@ OSSA is the **contract artifact** at the heart of the agent platform. DUADP disc
 ## End State
 
 - Manifest-first authoring: an agent is its OSSA manifest. Code, prompts, tools, governance — all referenced from one schema-validated source.
-- `ossa init` → `ossa validate` → `ossa export --platform <target>` is the canonical lifecycle. Targets include Docker, K8s, Kagent, Drupal, GitLab CI, Cursor, MCP — single build, multi-target.
+- `ossa validate <manifest>` → `ossa validate-spec` → `ossa discover` / `ossa resolve-did` is the canonical lifecycle **in this repo**. Multi-target export lives in ecosystem consumers (`ossa-deploy`, `platform-agents`, `agent-buildkit`).
 - Every agent has a **GAID** (Global Agent ID), DID-based identity, and trust-tier metadata. Provenance signatures attach to manifests.
 - MCP tools (`ossa_validate`, `ossa_publish`, `ossa_list`) make the SDK available to IDEs and assistants without hand-rolling HTTP.
 - Skills pipeline: skills are packaged into `.skill` artifacts via the SDK, distributed across all consumer marketplaces (Cursor, Claude Code, Skills API, `marketplace.blueflyagents.com`).

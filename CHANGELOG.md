@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-05-15
+
+### Changed
+- **Recovery:** Spec-first repository layout; single authority `spec/v0.5`.
+- **Exports:** `./schema` and related paths point to v0.5 schemas (no v0.4 in package exports).
+- **CLI:** Thin `ossa validate`, `validate-spec`, `resolve-did` via pnpm workspace packages.
+
+### Removed (quarantined)
+- Runtime bulk: `plugins/`, `src/adapters/`, `src/mesh/`, `src/deploy/`, `src/services/`, `src/mcp-server/`, most `examples/`, legacy `spec/v0.4|v1|schema|uadp`, duplicate `openapi/`.
+- npm exports: `./mesh`, `./kagent`, `./generation`, and framework service paths.
+
+See `MIGRATION.md` and `.audit/quarantine-manifest.json`.
+
 ## [0.5.1] - 2026-03-21
 
 ### Added

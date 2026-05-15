@@ -1,0 +1,35 @@
+# OSSA v0.5.2 specification
+
+OSSA (Open Standard for Software Agents) is a **spec-first** contract:
+
+**OpenAPI : APIs :: OSSA : Agents**
+
+## Authority
+
+| Artifact | Path |
+|----------|------|
+| Agent manifest schema | `spec/v0.5/agent.schema.json` |
+| Workflow schema | `spec/v0.5/workflow.schema.json` |
+| Registry index | `spec/v0.5/registry.schema.json` |
+| Policy binding | `spec/v0.5/policy-binding.schema.json` |
+| Invocation OpenAPI | `spec/v0.5/invocation.openapi.yaml` |
+| Well-known pointer | `.well-known/ossa.json` |
+
+## CLI
+
+```bash
+pnpm install
+pnpm build
+pnpm exec ossa validate examples/minimal-agent/agent.ossa.yaml
+pnpm exec ossa validate-spec
+```
+
+## Ecosystem (out of repo)
+
+| Consumer | Role |
+|----------|------|
+| `WORKING_DEMOs/agents` | Manifests must validate with `ossa validate` |
+| `compliance-engine` | Policy/OSSA batch validate HTTP API |
+| `WORKING_DEMOs/ossa-deploy`, `ossa-studio`, `skills` | npm consumers of `@bluefly/openstandardagents` |
+
+Quarantined runtime code lives under `quarantine/2026-05-15/` with restore metadata in `.audit/quarantine-manifest.json`.

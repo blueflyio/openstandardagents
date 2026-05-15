@@ -5,11 +5,11 @@
 > **Development happens on [GitLab](https://gitlab.com/blueflyio/ossa/openstandardagents).** This repo is a read-only mirror.
 > [Source](https://gitlab.com/blueflyio/ossa/openstandardagents) | [Issues](https://gitlab.com/blueflyio/ossa/openstandardagents/-/issues) | [npm](https://www.npmjs.com/package/@bluefly/openstandardagents)
 
-**The infrastructure bridge between agent protocols and deployment platforms.**
+**OpenAPI : APIs :: OSSA : Agents** — a spec-first standards repository for agent manifests, schemas, and validation.
 
-OSSA is the missing middle layer that translates agent definitions into platform-specific deployments. It provides the **Context Infrastructure** (brand rules, compliance, approval workflows) that background agents need to operate within trusted enterprise ecosystems.
+OSSA defines **what an agent is** in machine-readable form (YAML/JSON manifests, JSON Schema, invocation OpenAPI). Deployment adapters, mesh runtimes, and marketplace plugins belong in **consumer repos** (`ossa-deploy`, `agent-buildkit`, `WORKING_DEMOs/agents`), not in this package.
 
-**What OSSA does**: Provides a YAML manifest format (like OpenAPI for REST APIs) and exports it to Docker, Kubernetes, LangChain, CrewAI, Claude Skills, and other platforms. One manifest, multiple deployment targets.
+**What this repo ships (v0.5.2):** `spec/v0.5/*`, `.well-known/ossa.json`, `ossa validate`, and conformance tests. See [docs/spec.md](docs/spec.md) and [MIGRATION.md](MIGRATION.md).
 
 **How OSSA complements existing standards**:
 - **Consumes MCP** - OSSA manifests can reference MCP servers and tools
