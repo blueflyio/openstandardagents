@@ -151,3 +151,5 @@ AGENTS.md
 # Generated at build time — do not track
 src/generated/
 json/
+node_modules/
+packages/*/dist/
