@@ -1,11 +1,10 @@
-export type OssaValidateRequest = {
-  manifest: Record<string, unknown>;
-};
+import type { operations } from './codegen/compliance-engine.openapi.js';
 
-export type OssaValidateResponse = {
-  valid: boolean;
-  errors?: Array<{ path?: string; message: string }>;
-};
+export type OssaValidateRequest =
+  operations['validateOssaManifest']['requestBody']['content']['application/json'];
+
+export type OssaValidateResponse =
+  operations['validateOssaManifest']['responses']['200']['content']['application/json'];
 
 export async function validateViaComplianceEngine(
   baseUrl: string,

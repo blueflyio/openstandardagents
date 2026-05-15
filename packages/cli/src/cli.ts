@@ -5,7 +5,8 @@ import { resolveDid } from '@bluefly/ossa-identity';
 import { validateManifestFile } from '@bluefly/ossa-validator';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { glob, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function findRepoRoot(startDir: string): string {
@@ -24,20 +25,93 @@ const repoRoot = findRepoRoot(dirname(fileURLToPath(import.meta.url)));
 const program = new Command();
 program.name('ossa').description('OSSA v0.5 standards CLI').version('0.5.2');
 
+type ValidateBatchRow = {
+  path: string;
+  valid: boolean;
+  errors?: Array<{ path: string; message: string }>;
+};
+
 program
   .command('validate')
-  .argument('<manifest>', 'Path to .ossa.yaml manifest')
+  .argument('[manifest]', 'Path to .ossa.yaml manifest (omit when using --glob)')
   .description('Validate manifest against spec/v0.5 schemas')
-  .action(async (manifest: string) => {
-    const result = await validateManifestFile(manifest);
-    if (!result.valid) {
-      for (const err of result.errors) {
-        process.stderr.write(`${err.path}: ${err.message}\n`);
+  .option('-g, --glob <pattern>', 'Validate all manifests matching glob under --cwd')
+  .option('--cwd <dir>', 'Base directory for --glob', process.cwd())
+  .option('-r, --report <path>', 'Write JSON report (batch mode)')
+  .action(
+    async (
+      manifest: string | undefined,
+      opts: { glob?: string; cwd?: string; report?: string },
+    ) => {
+      if (opts.glob && manifest) {
+        throw new Error('use either [manifest] or --glob, not both');
       }
-      process.exit(1);
-    }
-    process.stdout.write('valid\n');
-  });
+      if (!opts.glob && !manifest) {
+        program.error('required: [manifest] path or --glob <pattern>');
+      }
+
+      if (opts.glob) {
+        const cwd = resolve(opts.cwd ?? process.cwd());
+        const matched: string[] = [];
+        for await (const rel of glob(opts.glob, { cwd })) {
+          matched.push(resolve(cwd, rel));
+        }
+        matched.sort();
+
+        const rows: ValidateBatchRow[] = [];
+        let hadFailure = false;
+        for (const path of matched) {
+          const result = await validateManifestFile(path);
+          if (!result.valid) {
+            hadFailure = true;
+            rows.push({
+              path,
+              valid: false,
+              errors: result.errors.map((e) => ({
+                path: e.path,
+                message: e.message,
+              })),
+            });
+            for (const err of result.errors) {
+              process.stderr.write(`${path}: ${err.path}: ${err.message}\n`);
+            }
+          } else {
+            rows.push({ path, valid: true });
+          }
+        }
+
+        const summary = {
+          total: rows.length,
+          passed: rows.filter((r) => r.valid).length,
+          failed: rows.filter((r) => !r.valid).length,
+        };
+
+        const report = {
+          summary,
+          results: rows,
+        };
+
+        if (opts.report) {
+          await writeFile(opts.report, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+        }
+
+        if (hadFailure) {
+          process.exit(1);
+        }
+        process.stdout.write(`validated ${summary.total} manifest(s)\n`);
+        return;
+      }
+
+      const result = await validateManifestFile(manifest!);
+      if (!result.valid) {
+        for (const err of result.errors) {
+          process.stderr.write(`${err.path}: ${err.message}\n`);
+        }
+        process.exit(1);
+      }
+      process.stdout.write('valid\n');
+    },
+  );
 
 program
   .command('validate-spec')

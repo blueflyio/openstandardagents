@@ -21,6 +21,8 @@ OSSA (Open Standard for Software Agents) is a **spec-first** contract:
 pnpm install
 pnpm build
 pnpm run ossa validate "${OSSA_AGENTS_ROOT:-../agents}/agents/@blu/agent.ossa.yaml"
+# Optional batch (sorted paths, exit 1 if any invalid; --report writes JSON):
+# pnpm run ossa validate --glob '**/*.ossa.yaml' --cwd "${OSSA_AGENTS_ROOT:-../agents}" --report /tmp/ossa-validate-report.json
 pnpm run ossa validate-spec
 pnpm run ossa discover https://openstandardagents.org
 ```
