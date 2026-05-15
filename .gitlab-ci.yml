@@ -51,6 +51,7 @@ default:
     - ${BLUEFLY_RUNNER_TAG}
 
 include:
+  - local: '.gitlab/ci/validation-jobs.yml'
   # GitLab Ultimate security templates
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml

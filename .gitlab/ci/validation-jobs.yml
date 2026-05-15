@@ -2,6 +2,13 @@ ossa_validate_recovery:
   stage: test
   image: node:22-bookworm
   variables:
+    OSSA_AGENTS_ROOT: "${CI_PROJECT_DIR}/../agents"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - |
+      if [ ! -f "${OSSA_AGENTS_ROOT}/agents/@blu/agent.ossa.yaml" ]; then
+        git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/blueflyio/agentictools/agents.git" "${OSSA_AGENTS_ROOT}"
+      fi
   script:
     - corepack enable
     - pnpm install --frozen-lockfile

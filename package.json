@@ -17,7 +17,6 @@
     "spec/",
     "packages/",
     ".well-known/",
-    "examples/",
     "docs/",
     "tests/",
     ".version.json",
@@ -48,9 +47,8 @@
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "vitest run",
-    "validate:schema": "ajv compile -s spec/v0.5/agent.schema.json -r spec/v0.5/workflow.schema.json -r spec/v0.5/registry.schema.json -r spec/v0.5/policy-binding.schema.json --strict=false",
+    "validate:schema": "vitest run tests/conformance/schema.spec.ts",
     "validate:openapi": "spectral lint spec/v0.5/invocation.openapi.yaml --ruleset .spectral.yml",
-    "validate:examples": "vitest run tests/conformance/examples.spec.ts",
     "ossa": "node packages/cli/dist/cli.js",
     "ci:validate": "pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test && pnpm validate:schema && pnpm validate:openapi"
   },

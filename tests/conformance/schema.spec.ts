@@ -17,12 +17,20 @@ describe('spec/v0.5 schemas compile', () => {
       'spec/v0.5/registry.schema.json',
       'spec/v0.5/policy-binding.schema.json',
     ];
+    const extensionRefs = [
+      'spec/v0.5/extensions/emotion.schema.json',
+      'spec/v0.5/extensions/cognition/cognition.schema.json',
+      'spec/v0.5/extensions/governance/governance.schema.json',
+      'spec/v0.5/extensions/identity/identity.schema.json',
+      'spec/v0.5/extensions/mcp/mcp.schema.json',
+      'spec/v0.5/extensions/a2a/a2a.schema.json',
+    ];
     const ajv = new Ajv({ strict: false });
     addFormats(ajv);
-    const emotion = JSON.parse(
-      await readFile(join(repoRoot, 'spec/v0.5/extensions/emotion.schema.json'), 'utf8'),
-    );
-    ajv.addSchema(emotion);
+    for (const ext of extensionRefs) {
+      const schema = JSON.parse(await readFile(join(repoRoot, ext), 'utf8'));
+      ajv.addSchema(schema);
+    }
     for (const p of paths) {
       const raw = await readFile(join(repoRoot, p), 'utf8');
       const schema = JSON.parse(raw);

@@ -1015,6 +1015,7 @@
                 "enum": [
                   "bearer",
                   "oauth2",
+                  "oidc",
                   "apiKey",
                   "none"
                 ]

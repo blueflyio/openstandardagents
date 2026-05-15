@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
-import { loadWellKnownFromRepo } from '@bluefly/ossa-discovery';
+import { fetchWellKnown, loadWellKnownFromRepo } from '@bluefly/ossa-discovery';
 import { resolveDid } from '@bluefly/ossa-identity';
 import { validateManifestFile } from '@bluefly/ossa-validator';
+import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +45,34 @@ program
   .action(async () => {
     const doc = await loadWellKnownFromRepo(repoRoot);
     process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
+  });
+
+program
+  .command('discover')
+  .argument('<origin>', 'HTTPS origin (e.g. https://openstandardagents.org)')
+  .description('Fetch /.well-known/ossa.json from an origin')
+  .action(async (origin: string) => {
+    const doc = await fetchWellKnown(origin);
+    process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
+  });
+
+program
+  .command('lint-openapi')
+  .description('Lint spec/v0.5/invocation.openapi.yaml with Spectral')
+  .action(() => {
+    const specPath = join(repoRoot, 'spec/v0.5/invocation.openapi.yaml');
+    const ruleset = join(repoRoot, '.spectral.yml');
+    if (!existsSync(specPath)) {
+      throw new Error(`missing ${specPath}`);
+    }
+    if (!existsSync(ruleset)) {
+      throw new Error(`missing ${ruleset}`);
+    }
+    execSync('pnpm validate:openapi', {
+      cwd: repoRoot,
+      stdio: 'inherit',
+      env: process.env,
+    });
   });
 
 program
