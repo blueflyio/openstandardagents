@@ -119,6 +119,8 @@ Actions:
 2. Add concise `tags`, `operationId`, and `description` for each operation.
 3. Keep ruleset [.spectral.yml](../../.spectral.yml) aligned — prefer warnings-as-errors toggle only after backlog cleared.
 
+**Execution record (2026-05-15):** Added `info.contact`, global `tags`, per-operation `tags`, `description`; `pnpm run validate:openapi` reports zero Spectral problems under `.spectral.yml`.
+
 ---
 
 ## Phase 4 — Generated contracts (`pnpm gen`)
@@ -133,6 +135,31 @@ Actions:
 
 **Tests:** Vitest asserting generated types compile (minimal import smoke).
 
+**Execution record (2026-05-15, repo):** Root scripts `gen`, `gen:zod`, `gen:openapi-ts`, `gen:openapi-compliance-ts`, `gen:check`; `ci:validate` includes `gen:check`. Tracked codegen output lives under `packages/validator/codegen/*` and `packages/policy/src/codegen/*` (avoid directory name `generated/` so developer global `.gitignore` rules matching `generated/` do not silently untrack commits). `tests/conformance/generated-contracts.spec.ts` smoke. `pnpm run ci:validate` exit 0.
+
+```json
+{
+  "phase": "4",
+  "actions_taken": [
+    "Added gen:openapi-compliance-ts to pnpm gen",
+    "Committed codegen under packages/*/codegen/ (validator + policy)",
+    "gen:check covers validator/codegen and policy/src/codegen",
+    "Extended ci:validate with gen:check gate",
+    "Renamed codegen directory from packages/*/generated after discovering global gitignore on generated/"
+  ],
+  "files_changed": [
+    "package.json",
+    "packages/validator/codegen/",
+    "packages/policy/src/codegen/",
+    "tests/conformance/generated-contracts.spec.ts"
+  ],
+  "blocked": null,
+  "tests": "vitest generated-contracts.spec.ts + full pnpm run ci:validate",
+  "verification": "pnpm run ci:validate exit 0 locally",
+  "next_commit": "build: codegen paths + gen:check (split from policy/CLI per MR hygiene)"
+}
+```
+
 ---
 
 ## Phase 5 — Policy client + optional batch validate
@@ -144,6 +171,31 @@ Actions:
 1. Pin OpenAPI snippet under `spec/reference/`; generate fetch client types.
 2. `ossa validate-batch` / flags: recurse glob under `OSSA_AGENTS_ROOT`, write JSON summary, exit 1 on any failure — use for phased rollout in agents repo once schema drift tolerated.
 
+**Execution record (2026-05-15, repo):** `spec/reference/compliance-engine.openapi.yaml` lint-clean; `openapi-typescript` emits `packages/policy/src/codegen/compliance-engine.openapi.ts`; `@bluefly/ossa-policy` exports `OssaValidateRequest` / `OssaValidateResponse` from generated `operations`. CLI `ossa validate` supports `--glob`, `--cwd`, `--report` (Node `fs.promises.glob`, sorted absolute paths, exit 1 on any failure). `docs/spec.md` documents optional batch line. `pnpm run ci:validate` exit 0.
+
+```json
+{
+  "phase": "5",
+  "actions_taken": [
+    "Typed policy client from openapi-typescript on compliance-engine reference spec",
+    "CLI batch validation via --glob/--cwd/--report",
+    "Added @types/node ^22.14 to CLI for glob typings",
+    "Documented batch example in docs/spec.md"
+  ],
+  "files_changed": [
+    "packages/policy/src/index.ts",
+    "packages/policy/src/codegen/",
+    "packages/cli/src/cli.ts",
+    "packages/cli/package.json",
+    "docs/spec.md"
+  ],
+  "blocked": null,
+  "tests": "pnpm run ci:validate; manual batch smoke surfaces invalid YAML in reference fixtures (expected parse errors)",
+  "verification": "pnpm run ci:validate exit 0",
+  "next_commit": "feat: compliance types + batch validate CLI"
+}
+```
+
 ---
 
 ## Phase 6 — Cross-repo pinning
@@ -154,6 +206,20 @@ Actions:
 
 1. Update agentictools/agents `.gitlab-ci.yml` validate stage dependency version after npm publish lands.
 2. Document in OSSA [`MIGRATION.md`](../../MIGRATION.md) minimal consumer snippet.
+
+**Execution record (2026-05-15):** `MIGRATION.md` updated with minimal consumer install/validate snippets in this OSSA repo. Agents-repo CI pinning remains a separate MR on agentictools/agents after npm publish.
+
+```json
+{
+  "phase": "6",
+  "actions_taken": ["Document minimal consumer snippet in OSSA MIGRATION.md"],
+  "files_changed": ["MIGRATION.md"],
+  "blocked": "agentictools/agents .gitlab-ci.yml pin still requires separate MR plus published npm version",
+  "tests": null,
+  "verification": "doc-only change in OSSA repo",
+  "next_commit": "ci: agents validate with pinned @bluefly/openstandardagents (agents repository)"
+}
+```
 
 ---
 

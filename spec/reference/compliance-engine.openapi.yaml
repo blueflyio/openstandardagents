@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: MIT
+# Pinned subset: POST /api/v1/compliance/ossa/validate
+# Ground truth: cloned-for-today/compliance-engine/openapi.yaml (info.version 1.1.0).
+# Update this file deliberately when bumping compliance-engine OSSA-facing contract — do not widen scope beyond OSSA conformance.
+
+openapi: 3.1.0
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+servers:
+  - url: https://compliance.blueflyagents.com
+    description: Canonical production Compliance Center host (pinned reference)
+
+info:
+  title: BlueFly Compliance Engine — OSSA validate (pinned subset)
+  version: 1.1.0
+  description: |
+    Pinned OSSA-facing path from Compliance Center OpenAPI.
+
+    Canonical runtime deployments own the live document at `https://compliance.blueflyagents.com`.
+    This repository copy is conformance-only metadata for OSSA packaging and policy client typing — not Cedar evaluation locally.
+  contact:
+    name: BlueFly Compliance Team
+    url: https://compliance.blueflyagents.com/
+paths:
+  /api/v1/compliance/ossa/validate:
+    post:
+      operationId: validateOssaManifest
+      summary: Validate a single OSSA manifest
+      description: Delegates OSSA structural validation within the Compliance Center gateway.
+      tags:
+        - OSSA Compliance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - manifest
+              properties:
+                manifest:
+                  type: object
+                  additionalProperties: true
+                version:
+                  type: string
+      responses:
+        '200':
+          description: Manifest validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - valid
+                properties:
+                  valid:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        message:
+                          type: string
+        '400':
+          description: Validation error envelope
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+        '500':
+          description: Server error
+components: {}
+tags:
+  - name: OSSA Compliance
+    description: OSSA manifests evaluated through Compliance Center gateways
