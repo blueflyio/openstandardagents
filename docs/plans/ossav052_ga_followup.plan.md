@@ -1,0 +1,171 @@
+---
+name: OSSA v0.5.2 GA Follow-up (post-recovery hardening)
+overview: |
+  Close the gap between "recovery landed in git" and a defensible OSS release: npm publish verification, CI that matches pnpm-only reality, codegen pipeline (deferred from v0.5.2 recovery), optional batch validation over agentictools/agents manifests, Spectral-clean invocation OpenAPI, and consumer-repo CI pinning. Ground truth for what is incomplete lives in [.audit/recovery-honest-audit-2026-05-15.md](../../.audit/recovery-honest-audit-2026-05-15.md).
+
+  Parent execution contract remains ossav052 recovery ([BluTown bus mirror](../../../../BluTown/bus/ledgers/plans/drupal-delivery/ossa_v0.5.2_recovery_4efdb834.plan.md)). This plan extends it; does not supersede ecosystem SoD boundaries.
+todos:
+  - id: publish-npm-ga
+    content: |
+      Run pnpm pack, publint, dry-run npm publish; confirm files[] whitelist excludes quarantine/. Verify consumer import path `@bluefly/openstandardagents` resolves to validator bundle. Publish 0.5.2 (or patch) once MR merged to release line.
+    status: pending
+
+  - id: gitlab-pipeline-consolidate
+    content: |
+      Root .gitlab-ci.yml still declares npm-era cache and npm ci in .base-runner; recovery uses pnpm via .gitlab/ci/validation-jobs.yml include. Decide one default pipeline story: either migrate primary jobs to corepack+pnpm+frozen-lockfile everywhere, or document that only ossa_validate_recovery is authoritative until a second MR trims legacy stages. No allow_failure on conformance paths.
+    status: pending
+
+  - id: invocation-openapi-clean
+    content: |
+      Eliminate Spectral warnings on spec/v0.5/invocation.openapi.yaml (info-contact, operation-description, operation-tags). Maintain zero errors gate; tighten ruleset once warnings cleared.
+    status: pending
+
+  - id: codegen-gen-zod-openapi-ts
+    content: |
+      Wire pnpm gen from spec/v0.5/*.schema.json → packages/validator/generated (or documented path) via json-schema-to-zod; openapi-typescript from invocation.openapi.yaml. CI gate: gen then git diff --exit-code on tracked generated output (revival of cancelled recovery todo generated-contracts).
+    status: pending
+
+  - id: compliance-openapi-pin
+    content: |
+      Add spec/reference/compliance-engine.openapi.yaml (pinned copy from compliance-engine repo at known tag) plus minimal contract test OR MSW-equivalent fetch mock for POST /api/v1/compliance/ossa/validate. Expand packages/policy from stub to typed client when generated.
+    status: pending
+
+  - id: batch-validate-cli
+    content: |
+      Extend packages/cli with ossa validate --batch/--glob REPORT.json (deterministic ordering, nonzero exit when any manifest invalid). Use in agents-repo CI optionally after single canonical path passes.
+    status: pending
+
+  - id: schema-metadata-id
+    content: |
+      Optionally align agent.schema.json $id title/description to v0.5 numbering without breaking existing $refs to historical URIs consumed by tooling. Requires compatibility matrix in MIGRATION.md before change.
+    status: pending
+
+  - id: cross-repo-agents-ci
+    content: |
+      In WORKING_DEMOs/agents (agentictools/agents), pin @bluefly/openstandardagents version and invoke pnpm run ossa validate (or npm exec after install from registry) on agents/@blu and optionally batch on **/*.ossa.yaml behind a phased rollout.
+    status: pending
+
+isProject: false
+---
+
+# OSSA v0.5.2 GA follow-up — execution contract
+
+**Agent role:** Release engineer / maintainer executing this extension plan. Produce commits and measurable gates; minimize narrative.
+
+**Per-phase output (required):** JSON only with keys:
+
+`phase`, `actions_taken`, `files_changed`, `blocked`, `tests`, `verification`, `next_commit`
+
+## Prerequisites (frozen truth)
+
+| Source | Purpose |
+|--------|---------|
+| [`.audit/recovery-honest-audit-2026-05-15.md`](../../.audit/recovery-honest-audit-2026-05-15.md) | What shipped vs what did not |
+| [`docs/spec.md`](../spec.md) | Canonical operator doc |
+| [`MIGRATION.md`](../../MIGRATION.md) | Breaking changes vs pre-quarantine |
+
+**SoD unchanged:** OSSA does not Cedar-evaluate locally; consumers use compliance-engine. OSSA does not host adapters/export runtime (quarantine).
+
+## Locked decisions
+
+| Decision | Choice |
+|----------|--------|
+| npm package name | `@bluefly/openstandardagents` (no `@ossa/*` until v0.6) |
+| Git default branch flow | MR to `release/v0.5.x` then promotion per GitLab policy; no force-push |
+| Conformance oracle | Canonical path `agents/@blu/agent.ossa.yaml` in agentictools/agents checkout |
+| CLI invocation from repo root | Prefer `pnpm run ossa`; document global shim hazard |
+
+---
+
+## Phase 1 — Publication readiness
+
+**Commit target:** `release: tarball and publint evidence`
+
+Actions:
+
+1. `pnpm pack`, inspect tarball file list matches `package.json` `files`.
+2. Add `publint` script if absent; fix reported issues until clean.
+3. Document operator publish steps in [`RELEASE-NOTES.md`](../../RELEASE-NOTES.md) appendix (OTP, npm org).
+
+**Tests:** local only; CI optional follow-up adding `pnpm pack --dry-run` check.
+
+---
+
+## Phase 2 — CI single story
+
+**Commit target:** `ci: unify on pnpm for default pipeline` (or explicit doc-only split).
+
+Actions:
+
+1. Audit root [`.gitlab-ci.yml`](../../.gitlab-ci.yml) jobs that still assume `npm ci` + legacy `cache: node_modules/`.
+2. Either migrate `.base-runner` to `corepack enable` + `pnpm install --frozen-lockfile`, or isolate legacy jobs behind manual flag and declare `ossa_validate_recovery` as required MR gate.
+3. Confirm [`.gitlab/ci/validation-jobs.yml`](../../.gitlab/ci/validation-jobs.yml) clone URL for agents repo matches canonical project (`agentictools/agents`), token pattern valid for forks.
+
+**Tests:** pipeline green on MR; no `allow_failure: true` on validation.
+
+---
+
+## Phase 3 — Contract polish (Spectral-zero-warning)
+
+**Commit target:** `spec: tighten invocation openapi documentation`
+
+Actions:
+
+1. Add `contact` block to invocation OpenAPI `info`.
+2. Add concise `tags`, `operationId`, and `description` for each operation.
+3. Keep ruleset [.spectral.yml](../../.spectral.yml) aligned — prefer warnings-as-errors toggle only after backlog cleared.
+
+---
+
+## Phase 4 — Generated contracts (`pnpm gen`)
+
+**Commit target:** `build: codegen zod + openapi-typescript with ci diff gate`
+
+Actions:
+
+1. Add devDependencies `json-schema-to-zod`, `openapi-typescript`, `@changesets/cli` (if release automation chosen — pick **one**, see recovery plan).
+2. Scripts: `pnpm gen`, `pnpm gen:zod`, `pnpm gen:openapi-ts`.
+3. Commit generated output; CI fails if unchecked diff after `pnpm gen`.
+
+**Tests:** Vitest asserting generated types compile (minimal import smoke).
+
+---
+
+## Phase 5 — Policy client + optional batch validate
+
+**Commit target:** `feat: typed compliance client` + optionally `feat: batch validate CLI`
+
+Actions:
+
+1. Pin OpenAPI snippet under `spec/reference/`; generate fetch client types.
+2. `ossa validate-batch` / flags: recurse glob under `OSSA_AGENTS_ROOT`, write JSON summary, exit 1 on any failure — use for phased rollout in agents repo once schema drift tolerated.
+
+---
+
+## Phase 6 — Cross-repo pinning
+
+**Commit target:** (agents repo MR) — `ci: validate manifests with pinned @bluefly/openstandardagents`
+
+Actions:
+
+1. Update agentictools/agents `.gitlab-ci.yml` validate stage dependency version after npm publish lands.
+2. Document in OSSA [`MIGRATION.md`](../../MIGRATION.md) minimal consumer snippet.
+
+---
+
+## Deliverables checklist (GA sign-off)
+
+- [ ] Published npm artifact for agreed version (`0.5.2` or patch).
+- [ ] MR gate: recovery validation job mandatory; legacy jobs documented or migrated.
+- [ ] Spectral invocation OpenAPI passes with policy agreed (warnings = 0 or errors-only documented).
+- [ ] `pnpm gen` + CI diff gate OR explicit waiver dated in `.audit/recovery-honest-audit-*.md` follow-up appendix.
+- [ ] Agentictools/agents CI uses published package pin.
+- [ ] `.audit/recovery-honest-audit-2026-05-15.md` updated with GA date row or superseded audit file dated.
+
+## Risk controls
+
+| Risk | Mitigation |
+|------|------------|
+| Batch validate surfaces hundreds of drift errors | Ship batch as opt-in CLI first; CI optional second phase |
+| `$id` change breaks downstream | Schema metadata phase gated on compatibility announcement |
+| GitLab CI token lacks agents clone permission | Fallback: vendor minimal fixture under `tests/fixtures/agents-sample/` only until access fixed |
