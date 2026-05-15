@@ -50,11 +50,13 @@
     "validate:schema": "vitest run tests/conformance/schema.spec.ts",
     "validate:openapi": "spectral lint spec/v0.5/invocation.openapi.yaml --ruleset .spectral.yml",
     "ossa": "node packages/cli/dist/cli.js",
+    "publint": "publint",
     "ci:validate": "pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test && pnpm validate:schema && pnpm validate:openapi"
   },
   "devDependencies": {
     "@stoplight/spectral-cli": "^6.15.0",
     "ajv-cli": "^5.0.0",
+    "publint": "^0.3.21",
     "typescript": "^5.8.3",
     "vitest": "^3.1.1"
   }

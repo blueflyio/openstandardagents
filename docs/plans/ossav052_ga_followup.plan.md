@@ -89,6 +89,8 @@ Actions:
 
 **Tests:** local only; CI optional follow-up adding `pnpm pack --dry-run` check.
 
+**Execution record (2026-05-15, local):** `pnpm pack` and `npm publish --dry-run` ran; tarball contains no `quarantine/` path; `pnpm publint` exit 0 with warnings on nested workspace `exports`. `publint` dep, `publint` script, and `RELEASE-NOTES` publish appendix shipped in Phase 1 commit. Registry publish still pending MR merge to release line.
+
 ---
 
 ## Phase 2 — CI single story
