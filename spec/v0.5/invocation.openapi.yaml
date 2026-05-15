@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: OSSA Invocation API
+  version: 0.5.2
+  description: |
+    Normative HTTP surface for agent validation, discovery, and DID resolution.
+    Standards-repo contract only; no wizard/export/deploy endpoints.
+servers:
+  - url: https://openstandardagents.org
+    description: Reference server (implementations live in consumer runtimes)
+paths:
+  /v0.5/validate:
+    post:
+      operationId: validateManifest
+      summary: Validate an OSSA manifest against v0.5 schemas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [manifest]
+              properties:
+                manifest:
+                  type: object
+                  additionalProperties: true
+                profile:
+                  type: string
+                  default: baseline
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+        '400':
+          description: Invalid request
+  /v0.5/discover:
+    get:
+      operationId: discoverFromOrigin
+      summary: Fetch and validate /.well-known/ossa.json from an origin
+      parameters:
+        - name: origin
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+      responses:
+        '200':
+          description: Discovery document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WellKnownOssa'
+  /v0.5/resolve-did:
+    get:
+      operationId: resolveDid
+      summary: Resolve a did:web agent document
+      parameters:
+        - name: did
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resolved DID document
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+components:
+  schemas:
+    ValidationResult:
+      type: object
+      required: [valid]
+      properties:
+        valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              path:
+                type: string
+              message:
+                type: string
+    WellKnownOssa:
+      type: object
+      required: [version, schemas]
+      properties:
+        version:
+          type: string
+        schemas:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri

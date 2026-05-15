@@ -1,0 +1,22 @@
+{
+  "version": "0.5.2",
+  "spec": "https://openstandardagents.org/spec/v0.5",
+  "schemas": {
+    "agent": "spec/v0.5/agent.schema.json",
+    "skill": "spec/v0.5/skill.schema.json",
+    "role": "spec/v0.5/role.schema.json",
+    "workflow": "spec/v0.5/workflow.schema.json",
+    "registry": "spec/v0.5/registry.schema.json",
+    "policyBinding": "spec/v0.5/policy-binding.schema.json",
+    "agentCard": "spec/v0.5/agent-card.schema.json"
+  },
+  "openapi": {
+    "invocation": "spec/v0.5/invocation.openapi.yaml"
+  },
+  "conformance": {
+    "profiles": [
+      "spec/v0.5/conformance/profiles/baseline.json",
+      "spec/v0.5/conformance/profiles/enterprise.json"
+    ]
+  }
+}
