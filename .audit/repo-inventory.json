@@ -1,0 +1,993 @@
+{
+  "meta": {
+    "generated_at": "2026-05-15",
+    "branch": "recovery/v0.5.2-reconstruction",
+    "base": "origin/release/v0.5.x",
+    "tracked_files": 2898,
+    "package_name": "@bluefly/openstandardagents",
+    "package_version": "0.5.0",
+    "export_schema_bug": "package.json exports ./schema -> spec/v0.4/agent.schema.json",
+    "version_json_spec_path": "spec/v0.5"
+  },
+  "entries": [
+    {
+      "path": "_meta",
+      "type": "audit_meta",
+      "owner_guess": "ossa-recovery",
+      "classification": "KEEP",
+      "reason": "audit metadata",
+      "size_kb": 0,
+      "duplicate_of": null
+    },
+    {
+      "path": "spec",
+      "file_count": 127,
+      "size_kb": 1196,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "KEEP",
+      "reason": "tracked=122; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "src",
+      "file_count": 891,
+      "size_kb": 9100,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "REWRITE",
+      "reason": "tracked=881; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "examples",
+      "file_count": 537,
+      "size_kb": 3560,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "REWRITE",
+      "reason": "tracked=531; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "plugins",
+      "file_count": 475,
+      "size_kb": 11248,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "QUARANTINE",
+      "reason": "tracked=464; recovery plan classification",
+      "duplicate_of": "WORKING_DEMOs/agents"
+    },
+    {
+      "path": "openapi",
+      "file_count": 57,
+      "size_kb": 908,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "QUARANTINE",
+      "reason": "tracked=56; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": ".gitlab",
+      "file_count": 190,
+      "size_kb": 1184,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "REWRITE",
+      "reason": "tracked=187; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": ".agents",
+      "file_count": 25,
+      "size_kb": 108,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=24; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": ".agents-workspace",
+      "file_count": 4,
+      "size_kb": 20,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=0; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "sdk",
+      "file_count": 22,
+      "size_kb": 116,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "KEEP",
+      "reason": "tracked=21; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "drupal-contributor-docker",
+      "file_count": 10,
+      "size_kb": 52,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "QUARANTINE",
+      "reason": "tracked=9; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "docs",
+      "file_count": 141,
+      "size_kb": 2284,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "KEEP",
+      "reason": "tracked=138; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "tests",
+      "file_count": 148,
+      "size_kb": 1496,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "KEEP",
+      "reason": "tracked=146; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "bin",
+      "file_count": 5,
+      "size_kb": 20,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "KEEP",
+      "reason": "tracked=5; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "config",
+      "file_count": 11,
+      "size_kb": 48,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=10; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "templates",
+      "file_count": 65,
+      "size_kb": 404,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=64; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "migrations",
+      "file_count": 6,
+      "size_kb": 40,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=6; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "infra",
+      "file_count": 4,
+      "size_kb": 16,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=4; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "adapters",
+      "file_count": 23,
+      "size_kb": 192,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=22; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "catalog",
+      "file_count": 104,
+      "size_kb": 420,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=104; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "archive",
+      "file_count": 21,
+      "size_kb": 108,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=21; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "code-assistant",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=1; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "identity-tester",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=1; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "website",
+      "file_count": 22,
+      "size_kb": 124,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "ARCHIVE",
+      "reason": "tracked=22; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": ".well-known",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "directory",
+      "owner_guess": "openstandardagents",
+      "classification": "KEEP",
+      "reason": "tracked=1; recovery plan classification",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/.DS_Store",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/agent-card-generator.ts",
+      "file_count": 1,
+      "size_kb": 36,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/agent-services",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/agent-type-detector.service.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/agents-md",
+      "file_count": 5,
+      "size_kb": 52,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/ai-architect.service.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/audit.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/codegen",
+      "file_count": 8,
+      "size_kb": 64,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/conformance",
+      "file_count": 6,
+      "size_kb": 44,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/convert",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/cost-estimation",
+      "file_count": 4,
+      "size_kb": 28,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/daemon",
+      "file_count": 7,
+      "size_kb": 68,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/deployment",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/dev-server",
+      "file_count": 5,
+      "size_kb": 56,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/evals",
+      "file_count": 1,
+      "size_kb": 68,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/export",
+      "file_count": 29,
+      "size_kb": 496,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/extension-team",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/framework-import",
+      "file_count": 2,
+      "size_kb": 20,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/generation.service.ts",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/git-rollback.service.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/git.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/github-sync",
+      "file_count": 4,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/gitlab-agent.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/governance",
+      "file_count": 3,
+      "size_kb": 52,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/governance-client.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/id-card.service.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/identity",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/import",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/interfaces",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/knowledge-generation.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/knowledge.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/llms-txt",
+      "file_count": 1,
+      "size_kb": 24,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/manifest",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "REWRITE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/mcp",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/mcp-manifest",
+      "file_count": 1,
+      "size_kb": 4,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/messaging",
+      "file_count": 5,
+      "size_kb": 64,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/migration",
+      "file_count": 1,
+      "size_kb": 24,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "REWRITE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/migration-transform.service.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "REWRITE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/migration.service.ts",
+      "file_count": 1,
+      "size_kb": 28,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "REWRITE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/multi-agent",
+      "file_count": 1,
+      "size_kb": 24,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/observability",
+      "file_count": 1,
+      "size_kb": 60,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/pricing",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/registry",
+      "file_count": 3,
+      "size_kb": 20,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/registry.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/release-automation",
+      "file_count": 12,
+      "size_kb": 100,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/runtime",
+      "file_count": 12,
+      "size_kb": 188,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/serialization",
+      "file_count": 3,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/skill-registry.service.ts",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/skills",
+      "file_count": 2,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/skills-pipeline",
+      "file_count": 5,
+      "size_kb": 72,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/structure",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/taxonomy-service.ts",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/taxonomy-validator.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/taxonomy.service.ts",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/template-processor.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/template.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/test-runner",
+      "file_count": 3,
+      "size_kb": 24,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/trust",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/validation",
+      "file_count": 6,
+      "size_kb": 76,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "REWRITE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/validation-zod.service.ts",
+      "file_count": 1,
+      "size_kb": 16,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/validation.service.ts",
+      "file_count": 1,
+      "size_kb": 20,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/validators",
+      "file_count": 18,
+      "size_kb": 140,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "REWRITE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/version-detection.service.ts",
+      "file_count": 1,
+      "size_kb": 8,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/wizard",
+      "file_count": 3,
+      "size_kb": 44,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "src/services/workspace",
+      "file_count": 1,
+      "size_kb": 12,
+      "type": "service_module",
+      "owner_guess": "openstandardagents-runtime",
+      "classification": "QUARANTINE",
+      "reason": "src/services framework sprawl; thin validator only in recovery",
+      "duplicate_of": null
+    },
+    {
+      "path": "WORKING_DEMOs/agents",
+      "type": "external_repo",
+      "owner_guess": "platform-agents",
+      "classification": "EXTERNAL_VALIDATE",
+      "reason": "Must be OSSA-validated; not vendored into this repo",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "WORKING_DEMOs/cedar-policies",
+      "type": "external_repo",
+      "owner_guess": "cedar-policies",
+      "classification": "EXTRACT",
+      "reason": "Policy source; consumed via compliance-engine API",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "cloned-for-today/compliance-engine",
+      "type": "external_repo",
+      "owner_guess": "compliance-engine",
+      "classification": "EXTRACT",
+      "reason": "CaaS: /api/v1/compliance/ossa/validate",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "WORKING_DEMOs/contractplane-sdk",
+      "type": "external_repo",
+      "owner_guess": "contractplane",
+      "classification": "EXTRACT",
+      "reason": "Evidence SDK consumer",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "cloned-for-today/agent-tracer",
+      "type": "external_repo",
+      "owner_guess": "agent-tracer",
+      "classification": "EXTRACT",
+      "reason": "Trace/evidence consumer",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "WORKING_DEMOs/skills",
+      "type": "external_repo",
+      "owner_guess": "skills",
+      "classification": "EXTRACT",
+      "reason": "OSSA API consumer",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "WORKING_DEMOs/ossa-deploy",
+      "type": "external_repo",
+      "owner_guess": "ossa-deploy",
+      "classification": "EXTRACT",
+      "reason": "OSSA API consumer",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    },
+    {
+      "path": "WORKING_DEMOs/ossa-studio",
+      "type": "external_repo",
+      "owner_guess": "ossa-studio",
+      "classification": "EXTRACT",
+      "reason": "OSSA API consumer",
+      "size_kb": 0,
+      "duplicate_of": null,
+      "file_count": 0
+    }
+  ]
+}

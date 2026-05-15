@@ -1,0 +1,233 @@
+{
+  "generated_at": "2026-05-15",
+  "branch": "recovery/v0.5.2-reconstruction",
+  "classifications_used": [
+    "KEEP",
+    "REWRITE",
+    "QUARANTINE",
+    "ARCHIVE",
+    "DELETE_CANDIDATE",
+    "EXTRACT"
+  ],
+  "summary": {
+    "total_findings": 26,
+    "by_classification": {
+      "REWRITE": 5,
+      "QUARANTINE": 13,
+      "KEEP": 1,
+      "ARCHIVE": 4,
+      "DELETE_CANDIDATE": 1,
+      "EXTRACT": 2
+    }
+  },
+  "findings": [
+    {
+      "path": "package.json exports ./schema",
+      "classification": "REWRITE",
+      "reason": "Points to spec/v0.4/agent.schema.json while .version.json says spec/v0.5",
+      "confidence": "high",
+      "recommended_action": "Point exports to spec/v0.5 only",
+      "impact": "Consumers load wrong schema authority"
+    },
+    {
+      "path": "src/services/validation-zod.service.ts",
+      "classification": "QUARANTINE",
+      "reason": "Imports vendor validators (crewai, langchain, etc.)",
+      "confidence": "high",
+      "recommended_action": "Replace with ajv + generated zod from spec",
+      "impact": "False validation surface"
+    },
+    {
+      "path": "src/tools/generators/gen-zod.ts",
+      "classification": "KEEP",
+      "reason": "Correct generator pattern exists but unused by validation service",
+      "confidence": "high",
+      "recommended_action": "Wire as sole zod source in build",
+      "impact": "Drift between hand-written and generated zod"
+    },
+    {
+      "path": "openapi/ossa-api.openapi.yaml",
+      "classification": "QUARANTINE",
+      "reason": "v0.4.0 Wizard/Export/Convert API; not spec/v0.5 invocation",
+      "confidence": "high",
+      "recommended_action": "Replace with spec/v0.5/invocation.openapi.yaml",
+      "impact": "Wrong public API contract"
+    },
+    {
+      "path": "spec/v0.5/invocation.openapi.yaml",
+      "classification": "REWRITE",
+      "reason": "Missing or incomplete vs plan target",
+      "confidence": "medium",
+      "recommended_action": "Author canonical OpenAPI 3.1",
+      "impact": "No API-first gate"
+    },
+    {
+      "path": "spec/v0.4",
+      "classification": "ARCHIVE",
+      "reason": "Legacy schema tree still referenced by exports",
+      "confidence": "high",
+      "recommended_action": "Quarantine; single spec/v0.5 authority",
+      "impact": "Dual schema versions"
+    },
+    {
+      "path": "spec/v1",
+      "classification": "ARCHIVE",
+      "reason": "Experimental parallel spec tree",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "Confusion"
+    },
+    {
+      "path": "spec/schema",
+      "classification": "ARCHIVE",
+      "reason": "Duplicate schema layout",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "Confusion"
+    },
+    {
+      "path": "spec/uadp",
+      "classification": "ARCHIVE",
+      "reason": "UADP naming superseded by OSSA v0.5 registry model",
+      "confidence": "medium",
+      "recommended_action": "Quarantine",
+      "impact": "Naming drift"
+    },
+    {
+      "path": "spec/extensions/emotion*",
+      "classification": "QUARANTINE",
+      "reason": "Non-core extension sprawl for v0.5.2",
+      "confidence": "high",
+      "recommended_action": "Quarantine until v0.6",
+      "impact": "Scope creep"
+    },
+    {
+      "path": "plugins/",
+      "classification": "QUARANTINE",
+      "reason": "~475 files; duplicates agents workspace patterns",
+      "confidence": "high",
+      "recommended_action": "Move to quarantine/2026-05-15/",
+      "impact": "Repo is plugin dump not standards body"
+    },
+    {
+      "path": "src/adapters/",
+      "classification": "QUARANTINE",
+      "reason": "Export/runtime/vendor adapters belong in consumer repos",
+      "confidence": "high",
+      "recommended_action": "Immediate quarantine per decision A",
+      "impact": "SoD violation"
+    },
+    {
+      "path": "src/mesh/",
+      "classification": "QUARANTINE",
+      "reason": "Agent mesh runtime; belongs in agent-mesh package",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "SoD violation"
+    },
+    {
+      "path": "src/deploy/",
+      "classification": "QUARANTINE",
+      "reason": "Deploy orchestration; belongs in ossa-deploy",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "SoD violation"
+    },
+    {
+      "path": "src/services/* (bulk)",
+      "classification": "QUARANTINE",
+      "reason": "64 service modules; framework not standards",
+      "confidence": "high",
+      "recommended_action": "Keep thin validator/discovery/identity only",
+      "impact": "Unmaintainable surface"
+    },
+    {
+      "path": "src/mcp-server/",
+      "classification": "QUARANTINE",
+      "reason": "MCP server runtime in standards repo",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "SoD violation"
+    },
+    {
+      "path": "src/runtime/",
+      "classification": "QUARANTINE",
+      "reason": "Runtime execution in standards repo",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "SoD violation"
+    },
+    {
+      "path": "examples/ (bulk)",
+      "classification": "QUARANTINE",
+      "reason": "531+ files; keep 4 canonical conformance examples only",
+      "confidence": "high",
+      "recommended_action": "Quarantine bulk; KEEP minimal set",
+      "impact": "CI noise"
+    },
+    {
+      "path": ".gitlab/ runner flow k8s release-automation",
+      "classification": "QUARANTINE",
+      "reason": "Heavy ops not spec-first CI",
+      "confidence": "medium",
+      "recommended_action": "Replace with validation-jobs fail-closed",
+      "impact": "CI complexity"
+    },
+    {
+      "path": "drupal-contributor-docker/",
+      "classification": "QUARANTINE",
+      "reason": "Drupal docker unrelated to OSSA spec",
+      "confidence": "high",
+      "recommended_action": "Quarantine",
+      "impact": "Scope creep"
+    },
+    {
+      "path": "legacy-agents-workspace-2026-05-11/",
+      "classification": "DELETE_CANDIDATE",
+      "reason": "Untracked duplicate of agents workspace",
+      "confidence": "high",
+      "recommended_action": "Remove from working tree (not quarantine)",
+      "impact": "Disk clutter"
+    },
+    {
+      "path": "semantic-release / release-please",
+      "classification": "REWRITE",
+      "reason": "Replace with changesets per recovery plan",
+      "confidence": "high",
+      "recommended_action": "pnpm + changesets",
+      "impact": "Release process drift"
+    },
+    {
+      "path": "npx openapi-typescript",
+      "classification": "EXTRACT",
+      "reason": "Use pinned devDependency not ad hoc npx",
+      "confidence": "high",
+      "recommended_action": "Pin in package.json",
+      "impact": "Non-reproducible builds"
+    },
+    {
+      "path": "compliance-engine API",
+      "classification": "EXTRACT",
+      "reason": "OSSA validate should HTTP to CaaS not reimplement Cedar",
+      "confidence": "high",
+      "recommended_action": "packages/policy HTTP client",
+      "impact": "Duplicate compliance logic"
+    },
+    {
+      "path": "README.md SwarmOrchestrator claims",
+      "classification": "REWRITE",
+      "reason": "Describes runtime not OpenAPI:APIs :: OSSA:Agents",
+      "confidence": "high",
+      "recommended_action": "Rewrite after spec authority",
+      "impact": "Wrong product narrative"
+    },
+    {
+      "path": "VISION.md ossa export lifecycle",
+      "classification": "REWRITE",
+      "reason": "Multi-target export in this repo contradicts recovery",
+      "confidence": "high",
+      "recommended_action": "Align to spec-first standards",
+      "impact": "Wrong vision doc"
+    }
+  ]
+}
