@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+import { Command } from 'commander';
+import { loadWellKnownFromRepo } from '@bluefly/ossa-discovery';
+import { resolveDid } from '@bluefly/ossa-identity';
+import { validateManifestFile } from '@bluefly/ossa-validator';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+const program = new Command();
+program.name('ossa').description('OSSA v0.5 standards CLI').version('0.5.2');
+
+program
+  .command('validate')
+  .argument('<manifest>', 'Path to .ossa.yaml manifest')
+  .description('Validate manifest against spec/v0.5 schemas')
+  .action(async (manifest: string) => {
+    const result = await validateManifestFile(manifest);
+    if (!result.valid) {
+      for (const err of result.errors) {
+        process.stderr.write(`${err.path}: ${err.message}\n`);
+      }
+      process.exit(1);
+    }
+    process.stdout.write('valid\n');
+  });
+
+program
+  .command('validate-spec')
+  .description('Print well-known OSSA spec pointers from this repo')
+  .action(async () => {
+    const doc = await loadWellKnownFromRepo(repoRoot);
+    process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
+  });
+
+program
+  .command('resolve-did')
+  .argument('<did>', 'did:web:... identifier')
+  .description('Resolve a DID document')
+  .action(async (did: string) => {
+    const doc = await resolveDid(did);
+    process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
+  });
+
+program.parseAsync(process.argv).catch((err: unknown) => {
+  process.stderr.write(`${String(err)}\n`);
+  process.exit(1);
+});
