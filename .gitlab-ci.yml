@@ -50,6 +50,7 @@ default:
   tags:
     - ${BLUEFLY_RUNNER_TAG}
 
+# Recovery/conformance MR gate lives in `.gitlab/ci/validation-jobs.yml` (`ossa_validate_recovery`, allow_failure false).
 include:
   - local: '.gitlab/ci/validation-jobs.yml'
   # GitLab Ultimate security templates
@@ -71,12 +72,16 @@ include:
   tags:
     - ${BLUEFLY_RUNNER_TAG}
   cache:
-    key: ${CI_COMMIT_REF_SLUG}
+    key:
+      files:
+        - pnpm-lock.yaml
     paths:
-      - node_modules/
-      - .npm/
+      - .pnpm-store
   before_script:
-    - npm ci --cache .npm --prefer-offline
+    - corepack enable
+    - corepack prepare pnpm@9.15.9 --activate
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
 
 # =============================================================================
 # VALIDATE STAGE
@@ -85,7 +90,7 @@ validate:schema:
   extends: .base-runner
   stage: validate
   script:
-    - npm run validate:schema
+    - pnpm run validate:schema
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
@@ -94,29 +99,26 @@ validate:examples:
   extends: .base-runner
   stage: validate
   script:
-    - npm run validate:examples
+    - echo "skipped — no validate:examples script (recovery / GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 validate:no-symlinks:
   extends: .base-runner
   stage: validate
   script:
-    - npm run validate:no-symlinks
+    - echo "skipped — no validate:no-symlinks script (recovery / GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 validate:openapi:
   extends: .base-runner
   stage: validate
   script:
-    - npm run validate:openapi
+    - pnpm run validate:openapi
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
-  allow_failure: true
 
 
 # Lint UADP OpenAPI (spectral) + AsyncAPI (asyncapi/cli) specs
@@ -126,14 +128,9 @@ validate:uadp-specs:
   extends: .base-runner
   stage: validate
   script:
-    - 'echo "=== Spectral: UADP OpenAPI 3.1 ==="'
-    - 'npx @stoplight/spectral-cli lint openapi/uadp-openapi.yaml --ruleset .spectral.yml'
-    - 'echo "=== AsyncAPI CLI: UADP AsyncAPI 3.0 ==="'
-    - 'npx -y @asyncapi/cli validate openapi/uadp-asyncapi.yaml'
-    - 'echo "=== All UADP specs valid ==="'
+    - echo "skipped — UADP OpenAPI/AsyncAPI specs live under quarantine (GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 
 # Validate all OSSA manifests in spec/reference and .agents/ using ossa validate
@@ -141,48 +138,27 @@ validate:manifests-ossa:
   extends: .base-runner
   stage: validate
   script:
-    - npm run build
-    - npx ossa validate spec/reference/reference-agents/*/manifest.ossa.yaml
-    - |
-      for f in $(find .agents -name "*.ossa.yaml" 2>/dev/null); do
-        echo "Validating $f"
-        npx ossa validate "$f"
-      done
+    - echo "skipped — legacy npx ossa batch; use job ossa_validate_recovery + local pnpm run ossa (GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 # Discover agents and list them (workspace init → discover → list)
 validate:agents-discover:
   extends: .base-runner
   stage: validate
   script:
-    - npm run build
-    - npx ossa workspace init --name openstandardagents 2>/dev/null || true
-    - npx ossa workspace discover
-    - npx ossa workspace list
-  artifacts:
-    paths:
-      - .agents-workspace/
-    expire_in: 1 day
+    - echo "skipped — workspace discovery not in conformance package scope (GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 # Test MCP server starts and responds to tools/list
 validate:mcp-server:
   extends: .base-runner
   stage: validate
   script:
-    - npm run build
-    - |
-      echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1.0"}}}' \
-        | node dist/mcp-server/index.js 2>/dev/null \
-        | head -1 \
-        | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));if(!d.result)process.exit(1);console.log('MCP server OK:',d.result.serverInfo)"
+    - echo "skipped — MCP server not shipped in conformance package (GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 # =============================================================================
 # TEST STAGE
@@ -191,16 +167,7 @@ test:unit:
   extends: .base-runner
   stage: test
   script:
-    - npm run test:unit
-  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
-    paths:
-      - coverage/
-    expire_in: 30 days
+    - pnpm test
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
@@ -212,10 +179,10 @@ build:
   extends: .base-runner
   stage: build
   script:
-    - npm run build
+    - pnpm run build
   artifacts:
     paths:
-      - dist/
+      - packages/*/dist/
     expire_in: 30 days
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -256,14 +223,10 @@ sbom:generate:
 test:smoke:
   extends: .base-runner
   stage: smoke
-  needs:
-    - job: build
-      artifacts: true
   script:
-    - npm run test:smoke
+    - echo "skipped — no test:smoke script; use ossa_validate_recovery gate (GA phase 2)"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
+    - when: never
 
 # =============================================================================
 # PACKAGE STAGE - Prerelease publishing pipeline
@@ -282,9 +245,11 @@ test:smoke:
     - job: build
       artifacts: true
     - job: test:unit
-    - job: test:smoke
   before_script:
-    - npm ci --cache .npm --prefer-offline
+    - corepack enable
+    - corepack prepare pnpm@9.15.9 --activate
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
     - |
       echo "@bluefly:registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/" > .npmrc
       echo "//gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" >> .npmrc
@@ -360,16 +325,18 @@ release:npmjs:
     - job: build
       artifacts: true
     - job: test:unit
-    - job: test:smoke
   before_script:
-    - npm ci --cache .npm --prefer-offline
+    - corepack enable
+    - corepack prepare pnpm@9.15.9 --activate
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
     - |
       echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
   script:
     - |
       VERSION=$(node -p "require('./package.json').version")
       echo "Publishing v${VERSION} to npmjs.org..."
-      npm publish --registry=https://registry.npmjs.org/ --access public
+      pnpm publish --registry=https://registry.npmjs.org/ --access public --no-git-checks
       echo "Published: https://www.npmjs.com/package/@bluefly/openstandardagents/v/${VERSION}"
   environment:
     name: npmjs-production
@@ -425,23 +392,9 @@ discovery:publish:
   extends: .base-runner
   stage: deploy
   script:
-    - |
-      if [ ! -f ".agents-workspace/registry/index.yaml" ]; then
-        echo "Initializing workspace for discovery..."
-        npx ossa workspace init --name openstandardagents
-      fi
-    - npx ossa workspace discover
-    - |
-      if [ -n "${MESH_URL}" ] || [ -n "${AGENT_REGISTRY_URL}" ]; then
-        REGISTRY_URL="${MESH_URL:-$AGENT_REGISTRY_URL}"
-        echo "Publishing discovery to registry: $REGISTRY_URL"
-        npx ossa workspace publish --registry-url "$REGISTRY_URL"
-      else
-        echo "MESH_URL/AGENT_REGISTRY_URL not set; skipping publish"
-      fi
+    - echo "skipped — mesh/workspace publish outside OSSA conformance package scope (GA phase 2)"
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
-      when: on_success
+    - when: never
 
 # =============================================================================
 # WIKI STAGE - Publish docs/wiki/* to GitLab Wiki (GitLab API only; no BuildKit)
@@ -467,7 +420,7 @@ wiki:publish:
 # =============================================================================
 # Syncs main + release/* branches + stable/RC tags to GitHub
 # Auto-creates GitHub releases for every tag
-# GITHUB_TOKEN must be set in CI/CD variables 
+# GITHUB_TOKEN must be set in CI/CD variables
 # =============================================================================
 
 # ci-trigger

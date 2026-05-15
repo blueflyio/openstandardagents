@@ -1,8 +1,13 @@
+# Canonical consumer-conformance gate: pnpm workspace + cloned agentictools/agents (canonical path agents/@blu/agent.ossa.yaml).
+# Clone uses CI_JOB_TOKEN against same GitLab server (gitlab.com Bluefly group).
 ossa_validate_recovery:
   stage: test
   image: node:22-bookworm
   variables:
     OSSA_AGENTS_ROOT: "${CI_PROJECT_DIR}/../agents"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
   before_script:
     - apt-get update -qq && apt-get install -y -qq git > /dev/null
     - |

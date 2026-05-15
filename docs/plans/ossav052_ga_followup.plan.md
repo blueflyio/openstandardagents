@@ -105,6 +105,8 @@ Actions:
 
 **Tests:** pipeline green on MR; no `allow_failure: true` on validation.
 
+**Execution record (2026-05-15, repo):** `.base-runner` uses Corepack/pnpm pinned to `pnpm@9.15.9`, frozen lockfile, `.pnpm-store` cache. Removed `allow_failure` from `validate:openapi`. Legacy jobs incompatible with conformance layout (removed npm scripts, quarantined UADP paths, MCP server, workspace discover, manifest batch via `npx ossa`) and `discovery:publish` mesh path are pinned `rules: when: never` with rationale in echo. `test:unit` → `pnpm test`; `build` → `pnpm run build` + `packages/*/dist/` artifacts; `test:smoke` skipped (no script); `.package-base`/`release:npmjs` install via pnpm. `ossa_validate_recovery` keeps clone `gitlab.com` path `blueflyio/agentictools/agents`; explicit `rules` for MR + protected branches. Pipeline pass/fail on GitLab MR not exercised from this workspace.
+
 ---
 
 ## Phase 3 — Contract polish (Spectral-zero-warning)
