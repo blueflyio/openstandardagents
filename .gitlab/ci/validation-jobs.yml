@@ -22,4 +22,6 @@ ossa_validate_recovery:
     - pnpm test
     - pnpm validate:schema
     - pnpm validate:openapi
+    - pnpm validate:reference-openapi
+    - pnpm gen:check
   allow_failure: false
