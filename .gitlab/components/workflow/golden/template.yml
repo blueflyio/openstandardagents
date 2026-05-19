@@ -239,8 +239,8 @@ test:ai-ml:
         if [ "$OSSA_COMPLIANCE_CHECK" = "true" ] && [ -f "package.json" ]; then
           npm ci
           
-          # Test UADP (Universal AI Discovery Protocol)
-          npm run test:uadp 2>/dev/null || echo "UADP tests not available"
+          # Test DUADP (Decentralized Universal AI Discovery Protocol)
+          npm run test:duadp 2>/dev/null || echo "DUADP tests not available"
           
           # Test Registry Bridge Service
           npm run test:integration 2>/dev/null || echo "Integration tests not available"

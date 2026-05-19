@@ -393,7 +393,7 @@ function createAgentIdentity(
     id: randomUUID(),
     namespace: 'test',
     name,
-    uri: `uadp://test/${name}`,
+    uri: `duadp://test/${name}`,
     capabilities,
     version: '1.0.0',
   };

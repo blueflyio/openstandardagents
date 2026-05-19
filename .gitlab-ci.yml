@@ -121,14 +121,14 @@ validate:openapi:
     - if: $CI_COMMIT_BRANCH =~ /^(main|release\/)/
 
 
-# Lint UADP OpenAPI (spectral) + AsyncAPI (asyncapi/cli) specs
+# Lint DUADP OpenAPI (spectral) + AsyncAPI (asyncapi/cli) specs
 # spectral already in devDeps: @stoplight/spectral-cli
 # asyncapi: installed ad-hoc via npx — no custom linting code
 validate:uadp-specs:
   extends: .base-runner
   stage: validate
   script:
-    - echo "skipped — UADP OpenAPI/AsyncAPI specs live under quarantine (GA phase 2)"
+    - echo "skipped — DUADP OpenAPI/AsyncAPI specs live under quarantine (GA phase 2)"
   rules:
     - when: never
 

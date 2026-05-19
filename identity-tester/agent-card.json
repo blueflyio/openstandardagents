@@ -1,5 +1,5 @@
 {
-  "uri": "uadp://default/identity-tester",
+  "uri": "duadp://identity-tester",
   "name": "identity-tester",
   "version": "1.0.0",
   "ossaVersion": "ossa/v0.4",
