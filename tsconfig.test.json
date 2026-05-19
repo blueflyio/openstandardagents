@@ -13,7 +13,7 @@
   },
   "include": [
     "tests/**/*",
-    "src/**/*"
+    "packages/*/src/**/*.ts"
   ],
   "exclude": [
     "node_modules",
