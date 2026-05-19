@@ -8,8 +8,8 @@
   "properties": {
     "uri": {
       "type": "string",
-      "pattern": "^uadp://",
-      "description": "Agent URI in the format uadp://{namespace}/{name}"
+      "pattern": "^duadp://",
+      "description": "Agent URI in the format duadp://{namespace}/{name}"
     },
     "name": {
       "type": "string",

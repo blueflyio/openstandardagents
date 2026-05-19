@@ -1,7 +1,7 @@
 # OSSA v0.5.2 recovery — honest audit (2026-05-15)
 
-**Branch:** `recovery/v0.5.2-reconstruction`  
-**Auditor:** recovery agent (post-implementation review)  
+**Branch:** `recovery/v0.5.2-reconstruction`
+**Auditor:** recovery agent (post-implementation review)
 **Verdict:** Recoverable spec-first core exists; prior recovery overstated “done” while shipping toy examples and leaving ~542 legacy `src/` files in tree.
 
 ## What actually works (verified commands)
