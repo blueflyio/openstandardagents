@@ -1,6 +1,6 @@
 # OSSA Registry Governance & Publishing Guidelines
 
-This document outlines the governance model, publishing workflow, and required metadata for agents distributed via the Agent Registry (`agent-mesh` and UADP discovery layer). Compliance with these guidelines ensures ecosystem trust, supply-chain security, and proper lifecycle management.
+This document outlines the governance model, publishing workflow, and required metadata for agents distributed via the Agent Registry (`agent-mesh` and DUADP discovery layer). Compliance with these guidelines ensures ecosystem trust, supply-chain security, and proper lifecycle management.
 
 ## 1. Required Registry Identifiers
 To participate in the Open Agent Registry, an OSSA manifest MUST include the following identifiers in its `metadata` section:
@@ -22,7 +22,7 @@ The openstandardagents registry follows a **push-from-source** model via `agent-
 1. **Local Development**: Authors define `.agents/` YAML files in their respective project repositories.
 2. **Validation**: Run `ossa validate --strict` to ensure structural integrity.
 3. **Commit & CI**: Once pushed, the agent platform CLI automatically triggers standard linting (`ossa lint`).
-4. **BuildKit UADP Sync**: The `agent-buildkit publish` command extracts the manifest data and publishes it to `agent-mesh`. Direct database writes to consumers (like the Legacy Node API in `marketplace/api`) are deprecated. `agent-mesh` is the single source of truth.
+4. **BuildKit DUADP Sync**: The `agent-buildkit publish` command extracts the manifest data and publishes it to `agent-mesh`. Direct database writes to consumers (like the Legacy Node API in `marketplace/api`) are deprecated. `agent-mesh` is the single source of truth.
 
 ## 4. Lifecycle & Disclosure Process
 Publishers are fully responsible for the maintenance and explicit revocation of their agents.

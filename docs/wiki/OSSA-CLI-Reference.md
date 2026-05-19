@@ -115,7 +115,7 @@ The OSSA CLI is the single tool for creating, validating, and exporting OSSA age
 
 ---
 
-## Workspace (two-tier / UADP-style)
+## Workspace (two-tier / DUADP-style)
 
 | Command | Purpose |
 |---------|---------|

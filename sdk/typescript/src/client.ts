@@ -19,7 +19,7 @@ export class UadpClient {
   private headers: Record<string, string>;
 
   constructor(
-    /** Base URL of the UADP node (e.g., "https://marketplace.example.com") */
+    /** Base URL of the DUADP node (e.g., "https://marketplace.example.com") */
     public readonly baseUrl: string,
     options: UadpClientOptions = {},
   ) {
@@ -28,9 +28,9 @@ export class UadpClient {
     this.headers = options.headers ?? {};
   }
 
-  /** Discover the node by fetching /.well-known/uadp.json */
+  /** Discover the node by fetching /.well-known/duadp.json */
   async discover(): Promise<UadpManifest> {
-    const url = new URL('/.well-known/uadp.json', this.baseUrl);
+    const url = new URL('/.well-known/duadp.json', this.baseUrl);
     const res = await this.request(url.toString());
     this.manifest = res as UadpManifest;
     return this.manifest;

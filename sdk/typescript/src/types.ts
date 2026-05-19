@@ -1,4 +1,4 @@
-/** UADP Node Discovery Manifest (/.well-known/uadp.json) */
+/** DUADP Node Discovery Manifest (/.well-known/duadp.json) */
 export interface UadpManifest {
   protocol_version: string;
   node_name: string;

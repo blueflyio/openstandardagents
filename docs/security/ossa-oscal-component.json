@@ -16,7 +16,7 @@
         "uuid": "ossa-agent-manifest-component",
         "type": "software",
         "title": "OSSA Agent Manifest (v0.4)",
-        "description": "Declarative YAML manifest defining an AI agent's identity, capabilities, security controls, and lifecycle. Enforced by the OSSA CLI and UADP registry.",
+        "description": "Declarative YAML manifest defining an AI agent's identity, capabilities, security controls, and lifecycle. Enforced by the OSSA CLI and DUADP registry.",
         "control-implementations": [
           {
             "uuid": "ossa-nist-sp800-53-r5",
@@ -58,7 +58,7 @@
               {
                 "uuid": "impl-ia-3",
                 "control-id": "ia-3",
-                "description": "Device Identification and Authentication: `metadata.x-signature` with `type: did` enables DID-based cryptographic identity for agents, resolved via `did:web:` or `did:key:` using the UADP trust verification endpoint."
+                "description": "Device Identification and Authentication: `metadata.x-signature` with `type: did` enables DID-based cryptographic identity for agents, resolved via `did:web:` or `did:key:` using the DUADP trust verification endpoint."
               },
 
               {

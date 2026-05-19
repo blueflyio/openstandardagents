@@ -1,7 +1,7 @@
 {
   "name": "@bluefly/duadp",
   "version": "0.1.0",
-  "description": "Universal AI Discovery Protocol (UADP) client and server SDK",
+  "description": "Universal AI Discovery Protocol (DUADP) client and server SDK",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

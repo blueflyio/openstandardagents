@@ -9,7 +9,7 @@ export interface ConformanceResult {
 }
 
 /**
- * Run UADP conformance tests against a live node.
+ * Run DUADP conformance tests against a live node.
  *
  * Usage:
  * ```ts
@@ -26,12 +26,12 @@ export async function runConformanceTests(baseUrl: string): Promise<ConformanceR
     const manifest = await client.discover();
     const validation = validateManifest(manifest);
     if (validation.valid) {
-      results.push({ test: 'GET /.well-known/uadp.json', passed: true });
+      results.push({ test: 'GET /.well-known/duadp.json', passed: true });
     } else {
-      results.push({ test: 'GET /.well-known/uadp.json', passed: false, error: validation.errors.join('; ') });
+      results.push({ test: 'GET /.well-known/duadp.json', passed: false, error: validation.errors.join('; ') });
     }
   } catch (err) {
-    results.push({ test: 'GET /.well-known/uadp.json', passed: false, error: String(err) });
+    results.push({ test: 'GET /.well-known/duadp.json', passed: false, error: String(err) });
   }
 
   // Test 2: Skills endpoint
