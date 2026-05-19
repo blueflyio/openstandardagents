@@ -9,7 +9,7 @@ pre-commit:
   parallel: true
   commands:
     typecheck:
-      run: npx tsc --noEmit
+      run: pnpm run typecheck
       stage_fixed: false
 
     no-secrets:
@@ -29,13 +29,9 @@ pre-commit:
           exit 1
         fi
 
-    validate-gitlab-ci:
-      run: tsx src/tools/validation/gitlab-ci-validator.ts .gitlab-ci.yml
-      glob: ".gitlab-ci.yml"
-      stage_fixed: true
-
-    prevent-hardcoded-versions:
-      run: tsx src/tools/validation/version-validator.ts
+    validate-schema:
+      run: pnpm run validate:schema
+      glob: "spec/**/*.json"
       stage_fixed: false
 
 pre-push:
@@ -69,12 +65,10 @@ pre-push:
           exit 1
         fi
 
-    architecture-audit:
+    validate-schema:
       priority: 3
-      run: tsx src/tools/validation/architecture-audit.ts
+      run: pnpm run validate:schema
 
-    validate-all:
-      run: npm run validate
-
-    validate-deps:
-      run: npm run validate:deps
+    validate-openapi:
+      priority: 4
+      run: pnpm run validate:openapi
