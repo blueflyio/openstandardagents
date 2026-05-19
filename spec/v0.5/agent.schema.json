@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://openstandardagents.org/schemas/v0.4.7/agent.schema.json",
-  "title": "OSSA v0.4.7 Agent Manifest Schema",
-  "description": "Open Standard for Software Agents (OSSA) v0.4.7 - Extends v0.4 with Agent Identity, Security Posture, and Protocol Declarations. Backward compatible with v0.4 manifests.",
+  "$id": "https://openstandardagents.org/schemas/v0.5/agent.schema.json",
+  "title": "OSSA v0.5 Agent Manifest Schema",
+  "description": "Open Standard for Software Agents (OSSA) v0.5 - Agent Identity, Security Posture, Protocol Declarations, and Emotion Extension. Backward compatible with v0.4 manifests.",
   "type": "object",
   "required": [
     "apiVersion",
