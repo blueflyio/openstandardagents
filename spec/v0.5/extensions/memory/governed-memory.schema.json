@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/v0.5/extensions/memory/governed-memory.schema.json",
+  "title": "OSSA Governed Memory Contract",
+  "description": "Declares an agent's memory requirements, governance constraints, retention policy, sovereignty rules, compaction strategy, provenance obligations, and Cedar policy binding. Part of the OSSA v0.5 agent card extensions.",
+  "type": "object",
+  "required": ["required", "mode", "scopes", "provenance"],
+  "properties": {
+    "required": {
+      "type": "boolean",
+      "description": "Whether the agent requires persistent memory to function."
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["contextcontrol", "qdrant", "kagent", "drupal", "external"],
+      "description": "Memory provider. contextcontrol = governed MemoryPlane."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["none", "ephemeral", "persistent", "governed"],
+      "description": "none = stateless. ephemeral = session-scoped. persistent = durable. governed = durable with provenance, policy, and evidence."
+    },
+    "scopes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Memory scopes the agent may access. Format: namespace:scope-name."
+    },
+    "retention": {
+      "type": "object",
+      "properties": {
+        "ttl_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum retention in days."
+        },
+        "compact_after_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Days before compaction runs."
+        },
+        "delete_on_revocation": {
+          "type": "boolean",
+          "description": "Hard-delete when memory is revoked."
+        }
+      },
+      "additionalProperties": false
+    },
+    "sovereignty": {
+      "type": "object",
+      "properties": {
+        "allowed_regions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Regions where memory storage is permitted."
+        },
+        "allow_cloud_embedding": {
+          "type": "boolean",
+          "description": "Whether embeddings may be generated via cloud LLM."
+        }
+      },
+      "additionalProperties": false
+    },
+    "compaction": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "strategy": {
+          "type": "string",
+          "enum": ["none", "summary", "evidence_preserving_summary", "semantic_dedupe"],
+          "description": "Compaction strategy. evidence_preserving_summary retains provenance and policy context."
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 100,
+          "description": "Max tokens per compacted memory fragment."
+        }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["required"],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether memory provenance must be tracked."
+        },
+        "cite_memory_fragments": {
+          "type": "boolean",
+          "description": "Whether tool outputs must cite which memory fragments were used."
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "cedar_policy": {
+          "type": "string",
+          "description": "Path or identifier for the Cedar policy governing memory access."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
