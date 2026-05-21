@@ -1,0 +1,54 @@
+{
+  "apiVersion": "ossa/v0.5.1",
+  "kind": "MemoryContract",
+  "metadata": {
+    "name": "content-moderator-memory",
+    "version": "1.0.0",
+    "description": "Memory contract for the content-moderator AMC bundle."
+  },
+  "spec": {
+    "tiers": {
+      "agent": {
+        "collections": ["moderation-decisions", "appeal-history"]
+      },
+      "domain": {
+        "collections": ["moderation-policy", "blocklist"]
+      },
+      "global": {
+        "collections": ["platform-guidelines"]
+      }
+    },
+    "promotion_policy": {
+      "agent_to_domain": "requires_approval",
+      "domain_to_global": "requires_operator",
+      "auto_promote": false
+    },
+    "ttl_defaults": {
+      "agent_tier_seconds": 86400,
+      "domain_tier_seconds": 2592000,
+      "global_tier_seconds": 0
+    },
+    "integrity": {
+      "require_content_hash": true,
+      "hash_algorithm": "sha256"
+    },
+    "evidence": {
+      "emit_on_write": true,
+      "emit_on_read": true,
+      "emit_on_search": true,
+      "emit_on_promote": true,
+      "emit_on_deny": true,
+      "emit_on_delete": true,
+      "evidence_store": "contractplane"
+    },
+    "embedding_policy": {
+      "allowed_providers": ["drupal_ai"],
+      "allow_cloud_embedding": false,
+      "require_local_embedding_for": ["internal", "confidential", "restricted", "regulated"]
+    },
+    "revocation": {
+      "behavior": "quarantine",
+      "emit_evidence": true
+    }
+  }
+}
