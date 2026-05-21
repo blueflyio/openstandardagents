@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.5/extensions/memory/memory-contract.schema.json",
+  "title": "OSSA Memory Contract",
+  "description": "Governed memory contract for OSSA agents. Declares memory tiers, retention policies, access controls, and ContractPlane evidence bindings. Does NOT implement storage — defines what an agent is authorized to remember and under what governance constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "tiers"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "ossa.memory-contract.v1",
+      "description": "Schema version identifier for forward compatibility."
+    },
+    "kind": {
+      "type": "string",
+      "const": "MemoryContract",
+      "description": "OSSA resource kind."
+    },
+    "tiers": {
+      "type": "object",
+      "description": "Memory tier declarations. Each tier maps to the OSSA memory hierarchy (global, domain, agent).",
+      "additionalProperties": false,
+      "properties": {
+        "global": { "$ref": "#/$defs/MemoryTier" },
+        "domain": { "$ref": "#/$defs/MemoryTier" },
+        "agent": { "$ref": "#/$defs/MemoryTier" }
+      },
+      "minProperties": 1
+    },
+    "retentionPolicy": {
+      "$ref": "#/$defs/RetentionPolicy"
+    },
+    "accessControl": {
+      "$ref": "#/$defs/AccessControl"
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceBinding"
+    },
+    "dataClassification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"],
+      "default": "internal",
+      "description": "Data classification level for all memory governed by this contract. Aligns with governance extension data_classification."
+    },
+    "complianceFrameworks": {
+      "type": "array",
+      "description": "Compliance frameworks that apply to memory under this contract.",
+      "items": {
+        "type": "string",
+        "enum": ["SOC2", "HIPAA", "GDPR", "PCI-DSS"]
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "MemoryTier": {
+      "type": "object",
+      "description": "Configuration for a single memory tier.",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this tier is authorized for the agent."
+        },
+        "collections": {
+          "type": "array",
+          "description": "Named memory collections authorized in this tier.",
+          "items": { "$ref": "#/$defs/MemoryCollection" },
+          "minItems": 1
+        },
+        "maxCollections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of collections allowed in this tier."
+        },
+        "writePolicy": {
+          "type": "string",
+          "enum": ["open", "append-only", "operator-approved", "disabled"],
+          "default": "open",
+          "description": "Write access policy. open=agent writes freely, append-only=no overwrites, operator-approved=requires human approval, disabled=read-only."
+        },
+        "readPolicy": {
+          "type": "string",
+          "enum": ["open", "scoped", "disabled"],
+          "default": "open",
+          "description": "Read access policy. open=full read, scoped=own collections only, disabled=no read."
+        }
+      }
+    },
+    "MemoryCollection": {
+      "type": "object",
+      "description": "A named memory collection within a tier.",
+      "additionalProperties": false,
+      "required": ["name", "purpose"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "description": "Collection name. Must be lowercase, alphanumeric with hyphens."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Human-readable purpose statement. Required for audit trail."
+        },
+        "contentType": {
+          "type": "string",
+          "enum": ["facts", "rules", "context", "embeddings", "structured", "unstructured"],
+          "description": "Type of content stored in this collection."
+        },
+        "maxEntries": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum number of entries in this collection."
+        },
+        "maxSizeBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "description": "Maximum total size in bytes for this collection."
+        },
+        "piiAllowed": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether PII may be stored in this collection. If true, GDPR and retention constraints apply."
+        }
+      }
+    },
+    "RetentionPolicy": {
+      "type": "object",
+      "description": "Retention policy for memory governed by this contract.",
+      "additionalProperties": false,
+      "required": ["defaultTtl"],
+      "properties": {
+        "defaultTtl": {
+          "type": "string",
+          "pattern": "^(session|P(\\d+[YMWD])?(T(\\d+[HMS])?)?|permanent)$",
+          "description": "Default time-to-live. 'session' = session lifetime, 'permanent' = no expiry, or ISO 8601 duration (e.g. P30D, P1Y, PT8H)."
+        },
+        "maxTtl": {
+          "type": "string",
+          "pattern": "^(P(\\d+[YMWD])?(T(\\d+[HMS])?)?|permanent)$",
+          "description": "Maximum allowed TTL. Overrides defaultTtl if defaultTtl exceeds this."
+        },
+        "purgeOnAgentDeregistration": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to purge agent-tier memory when the agent is deregistered."
+        },
+        "auditRetentionDays": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 90,
+          "description": "Number of days to retain audit trail entries after memory is purged."
+        }
+      }
+    },
+    "AccessControl": {
+      "type": "object",
+      "description": "Access control rules for memory governed by this contract.",
+      "additionalProperties": false,
+      "properties": {
+        "requiredClearanceLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 1,
+          "description": "Minimum clearance level required to access memory (aligns with governance extension clearance_level)."
+        },
+        "crossAgentSharing": {
+          "type": "string",
+          "enum": ["none", "same-domain", "same-workspace", "explicit-grant"],
+          "default": "none",
+          "description": "Cross-agent memory sharing policy."
+        },
+        "promotionPolicy": {
+          "type": "string",
+          "enum": ["disabled", "operator-approved", "automatic"],
+          "default": "operator-approved",
+          "description": "Policy for promoting agent-tier memory to domain or global tier."
+        },
+        "policyReferences": {
+          "type": "array",
+          "description": "External policy IDs (e.g. Cedar policy IDs) that gate memory access.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]+$"
+          }
+        }
+      }
+    },
+    "EvidenceBinding": {
+      "type": "object",
+      "description": "ContractPlane evidence binding. Declares which memory operations emit evidence events.",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether memory operations emit ContractPlane evidence events."
+        },
+        "eventTypes": {
+          "type": "array",
+          "description": "ContractPlane event types emitted by memory operations. Must be registered in the ContractPlane event taxonomy.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "memory.write.requested",
+              "memory.write.recorded",
+              "memory.read.requested",
+              "memory.read.recorded",
+              "memory.promote.requested",
+              "memory.promote.approved",
+              "memory.promote.denied",
+              "memory.purge.requested",
+              "memory.purge.completed",
+              "memory.retention.expired",
+              "memory.access.denied"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "evidenceClass": {
+          "type": "string",
+          "default": "memory",
+          "description": "Evidence class for ContractPlane trace events."
+        },
+        "integrityMode": {
+          "type": "string",
+          "enum": ["append-only", "hashed", "signed"],
+          "default": "hashed",
+          "description": "Integrity mode for evidence records. Aligns with ContractPlane trace-event integrity.mode."
+        }
+      }
+    }
+  }
+}

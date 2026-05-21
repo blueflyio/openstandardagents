@@ -1,0 +1,40 @@
+{
+  "apiVersion": "ossa/v0.5.1",
+  "kind": "MemoryContract",
+  "metadata": {
+    "name": "code-reviewer-memory",
+    "version": "1.0.0",
+    "description": "Memory contract for the code-reviewer AMC bundle."
+  },
+  "spec": {
+    "tiers": {
+      "agent": {
+        "collections": ["review-comments", "pattern-library"]
+      }
+    },
+    "promotion_policy": {
+      "agent_to_domain": "requires_approval",
+      "auto_promote": false
+    },
+    "integrity": {
+      "require_content_hash": true,
+      "hash_algorithm": "sha256"
+    },
+    "evidence": {
+      "emit_on_write": true,
+      "emit_on_promote": true,
+      "emit_on_deny": true,
+      "emit_on_delete": true,
+      "evidence_store": "contractplane"
+    },
+    "embedding_policy": {
+      "allowed_providers": ["drupal_ai", "ollama"],
+      "allow_cloud_embedding": true,
+      "require_local_embedding_for": ["restricted", "regulated"]
+    },
+    "revocation": {
+      "behavior": "deny_future_use",
+      "emit_evidence": true
+    }
+  }
+}
