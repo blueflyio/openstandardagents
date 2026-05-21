@@ -1,4 +1,5 @@
 {
+  "name": "openstandardagents",
   "version": "0.5.2",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
   "bin": {
