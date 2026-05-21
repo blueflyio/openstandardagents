@@ -33,10 +33,6 @@
     "./validation": {
       "types": "./packages/validator/dist/index.d.ts",
       "import": "./packages/validator/dist/index.js"
-    },
-    "./builder": {
-      "types": "./packages/builder/dist/index.d.ts",
-      "import": "./packages/builder/dist/index.js"
     }
   },
   "scripts": {
