@@ -1,15 +1,6 @@
 {
-  "name": "@bluefly/openstandardagents",
   "version": "0.5.2",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
-  "type": "module",
-  "packageManager": "pnpm@9.15.9",
-  "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://gitlab.com/blueflyio/ossa/openstandardagents.git"
-  },
-  "homepage": "https://openstandardagents.org",
   "bin": {
     "ossa": "packages/cli/dist/cli.js"
   },
@@ -41,6 +32,10 @@
     "./validation": {
       "types": "./packages/validator/dist/index.d.ts",
       "import": "./packages/validator/dist/index.js"
+    },
+    "./builder": {
+      "types": "./packages/builder/dist/index.d.ts",
+      "import": "./packages/builder/dist/index.js"
     }
   },
   "scripts": {
@@ -50,22 +45,15 @@
     "validate:schema": "vitest run tests/conformance/schema.spec.ts",
     "validate:openapi": "spectral lint spec/v0.5/invocation.openapi.yaml --ruleset .spectral.yml",
     "validate:reference-openapi": "spectral lint spec/reference/compliance-engine.openapi.yaml --ruleset .spectral.yml",
+    "validate": "pnpm validate:schema && pnpm validate:openapi && pnpm validate:reference-openapi",
     "ossa": "node packages/cli/dist/cli.js",
-    "publint": "publint",
     "gen:zod": "json-schema-to-zod -i spec/v0.5/agent.schema.json -o packages/validator/codegen/agent.schema.zod.ts -n AgentManifestJsonSchema -d 10 -t AgentManifest -zv 3 -m esm",
     "gen:openapi-ts": "openapi-typescript spec/v0.5/invocation.openapi.yaml -o packages/validator/codegen/invocation.openapi.ts",
     "gen:openapi-compliance-ts": "openapi-typescript spec/reference/compliance-engine.openapi.yaml -o packages/policy/src/codegen/compliance-engine.openapi.ts",
     "gen": "pnpm run gen:zod && pnpm run gen:openapi-ts && pnpm run gen:openapi-compliance-ts",
     "gen:check": "pnpm gen && git diff --exit-code -- packages/validator/codegen packages/policy/src/codegen",
-    "ci:validate": "pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test && pnpm validate:schema && pnpm validate:openapi && pnpm validate:reference-openapi && pnpm gen:check"
-  },
-  "devDependencies": {
-    "@stoplight/spectral-cli": "^6.15.0",
-    "ajv-cli": "^0.6.0",
-    "json-schema-to-zod": "^2.8.1",
-    "openapi-typescript": "^7.13.0",
-    "publint": "^0.3.21",
-    "typescript": "^5.8.3",
-    "vitest": "^3.1.1"
+    "publint": "publint",
+    "release:check": "pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm publint",
+    "ci:validate": "pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm gen:check"
   }
 }
