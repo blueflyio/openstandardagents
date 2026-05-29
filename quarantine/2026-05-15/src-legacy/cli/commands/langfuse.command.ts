@@ -5,9 +5,9 @@
  * Ping dashboard, emit test traces, configure trace env vars.
  *
  * SOLID: Single Responsibility — Langfuse integration only
- * Credentials:
- *   LANGFUSE_PUBLIC_KEY  (source ~/.tokens/langfuse_public.token)
- *   LANGFUSE_SECRET_KEY  (source ~/.tokens/langfuse_secret.token)
+ * Credentials: LANGFUSE_PUBLIC_KEY + LANGFUSE_SECRET_KEY
+ *   Inject via 1Password: op run --env-file=.op-env --account blueflyiollc -- ossa langfuse <cmd>
+ *   Or: resolveSecret('op://blueflyiollc/langfuse/public-key') via @1password/sdk
  *   LANGFUSE_HOST        https://us.cloud.langfuse.com
  */
 
@@ -32,9 +32,9 @@ function getLangfuseCreds(): LangfuseCreds {
   if (!publicKey || !secretKey) {
     console.error(
       chalk.red(
-        '❌ Langfuse keys not set. Run:\n' +
-          '   export LANGFUSE_PUBLIC_KEY=$(cat ~/.tokens/langfuse_public.token)\n' +
-          '   export LANGFUSE_SECRET_KEY=$(cat ~/.tokens/langfuse_secret.token)'
+        '❌ Langfuse keys not set. Inject via 1Password:\n' +
+          '   op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- ossa langfuse <command>\n' +
+          '   Or set OP_SERVICE_ACCOUNT_TOKEN and use resolveSecret() from @1password/sdk'
       )
     );
     process.exit(1);
@@ -127,13 +127,13 @@ langfuseCommand
 
     if (options.shell === 'fish') {
       console.log(chalk.cyan(`set -x LANGFUSE_HOST "${LANGFUSE_HOST}"`));
-      console.log(chalk.cyan(`set -x LANGFUSE_PUBLIC_KEY (cat ~/.tokens/langfuse_public.token)`));
-      console.log(chalk.cyan(`set -x LANGFUSE_SECRET_KEY (cat ~/.tokens/langfuse_secret.token)`));
+      console.log(chalk.cyan(`set -x LANGFUSE_PUBLIC_KEY (op read "op://blueflyiollc/langfuse/public-key")`));
+      console.log(chalk.cyan(`set -x LANGFUSE_SECRET_KEY (op read "op://blueflyiollc/langfuse/secret-key")`));
       console.log(chalk.cyan(`set -x LANGFUSE_RELEASE "ossa-$(date +%Y%m%d)"`));
     } else {
       console.log(chalk.cyan(`export LANGFUSE_HOST="${LANGFUSE_HOST}"`));
-      console.log(chalk.cyan(`export LANGFUSE_PUBLIC_KEY=$(cat ~/.tokens/langfuse_public.token)`));
-      console.log(chalk.cyan(`export LANGFUSE_SECRET_KEY=$(cat ~/.tokens/langfuse_secret.token)`));
+      console.log(chalk.cyan(`export LANGFUSE_PUBLIC_KEY=$(op read "op://blueflyiollc/langfuse/public-key")`));
+      console.log(chalk.cyan(`export LANGFUSE_SECRET_KEY=$(op read "op://blueflyiollc/langfuse/secret-key")`));
       console.log(chalk.cyan(`export LANGFUSE_RELEASE="ossa-$(date +%Y%m%d)"`));
     }
 

@@ -28,7 +28,7 @@ This skill invokes the **ci-fixer-worker** OSSA agent for comprehensive CI/CD pi
 npm i @bluefly/openstandardagents
 
 # Authenticate with GitLab
-export GITLAB_TOKEN=$(cat ~/.tokens/gitlab)
+export GITLAB_TOKEN=$(op read "op://blueflyiollc/gitlab/token")
 export GITLAB_HOST=gitlab.com
 ```
 
