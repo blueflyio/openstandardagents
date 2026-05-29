@@ -52,5 +52,11 @@
     "publint": "publint",
     "release:check": "pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm publint",
     "ci:validate": "pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm gen:check"
+  },
+  "devDependencies": {
+    "@stoplight/spectral-cli": "^6.15.0",
+    "publint": "^0.3.21",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1"
   }
 }
