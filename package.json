@@ -55,6 +55,8 @@
   },
   "devDependencies": {
     "@stoplight/spectral-cli": "^6.15.0",
+    "json-schema-to-zod": "^2.8.1",
+    "openapi-typescript": "^7.13.0",
     "publint": "^0.3.21",
     "typescript": "^5.8.3",
     "vitest": "^3.1.1"
