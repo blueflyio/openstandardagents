@@ -88,6 +88,10 @@
           "type": "object",
           "description": "Target-specific export parity tracking and metadata",
           "additionalProperties": true
+        },
+        "duadp": {
+          "$ref": "#/definitions/DuadpExtension",
+          "description": "Optional shorthand DUADP metadata carried in extensions (e.g. Drupal-authored manifests). Prefer protocols.duadp for full discovery/export bindings."
         }
       },
       "additionalProperties": true
@@ -393,6 +397,25 @@
         }
       },
       "additionalProperties": false
+    },
+    "DuadpExtension": {
+      "type": "object",
+      "description": "Optional shorthand DUADP hints for hosts that have not yet populated protocols.duadp. When both are present, protocols.duadp.discovery_node takes precedence over registry for URL resolution.",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "DUADP discovery node hostname (e.g. discover.duadp.org) or full https URL.",
+          "examples": [
+            "discover.duadp.org",
+            "https://discover.duadp.org"
+          ]
+        },
+        "registered": {
+          "type": "boolean",
+          "description": "Whether this manifest has been published to DUADP and received GAID/DID."
+        }
+      },
+      "additionalProperties": true
     },
     "AgentScopeExtension": {
       "type": "object",
@@ -813,6 +836,10 @@
         "anp": {
           "$ref": "#/definitions/ANPProtocol",
           "description": "Agent Network Protocol (ANP) configuration for decentralized agent networking"
+        },
+        "duadp": {
+          "$ref": "#/definitions/DUADPProtocol",
+          "description": "DUADP (Decentralized Universal AI Discovery Protocol) configuration for mesh discovery, export profiles, and published GAID/DID bindings (OSSA v0.5.2 Phase A)"
         }
       },
       "additionalProperties": true
@@ -1093,6 +1120,108 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "DUADPProtocol": {
+      "type": "object",
+      "description": "DUADP declaration for OSSA agents. Declares which discovery node this agent targets, optional registrar, trust tier, and how a host should materialize manifests for federation. Normative protocol: https://duadp.org/ — this block is the OSSA-side contract; wire formats for validation/export responses live under spec/v0.5/extensions/duadp/.",
+      "properties": {
+        "protocol_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "DUADP protocol semantic version this declaration targets (e.g. 0.1.0).",
+          "examples": [
+            "0.1.0"
+          ]
+        },
+        "discovery_node": {
+          "type": "string",
+          "format": "uri",
+          "description": "HTTPS origin of the DUADP discovery node (e.g. https://discover.duadp.org).",
+          "examples": [
+            "https://discover.duadp.org"
+          ]
+        },
+        "register_node": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional HTTPS origin of the DUADP registrar used to mint GAID/DID pairs.",
+          "examples": [
+            "https://register.duadp.org"
+          ]
+        },
+        "did": {
+          "type": "string",
+          "description": "Decentralized identifier for this agent once published on DUADP (may duplicate ANP DID when both are used).",
+          "examples": [
+            "did:web:agents.example.com:policy-guard"
+          ]
+        },
+        "gaid": {
+          "type": "string",
+          "description": "Global Agent ID minted by DUADP for this manifest.",
+          "examples": [
+            "gaid:duadp:bluefly:compliance-scanner:v1"
+          ]
+        },
+        "trust_tier": {
+          "type": "string",
+          "enum": [
+            "official",
+            "verified",
+            "community",
+            "unverified"
+          ],
+          "description": "Trust tier presented in DUADP catalogs (aligned with OSSA discovery narrative)."
+        },
+        "export": {
+          "type": "object",
+          "description": "Host export preferences when projecting this OSSA manifest to DUADP or /.well-known discovery documents.",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "enum": [
+                "agents_json",
+                "ossa_manifest",
+                "agent_card",
+                "compact_card"
+              ],
+              "default": "ossa_manifest",
+              "description": "Primary serialization profile for automated export pipelines."
+            },
+            "include_skills": {
+              "type": "boolean",
+              "default": true,
+              "description": "Whether related OSSA skills should be embedded or linked in export bundles."
+            },
+            "include_tools": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether Tool API / MCP tool declarations should be inlined in export bundles."
+            }
+          },
+          "additionalProperties": false
+        },
+        "well_known_paths": {
+          "type": "object",
+          "description": "Relative URL paths (from the serving origin) where discovery documents are expected. Hosts (e.g. Drupal ai_agents_ossa) map these to HTTP routes.",
+          "properties": {
+            "agents": {
+              "type": "string",
+              "default": "/.well-known/agents.json",
+              "description": "Agent index document for DUADP-compatible discovery."
+            },
+            "duadp_manifest": {
+              "type": "string",
+              "default": "/.well-known/duadp.json",
+              "description": "Node-level DUADP manifest path."
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false

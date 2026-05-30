@@ -1,0 +1,24 @@
+apiVersion: ossa/v0.5.1
+kind: Agent
+metadata:
+  name: duadp-phase-a-example
+  version: 0.0.1
+  description: Minimal manifest illustrating OSSA v0.5.2 Phase A DUADP protocol bindings.
+spec:
+  role: Specialist agent used only to document protocols.duadp shape for DUADP Phase A.
+  llm:
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    temperature: 0.2
+protocols:
+  duadp:
+    protocol_version: 0.1.0
+    discovery_node: https://discover.duadp.org
+    trust_tier: community
+    export:
+      profile: ossa_manifest
+      include_skills: true
+      include_tools: false
+    well_known_paths:
+      agents: /.well-known/agents.json
+      duadp_manifest: /.well-known/duadp.json
