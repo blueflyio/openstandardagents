@@ -92,7 +92,8 @@ bots/ossa-discord/dist/
 
 # Agent runtime state (regenerated at runtime)
 .agents-workspace/
-memory/
+memory/.dreams/
+memory/dreaming/
 
 # Migration state file contains environment-specific absolute paths
 # Should be regenerated at build time rather than committed to version control
