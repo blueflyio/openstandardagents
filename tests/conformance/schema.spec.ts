@@ -24,6 +24,7 @@ describe('spec/v0.5 schemas compile', () => {
       'spec/v0.5/extensions/identity/identity.schema.json',
       'spec/v0.5/extensions/mcp/mcp.schema.json',
       'spec/v0.5/extensions/a2a/a2a.schema.json',
+      'spec/v0.5/extensions/memory/governed-memory.schema.json',
     ];
     const ajv = new Ajv({ strict: false });
     addFormats(ajv);

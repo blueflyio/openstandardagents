@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ossa://schema/v0.5.1/extensions/memory-contract",
+  "title": "OSSA Memory Contract",
+  "description": "Draft extension (v0.5.1-draft.1). Defines governed agent memory operations: write, read, promote, revoke, search, and TTL. Runtime-agnostic — applies to Drupal, Kubernetes, standalone, and federated deployments. Extends spec/v0.5/memory-hierarchy.yaml.",
+  "status": "draft",
+  "version": "0.5.1-draft.1",
+
+  "$defs": {
+    "MemoryTier": {
+      "type": "string",
+      "enum": ["global", "domain", "agent"],
+      "description": "Memory isolation tier per OSSA memory-hierarchy.yaml. global = platform-wide (operator-write only). domain = capability-scoped. agent = per-agent private."
+    },
+    "MemoryScope": {
+      "type": "object",
+      "properties": {
+        "tier": { "$ref": "#/$defs/MemoryTier" },
+        "domain": {
+          "type": "string",
+          "description": "Capability domain (e.g., 'gitlab', 'drupal', 'security'). Required for domain and agent tiers.",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "OSSA agent identifier. Required for agent tier.",
+          "pattern": "^[a-z][a-z0-9_-]{0,127}$"
+        },
+        "collection": {
+          "type": "string",
+          "description": "Named memory collection within the scope.",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+        }
+      },
+      "required": ["tier", "collection"],
+      "allOf": [
+        {
+          "if": { "properties": { "tier": { "const": "domain" } } },
+          "then": { "required": ["domain"] }
+        },
+        {
+          "if": { "properties": { "tier": { "const": "agent" } } },
+          "then": { "required": ["domain", "agent_id"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "MemoryEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique entry identifier."
+        },
+        "scope": { "$ref": "#/$defs/MemoryScope" },
+        "content_type": {
+          "type": "string",
+          "enum": ["text", "embedding", "structured", "reference"],
+          "description": "Content format of the memory entry."
+        },
+        "content": {
+          "description": "The memory content. Text for text/reference, float array for embedding, object for structured.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "number" } },
+            { "type": "object" }
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "source_agent": { "type": "string" },
+            "source_session": { "type": "string" },
+            "source_tool": { "type": "string" },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "ttl_seconds": { "type": "integer", "minimum": 0 },
+            "created_at": { "type": "string", "format": "date-time" },
+            "updated_at": { "type": "string", "format": "date-time" },
+            "sensitivity": {
+              "type": "string",
+              "enum": ["public", "internal", "confidential", "restricted", "regulated"],
+              "description": "Data sensitivity classification for governance and Cedar policy evaluation."
+            },
+            "provenance": {
+              "type": "object",
+              "description": "Origin chain — which agent, session, and evidence event produced this memory.",
+              "properties": {
+                "evidence_event_id": { "type": "string" },
+                "contract_id": { "type": "string" },
+                "policy_decision_id": { "type": "string" }
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "integrity": {
+          "type": "object",
+          "properties": {
+            "hash_algorithm": { "type": "string", "default": "sha256" },
+            "content_hash": { "type": "string" },
+            "envelope_hash": { "type": "string", "description": "Hash of the full entry including metadata." }
+          }
+        }
+      },
+      "required": ["id", "scope", "content_type", "content"],
+      "additionalProperties": false
+    },
+    "MemoryOperation": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": ["write", "read", "search", "promote", "revoke", "delete", "ttl_expire"],
+          "description": "The memory operation being requested or recorded."
+        },
+        "scope": { "$ref": "#/$defs/MemoryScope" },
+        "actor": {
+          "type": "object",
+          "properties": {
+            "agent_id": { "type": "string" },
+            "gaid": { "type": "string", "description": "OSSA Global Agent ID." },
+            "did": { "type": "string", "description": "DUADP DID." },
+            "role": { "type": "string" }
+          },
+          "required": ["agent_id"]
+        },
+        "policy_ref": {
+          "type": "string",
+          "description": "Cedar policy ID or URI that authorized/denied this operation."
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["allow", "deny"],
+          "description": "Policy evaluation result."
+        },
+        "evidence_event_id": {
+          "type": "string",
+          "description": "Evidence event ID for this operation (runtime-specific store resolves this)."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["operation", "scope", "actor", "timestamp"]
+    },
+    "PromotionRequest": {
+      "type": "object",
+      "description": "Request to promote memory from a lower tier to a higher tier. Requires operator approval per memory-hierarchy.yaml.",
+      "properties": {
+        "source_scope": { "$ref": "#/$defs/MemoryScope" },
+        "target_scope": { "$ref": "#/$defs/MemoryScope" },
+        "entry_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "justification": { "type": "string" },
+        "requested_by": { "type": "string" },
+        "approved_by": { "type": "string", "description": "Null until operator approves." },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "denied", "expired"]
+        }
+      },
+      "required": ["source_scope", "target_scope", "entry_ids", "requested_by", "status"]
+    }
+  },
+
+  "type": "object",
+  "properties": {
+    "apiVersion": { "type": "string", "const": "ossa/v0.5.1" },
+    "kind": { "type": "string", "const": "MemoryContract" },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "version"]
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "tiers": {
+          "type": "object",
+          "description": "Tier configuration. Extends memory-hierarchy.yaml tier definitions with collection-level specifics.",
+          "properties": {
+            "global": {
+              "type": "object",
+              "properties": {
+                "collections": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            },
+            "domain": {
+              "type": "object",
+              "properties": {
+                "collections": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            },
+            "agent": {
+              "type": "object",
+              "properties": {
+                "collections": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/MemoryOperation" }
+        },
+        "promotion_policy": {
+          "type": "object",
+          "description": "Default promotion policy. agent→domain requires approval. domain→global requires operator.",
+          "properties": {
+            "agent_to_domain": { "type": "string", "default": "requires_approval" },
+            "domain_to_global": { "type": "string", "default": "requires_operator" },
+            "auto_promote": { "type": "boolean", "default": false }
+          }
+        },
+        "ttl_defaults": {
+          "type": "object",
+          "properties": {
+            "agent_tier_seconds": { "type": "integer", "default": 86400, "description": "Default 24 hours" },
+            "domain_tier_seconds": { "type": "integer", "default": 604800, "description": "Default 7 days" },
+            "global_tier_seconds": { "type": "integer", "default": 0, "description": "0 = no expiry" }
+          }
+        },
+        "integrity": {
+          "type": "object",
+          "properties": {
+            "require_content_hash": { "type": "boolean", "default": true },
+            "hash_algorithm": { "type": "string", "default": "sha256" }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "description": "Evidence binding. Controls which operations emit evidence events. Runtime-specific stores resolve storage.",
+          "properties": {
+            "emit_on_write": { "type": "boolean", "default": true },
+            "emit_on_read": { "type": "boolean", "default": false },
+            "emit_on_search": { "type": "boolean", "default": false },
+            "emit_on_promote": { "type": "boolean", "default": true },
+            "emit_on_deny": { "type": "boolean", "default": true },
+            "emit_on_delete": { "type": "boolean", "default": true },
+            "evidence_store": { "type": "string", "default": "contractplane" }
+          }
+        },
+        "embedding_policy": {
+          "type": "object",
+          "description": "Controls which embedding providers are allowed and whether cloud embedding is permitted for sensitive data.",
+          "properties": {
+            "allowed_providers": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "List of allowed embedding provider identifiers (e.g., 'openai', 'ollama', 'drupal_ai')."
+            },
+            "allow_cloud_embedding": {
+              "type": "boolean",
+              "description": "Whether cloud-based embedding APIs are permitted. False requires local-only embedding."
+            },
+            "require_local_embedding_for": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Sensitivity levels that require local-only embedding (e.g., ['confidential', 'restricted', 'regulated'])."
+            }
+          }
+        },
+        "revocation": {
+          "type": "object",
+          "description": "Controls what happens when a memory entry is revoked or recalled.",
+          "properties": {
+            "behavior": {
+              "type": "string",
+              "enum": ["deny_future_use", "delete", "tombstone", "quarantine"],
+              "description": "deny_future_use = mark as revoked but keep for audit. delete = permanent removal. tombstone = replace content with hash-only record. quarantine = move to isolated store for review."
+            },
+            "emit_evidence": {
+              "type": "boolean",
+              "description": "Whether revocation emits an evidence event. Should be true for governed deployments."
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["apiVersion", "kind", "metadata", "spec"]
+}

@@ -1,0 +1,177 @@
+# OSSA Agent Manifest — Governed Memory Example
+# ============================================================================
+# Demonstrates an agent declaring governed memory via MemoryContract.
+# This agent has agent-tier private memory and read-only domain-tier access,
+# with all writes emitting ContractPlane evidence events.
+# ============================================================================
+apiVersion: ossa/v0.5.0
+kind: Agent
+metadata:
+  name: knowledge-curator
+  version: 1.2.0
+  description: >
+    Knowledge curation agent with governed memory. Maintains a curated
+    knowledge base in agent-tier memory, reads shared domain context,
+    and emits ContractPlane evidence for all memory mutations.
+  agentType: claude
+  agentKind: worker
+  agentArchitecture:
+    pattern: single
+    capabilities:
+      - context
+      - tools
+      - code
+    runtime:
+      scalability: single-instance
+      executionModel: request-response
+
+  labels:
+    domain: knowledge-management
+    team: platform-engineering
+    environment: production
+
+  identity:
+    gaid: "gaid:bluefly:agent:knowledge-curator"
+    did: "did:web:discover.duadp.org:agent:knowledge-curator"
+
+spec:
+  model:
+    provider: anthropic
+    name: claude-sonnet-4-5-20250929
+    temperature: 0.3
+    max_tokens: 8192
+
+  system: |
+    You are a knowledge curation agent. You maintain a curated knowledge base
+    of facts, decisions, and lessons learned. All memory writes are governed
+    by ContractPlane evidence and OSSA memory contracts.
+
+  tools:
+    - name: memory_write
+      description: Write a fact or decision to governed memory
+      input_schema:
+        type: object
+        properties:
+          collection:
+            type: string
+            description: Target memory collection name
+          content:
+            type: string
+            description: Content to store
+          content_type:
+            type: string
+            enum: [fact, decision, lesson, context]
+        required: [collection, content, content_type]
+
+    - name: memory_read
+      description: Read from governed memory
+      input_schema:
+        type: object
+        properties:
+          collection:
+            type: string
+            description: Memory collection to query
+          query:
+            type: string
+            description: Search query or key
+        required: [collection]
+
+  # =========================================================================
+  # Governed Memory Contract — the MemoryPlane spine
+  # =========================================================================
+  memoryContract:
+    schemaVersion: "ossa.memory-contract.v1"
+    kind: MemoryContract
+
+    tiers:
+      global:
+        enabled: false  # This agent does not write to global tier
+
+      domain:
+        enabled: true
+        readPolicy: open
+        writePolicy: disabled  # Read-only access to domain knowledge
+        collections:
+          - name: platform-policies
+            purpose: "Read platform-wide policies and compliance baselines for knowledge curation context"
+            contentType: rules
+          - name: team-decisions
+            purpose: "Read team engineering decisions for cross-referencing during curation"
+            contentType: facts
+
+      agent:
+        enabled: true
+        readPolicy: open
+        writePolicy: append-only  # Agent can append but not overwrite
+        maxCollections: 5
+        collections:
+          - name: curated-facts
+            purpose: "Curated knowledge base of verified facts discovered during agent sessions"
+            contentType: facts
+            maxEntries: 10000
+            maxSizeBytes: 10485760  # 10 MB
+            piiAllowed: false
+          - name: curation-decisions
+            purpose: "Log of curation decisions — what was kept, merged, or rejected and why"
+            contentType: structured
+            maxEntries: 5000
+          - name: session-context
+            purpose: "Working context carried across sessions for continuity"
+            contentType: context
+            maxEntries: 100
+            maxSizeBytes: 1048576  # 1 MB
+
+    retentionPolicy:
+      defaultTtl: P90D          # 90 days default
+      maxTtl: P1Y               # 1 year maximum
+      purgeOnAgentDeregistration: true
+      auditRetentionDays: 365   # Keep audit trail 1 year after purge
+
+    accessControl:
+      requiredClearanceLevel: 2   # Standard clearance
+      crossAgentSharing: same-domain
+      promotionPolicy: operator-approved
+      policyReferences:
+        - "bluefly.memory.agent-write"
+        - "bluefly.memory.domain-read"
+
+    dataClassification: internal
+
+    evidence:
+      enabled: true
+      eventTypes:
+        - memory.write.requested
+        - memory.write.recorded
+        - memory.read.requested
+        - memory.read.recorded
+        - memory.promote.requested
+        - memory.promote.approved
+        - memory.promote.denied
+      evidenceClass: memory
+      integrityMode: hashed
+
+  # =========================================================================
+  # Governance (existing extension — references Cedar policies for memory)
+  # =========================================================================
+  governance:
+    authorization:
+      clearance_level: 2
+      tool_permissions:
+        - tool: memory_write
+          risk_level: medium
+          requires_approval: false
+        - tool: memory_read
+          risk_level: low
+          requires_approval: false
+      policy_references:
+        - "bluefly.memory.agent-write"
+        - "bluefly.memory.domain-read"
+    compliance:
+      data_classification: internal
+      audit_logging_required: true
+
+  constraints:
+    cost:
+      maxTokensPerRequest: 8192
+      maxTokensPerDay: 200000
+      budget_alert_threshold: 0.80

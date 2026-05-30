@@ -92,6 +92,7 @@ bots/ossa-discord/dist/
 
 # Agent runtime state (regenerated at runtime)
 .agents-workspace/
+memory/
 
 # Migration state file contains environment-specific absolute paths
 # Should be regenerated at build time rather than committed to version control
