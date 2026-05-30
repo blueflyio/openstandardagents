@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-05-30
+
+### Added
+- **Governed Memory Schema:** `spec/v0.5/extensions/memory/governed-memory.schema.json` — policy-bound, auditable memory contracts for OSSA agents.
+- **Memory Contract Schema:** `spec/v0.5/extensions/memory/memory-contract.schema.json` and `spec/v0.5/memory-contract.schema.json` — declarative memory lifecycle contracts.
+- **Memory Contract Examples:** Three reference examples under `examples/memory/` (accessibility-reviewer, code-reviewer, content-moderator).
+- **Governed Memory Agent Fixture:** `tests/fixtures/conformance/valid-governed-memory-agent.yaml` — conformance test fixture for governed memory extension.
+
+### Fixed
+- CI: `allow_failure` added for quarantined plugins; base-runner override corrected (`blueflyio-re4`).
+- **Dependencies:** Root `devDependencies` restored; code-gen tools (`json-schema-to-zod`, `openapi-typescript`, `@stoplight/spectral-cli`) added to ensure `gen:check` gate works in CI.
+- **`.gitignore`:** Narrowed `memory/` to `memory/.dreams/` and `memory/dreaming/` — preserves `MEMORY.md` files from exclusion.
+- **`agents-conformance` test:** Added `describe.skipIf` guard — tests skip cleanly when `OSSA_AGENTS_ROOT` fixture is absent (CI-safe).
+
+### Removed
+- Stale `.agents/*.ossa.yaml` files (10 auto-generated agent manifests removed from repo root).
+
 ## [0.5.2] - 2026-05-15
 
 ### Changed
