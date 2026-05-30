@@ -77,19 +77,23 @@ export type {
 export { isOssaSkill } from './skill.js';
 export type { OssaSkill } from './skill.js';
 
-// Export Role types (v0.5 — IDE operator contexts)
+// Export Role types (v0.5 — kind: Role)
+export * from './role.js';
 export { createRoleManifest, isOssaRole } from './role.js';
 export type {
-  OssaRole,
-  RoleActivation,
-  RoleContext,
-  RoleExtension,
-  RoleHooks,
-  RoleInstructions,
-  RoleMCPServer,
-  RoleProtocols,
-  RoleSpec,
-  RoleTools,
+    OssaRole,
+    RoleActivation,
+    RoleContext,
+    RoleContextFile,
+    RoleExtension,
+    RoleHooks,
+    RoleInstructions,
+    RoleMCPConfig,
+    RoleMCPServer,
+    RoleMetadata,
+    RoleProtocols,
+    RoleSpec,
+    RoleTools
 } from './role.js';
 
 // Export MCP server manifest types
@@ -774,6 +778,17 @@ export interface OssaAgent {
       token_sovereignty?: {
         tokenization_boundary?: string;
         context_retention?: string;
+      };
+    };
+    /** Knowledge Graph integration */
+    knowledge_graph?: {
+      enabled?: boolean;
+      enforce?: boolean;
+      provider?: 'neo4j' | 'memgraph' | 'dgraph' | 'gkg' | 'gitlab-orbit';
+      connection?: {
+        endpoint?: string;
+        mcp_endpoint?: string;
+        credentials_ref?: string;
       };
     };
   };

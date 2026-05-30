@@ -188,11 +188,18 @@ const addCommand = new Command('add')
  */
 const syncCommand = new Command('sync')
   .description('Rebuild registry.yaml from .agents/ filesystem')
-  .action(() => {
-    const agentsDir = path.resolve(AGENTS_DIR);
+  .option('-t, --target <path>', 'Target directory to sync against')
+  .option('--dry-run', 'Show what would be changed without writing')
+  .option('--additive', 'Only add missing items, do not overwrite')
+  .option('--backup', 'Create a backup before syncing')
+  .option('--json', 'Output results as JSON')
+  .option('--policy-only', 'Only apply policy blocks')
+  .action((options: any) => {
+    const targetBase = options.target ? path.resolve(options.target) : process.cwd();
+    const agentsDir = path.resolve(targetBase, AGENTS_DIR);
     if (!fs.existsSync(agentsDir)) {
       console.error(
-        chalk.red('No .agents/ directory. Run: ossa agents-local init')
+        chalk.red(`No .agents/ directory found at ${targetBase}. Run: ossa agents-local init`)
       );
       process.exit(1);
     }

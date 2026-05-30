@@ -5,8 +5,25 @@
 
 /**
  * Anthropic model options
+ *
+ * Current GA aliases (recommended) come first. Legacy aliases (still active)
+ * follow. Retired/dated IDs are kept in the union and pricing tables below for
+ * backwards compatibility with stored manifests and cost calculations against
+ * historical data — they will return 404 if used in a live API call.
  */
 export type AnthropicModel =
+  // Current GA (use these by default)
+  | 'claude-opus-4-7'
+  | 'claude-opus-4-6'
+  | 'claude-sonnet-4-6'
+  | 'claude-haiku-4-5'
+  // Legacy (still active)
+  | 'claude-opus-4-5'
+  | 'claude-opus-4-1'
+  | 'claude-opus-4-0'
+  | 'claude-sonnet-4-5'
+  | 'claude-sonnet-4-0'
+  // Retired/deprecated (kept for round-trip and legacy cost calc)
   | 'claude-3-5-sonnet-20241022'
   | 'claude-3-5-haiku-20241022'
   | 'claude-3-opus-20240229'
@@ -17,23 +34,39 @@ export type AnthropicModel =
   | 'claude-instant-1.2';
 
 /**
- * Default models by category
+ * Default models by category. Aliases resolve to the latest dated snapshot
+ * for that family on the API side.
  */
 export const DEFAULT_MODELS = {
   /** Highest intelligence, best for complex tasks */
-  opus: 'claude-3-opus-20240229' as AnthropicModel,
-  /** Balanced performance and cost */
-  sonnet: 'claude-3-5-sonnet-20241022' as AnthropicModel,
+  opus: 'claude-opus-4-7' as AnthropicModel,
+  /** Balanced performance and cost (recommended general-purpose default) */
+  sonnet: 'claude-sonnet-4-6' as AnthropicModel,
   /** Fastest, most cost-effective */
-  haiku: 'claude-3-5-haiku-20241022' as AnthropicModel,
+  haiku: 'claude-haiku-4-5' as AnthropicModel,
   /** Default model */
-  default: 'claude-3-5-sonnet-20241022' as AnthropicModel,
+  default: 'claude-sonnet-4-6' as AnthropicModel,
 } as const;
 
 /**
- * Model pricing per 1M tokens (USD)
+ * Model pricing per 1M tokens (USD).
+ *
+ * Retired/deprecated entries retained for `calculateCost` against historical
+ * usage data. Source: platform.claude.com/docs/en/about-claude/models/overview
  */
 export const MODEL_PRICING = {
+  // Current GA
+  'claude-opus-4-7': { input: 5.0, output: 25.0 },
+  'claude-opus-4-6': { input: 5.0, output: 25.0 },
+  'claude-sonnet-4-6': { input: 3.0, output: 15.0 },
+  'claude-haiku-4-5': { input: 1.0, output: 5.0 },
+  // Legacy (still active)
+  'claude-opus-4-5': { input: 5.0, output: 25.0 },
+  'claude-opus-4-1': { input: 15.0, output: 75.0 },
+  'claude-opus-4-0': { input: 15.0, output: 75.0 },
+  'claude-sonnet-4-5': { input: 3.0, output: 15.0 },
+  'claude-sonnet-4-0': { input: 3.0, output: 15.0 },
+  // Retired/deprecated
   'claude-3-5-sonnet-20241022': { input: 3.0, output: 15.0 },
   'claude-3-5-haiku-20241022': { input: 0.8, output: 4.0 },
   'claude-3-opus-20240229': { input: 15.0, output: 75.0 },
@@ -45,9 +78,24 @@ export const MODEL_PRICING = {
 } as const;
 
 /**
- * Model context windows (tokens)
+ * Model context windows (tokens).
+ *
+ * Opus 4.7 / 4.6 and Sonnet 4.6 are 1M at standard pricing. Older Claude 4.x
+ * is 200K. Sonnet 4.5 supports 1M via beta header but is 200K by default.
  */
 export const MODEL_CONTEXT_WINDOWS = {
+  // Current GA
+  'claude-opus-4-7': 1000000,
+  'claude-opus-4-6': 1000000,
+  'claude-sonnet-4-6': 1000000,
+  'claude-haiku-4-5': 200000,
+  // Legacy (still active)
+  'claude-opus-4-5': 200000,
+  'claude-opus-4-1': 200000,
+  'claude-opus-4-0': 200000,
+  'claude-sonnet-4-5': 200000,
+  'claude-sonnet-4-0': 200000,
+  // Retired/deprecated
   'claude-3-5-sonnet-20241022': 200000,
   'claude-3-5-haiku-20241022': 200000,
   'claude-3-opus-20240229': 200000,
@@ -92,6 +140,21 @@ export const DEFAULT_RATE_LIMITS: Required<RateLimitConfig> = {
 };
 
 /**
+ * Prompt caching configuration. Opt-in only — the Anthropic API charges a
+ * one-time write cost on the first request that creates the cache entry, so
+ * caching is off by default. Recommended for long stable system prompts.
+ */
+export interface CachingConfig {
+  /**
+   * When true, the system prompt is sent with `cache_control: ephemeral` so
+   * subsequent requests within the cache window read it back without paying
+   * the full input-token cost. Tracked on `Usage` as
+   * `cache_creation_input_tokens` / `cache_read_input_tokens`.
+   */
+  systemPrompt?: boolean;
+}
+
+/**
  * Anthropic adapter configuration
  */
 export interface AnthropicConfig {
@@ -117,6 +180,8 @@ export interface AnthropicConfig {
   timeout?: number;
   /** Enable debug logging */
   debug?: boolean;
+  /** Opt-in prompt caching. Off by default. */
+  caching?: CachingConfig;
 }
 
 /**
@@ -134,6 +199,7 @@ export const DEFAULT_CONFIG: Required<
   streaming: false,
   timeout: 120000, // 2 minutes
   debug: false,
+  caching: { systemPrompt: false },
 };
 
 /**
@@ -157,6 +223,10 @@ export function mergeConfig(
     baseURL: userConfig?.baseURL || 'https://api.anthropic.com',
     timeout: userConfig?.timeout ?? DEFAULT_CONFIG.timeout,
     debug: userConfig?.debug ?? DEFAULT_CONFIG.debug,
+    caching: {
+      ...DEFAULT_CONFIG.caching,
+      ...userConfig?.caching,
+    },
   };
 }
 
@@ -258,4 +328,76 @@ export function getRecommendedModel(options: {
 
   // Default to Sonnet for balanced performance
   return DEFAULT_MODELS.sonnet;
+}
+
+/**
+ * Returns true for Claude 4.x and later model IDs (opus-4-*, sonnet-4-*,
+ * haiku-4-*). Matches both alias form (`claude-opus-4-7`) and dated snapshots.
+ * Older Claude 3.x and Claude 2.x return false.
+ */
+export function isClaude4OrLater(model: string): boolean {
+  return /^claude-(opus|sonnet|haiku)-4-/.test(model);
+}
+
+/**
+ * Returns true if the model removes sampling parameters
+ * (`temperature`/`top_p`/`top_k`). Currently: Opus 4.7 only. Sending any of
+ * those to such a model returns 400 invalid_request_error.
+ */
+export function modelRemovesSamplingParams(model: string): boolean {
+  return model === 'claude-opus-4-7' || model.startsWith('claude-opus-4-7-');
+}
+
+/**
+ * Sampling parameters in Anthropic SDK wire shape (snake_case).
+ */
+export interface SamplingParams {
+  temperature?: number;
+  top_p?: number;
+  top_k?: number;
+}
+
+/**
+ * Build the sampling parameter subset to send to `messages.create` /
+ * `messages.stream` for a given model. Encodes the model-family rules:
+ *
+ * - **Opus 4.7 (and later snapshots)**: returns `{}` — sampling parameters
+ *   were removed and the API returns 400 if any are sent.
+ * - **Other Claude 4.x**: sends only one of `temperature` *or* `top_p`
+ *   (preferring `temperature` when both are set on the input config — the
+ *   API rejects both being present). `top_k` passes through.
+ * - **Pre-Claude 4 (3.x, 2.x)**: passes whatever is configured.
+ *
+ * `undefined` fields in the input are omitted from the output.
+ */
+export function buildSamplingParams(
+  model: string,
+  config: { temperature?: number; topP?: number; topK?: number }
+): SamplingParams {
+  if (modelRemovesSamplingParams(model)) {
+    return {};
+  }
+
+  const out: SamplingParams = {};
+
+  if (isClaude4OrLater(model)) {
+    // Claude 4.x rejects both temperature AND top_p in the same request.
+    // Prefer temperature when present; fall back to top_p only if temperature
+    // was not configured.
+    if (config.temperature !== undefined) {
+      out.temperature = config.temperature;
+    } else if (config.topP !== undefined) {
+      out.top_p = config.topP;
+    }
+    if (config.topK !== undefined) {
+      out.top_k = config.topK;
+    }
+    return out;
+  }
+
+  // Pre-Claude 4: pass whatever is set, as before.
+  if (config.temperature !== undefined) out.temperature = config.temperature;
+  if (config.topP !== undefined) out.top_p = config.topP;
+  if (config.topK !== undefined) out.top_k = config.topK;
+  return out;
 }

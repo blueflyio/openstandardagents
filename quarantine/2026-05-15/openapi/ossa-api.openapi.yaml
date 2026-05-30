@@ -681,6 +681,113 @@ paths:
         level: supervised
         approval_required: true
       description: Validate a skill manifest
+  /api/v1/agents/init:
+    post:
+      operationId: initAgentsStructure
+      summary: Initialize an OSSA agents directory structure
+      tags:
+        - Workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                directory:
+                  type: string
+                  default: .
+      responses:
+        "200":
+          description: Init result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  directory:
+                    type: string
+                  created:
+                    type: array
+                    items:
+                      type: string
+      x-ossa-capability: ossa-init-agents-structure
+      x-ossa-autonomy:
+        level: supervised
+        approval_required: true
+      description: Initialize an OSSA .agents/ directory structure
+  /api/v1/agents/sync:
+    post:
+      operationId: syncAgentsStructure
+      summary: Sync the .agents/ directory structure
+      tags:
+        - Workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                directory:
+                  type: string
+                  default: .
+      responses:
+        "200":
+          description: Sync result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  actions:
+                    type: array
+                    items:
+                      type: object
+      x-ossa-capability: ossa-sync-agents-structure
+      x-ossa-autonomy:
+        level: supervised
+        approval_required: true
+      description: Sync the .agents/ directory structure additively
+  /api/v1/agents/validate:
+    post:
+      operationId: validateAgentsStructure
+      summary: Validate the .agents/ directory structure
+      tags:
+        - Workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                directory:
+                  type: string
+                  default: .
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  overall:
+                    type: string
+                  checks:
+                    type: array
+                    items:
+                      type: object
+      x-ossa-capability: ossa-validate-agents-structure
+      x-ossa-autonomy:
+        level: supervised
+        approval_required: true
+      description: Validate the .agents/ directory structure
   /api/v1/workspace/init:
     post:
       operationId: initWorkspace
@@ -769,6 +876,41 @@ paths:
                 $ref: "#/components/schemas/WorkspaceStatus"
       x-ossa-capability: ossa-get-workspace-status
       description: Get workspace status
+  /api/v1/workspace/validate:
+    post:
+      operationId: validateWorkspaceStructure
+      summary: Validate the .agents-workspace/ directory structure
+      tags:
+        - Workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                directory:
+                  type: string
+                  default: .
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  overall:
+                    type: string
+                  checks:
+                    type: array
+                    items:
+                      type: object
+      x-ossa-capability: ossa-validate-workspace-structure
+      x-ossa-autonomy:
+        level: supervised
+        approval_required: true
+      description: Validate the .agents-workspace/ directory structure
   /api/v1/version:
     get:
       operationId: getVersion

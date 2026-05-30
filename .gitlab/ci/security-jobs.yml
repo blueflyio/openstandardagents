@@ -9,7 +9,7 @@ security:secrets-check:
   stage: security
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   script:
     - echo "Checking for potential secrets in code..."
@@ -34,7 +34,7 @@ security:license-check:
   stage: security
   image: node:${NODE_VERSION}-alpine
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   extends:
     - .npm-cache-readonly

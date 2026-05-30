@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OSSA Agent Builder API
-  version: 0.5.1
+  version: 0.5.2
   description: |
     Canonical builder API for creating and deploying OSSA agents.
     Owned by ossa-studio (studio.blueflyagents.com) per OWNERSHIP.md.
@@ -212,7 +212,7 @@ components:
           type: array
           items:
             type: string
-          example: ['ossa/v0.5.0', 'ossa/v0.5.1']
+          example: ['ossa/v0.5.0', 'ossa/v0.5.2']
         kinds:
           type: array
           items:

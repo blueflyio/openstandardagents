@@ -18,6 +18,35 @@ import type { OssaAgent } from '../../types/index.js';
 import { getApiVersion } from '../../utils/version.js';
 import { printWizardLogo } from '../banner.js';
 
+async function scaffoldCanonicalStructure(agentDir: string, agent: Partial<OssaAgent>) {
+  await fs.promises.mkdir(agentDir, { recursive: true });
+  await fs.promises.writeFile(path.join(agentDir, 'manifest.ossa.yaml'), yaml.stringify(agent, { indent: 2 }));
+  await fs.promises.writeFile(path.join(agentDir, 'README.md'), `# ${agent.metadata?.name || 'Agent'}\n\n${agent.metadata?.description || 'OSSA Agent'}\n`);
+  
+  await fs.promises.mkdir(path.join(agentDir, 'schemas'), { recursive: true });
+  await fs.promises.writeFile(path.join(agentDir, 'schemas', 'inputs.schema.json'), JSON.stringify({}, null, 2));
+  await fs.promises.writeFile(path.join(agentDir, 'schemas', 'outputs.schema.json'), JSON.stringify({}, null, 2));
+  await fs.promises.writeFile(path.join(agentDir, 'schemas', 'config.schema.json'), JSON.stringify({}, null, 2));
+
+  await fs.promises.mkdir(path.join(agentDir, 'prompts'), { recursive: true });
+  await fs.promises.writeFile(path.join(agentDir, 'prompts', 'system.md'), agent.spec?.role || '');
+  await fs.promises.writeFile(path.join(agentDir, 'prompts', 'developer.md'), '');
+
+  await fs.promises.mkdir(path.join(agentDir, 'tools'), { recursive: true });
+  
+  await fs.promises.mkdir(path.join(agentDir, 'policies'), { recursive: true });
+  await fs.promises.writeFile(path.join(agentDir, 'policies', 'policy.refs.yaml'), 'policies:\n');
+  await fs.promises.writeFile(path.join(agentDir, 'policies', 'approval-gates.yaml'), 'gates:\n');
+
+  await fs.promises.mkdir(path.join(agentDir, 'memory'), { recursive: true });
+  await fs.promises.writeFile(path.join(agentDir, 'memory', 'memory.schema.json'), JSON.stringify({}, null, 2));
+
+  await fs.promises.mkdir(path.join(agentDir, 'evals'), { recursive: true });
+  await fs.promises.mkdir(path.join(agentDir, 'tests'), { recursive: true });
+  await fs.promises.mkdir(path.join(agentDir, 'exports'), { recursive: true });
+}
+
+
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
@@ -162,13 +191,15 @@ export const wizardCommand = new Command('wizard')
   .description(
     'Interactive wizard to create a complete OSSA agent step-by-step'
   )
-  .option('-o, --output <path>', 'Output file path', 'agent.ossa.yaml')
+  .option('-o, --out <path>', 'Output directory or file path')
+  .option('-n, --non-interactive', 'Run without prompts, using defaults')
+  .option('-N, --name <name>', 'Agent name for non-interactive mode')
   .option(
     '-d, --directory <dir>',
     'Create agent in directory structure',
     '.agents'
   )
-  .action(async (options?: { output?: string; directory?: string }) => {
+  .action(async (options?: { out?: string; directory?: string; nonInteractive?: boolean; name?: string }) => {
     try {
       printWizardLogo();
       printSection('OSSA Agent Creation Wizard');
@@ -187,12 +218,26 @@ export const wizardCommand = new Command('wizard')
         apiVersion: getApiVersion(),
         kind: 'Agent',
         metadata: {
-          name: '', // Will be set in step 1
+          name: options?.name || '',
+          version: '1.0.0',
         },
         spec: {
-          role: '', // Will be set in step 2
+          role: 'Default role',
         },
       };
+
+      if (options?.nonInteractive) {
+        if (!agent.metadata!.name) {
+          agent.metadata!.name = 'default-agent';
+        }
+        if (options.out) {
+          await scaffoldCanonicalStructure(options.out, agent);
+        } else {
+          console.error('Output directory required for non-interactive mode');
+          process.exit(1);
+        }
+        process.exit(0);
+      }
 
       // ========================================================================
       // STEP 1: Basic Information
@@ -1042,10 +1087,16 @@ export const wizardCommand = new Command('wizard')
       let outputPath: string;
       if (useDirectory && options?.directory) {
         const agentDir = path.join(options.directory, agentName);
-        fs.mkdirSync(agentDir, { recursive: true });
+        await scaffoldCanonicalStructure(agentDir, agent);
         outputPath = path.join(agentDir, 'manifest.ossa.yaml');
       } else {
-        outputPath = options?.output || 'agent.ossa.yaml';
+        outputPath = options?.out || 'agent.ossa.yaml';
+        if (outputPath.endsWith('.yaml') || outputPath.endsWith('.yml')) {
+          fs.writeFileSync(outputPath, yaml.stringify(agent as OssaAgent, { indent: 2, lineWidth: 0 }), 'utf-8');
+        } else {
+          await scaffoldCanonicalStructure(outputPath, agent);
+          outputPath = path.join(outputPath, 'manifest.ossa.yaml');
+        }
       }
 
       // Enhanced Summary
@@ -1144,13 +1195,7 @@ export const wizardCommand = new Command('wizard')
       console.log(chalk.green('✓ Output:'), outputPath);
       console.log('');
 
-      // Write file
-      const yamlContent = yaml.stringify(agent as OssaAgent, {
-        indent: 2,
-        lineWidth: 0,
-      });
-
-      fs.writeFileSync(outputPath, yamlContent, 'utf-8');
+      // Output already written in scaffoldCanonicalStructure above
 
       console.log(chalk.green.bold('✓ Agent created successfully!'));
       console.log('');

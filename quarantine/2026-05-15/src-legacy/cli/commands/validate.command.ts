@@ -29,6 +29,10 @@ import type {
   SchemaVersion,
   ValidationResult,
 } from '../../types/index.js';
+import {
+  validateFullStructure,
+  type StructureValidationResult,
+} from '../../validation/structure-validator.js';
 
 export const validateCommand = new Command('validate')
   .argument('<path>', 'Path to OSSA manifest or OpenAPI spec (YAML or JSON)')
@@ -52,8 +56,16 @@ export const validateCommand = new Command('validate')
     '--reasoning <pattern>',
     'Require or validate cognition pattern (sequential, tree_of_thought, react, plan_and_execute). When set, checks manifest cognition.pattern or suggests adding spec.cognition (v0.5.0 draft).'
   )
+  .option(
+    '--structure',
+    'Validate .agents/ and .agents-workspace/ directory structure instead of a manifest'
+  )
+  .option(
+    '--ci',
+    'CI mode: exit non-zero on any structure or manifest failure, machine-readable output'
+  )
   .description(
-    'Validate OSSA agent manifest or OpenAPI spec against JSON schema'
+    'Validate OSSA agent manifest, OpenAPI spec, or directory structure'
   );
 
 // Apply production-grade standard options
@@ -64,7 +76,7 @@ import { checkVersionCompliance } from '../../validation/version-compliance.js';
 
 validateCommand.action(
   async (
-    path: string,
+    pathArg: string,
     options: {
       schema?: string;
       openapi?: boolean;
@@ -79,6 +91,8 @@ validateCommand.action(
       all?: boolean;
       minApiVersion?: string;
       reasoning?: string;
+      structure?: boolean;
+      ci?: boolean;
     }
   ) => {
     const useColor = shouldUseColor(options);
@@ -87,6 +101,83 @@ validateCommand.action(
       const output = useColor && color ? color(msg) : msg;
       console.log(output);
     };
+
+    // -----------------------------------------------------------------------
+    // Structure validation mode (--structure)
+    // -----------------------------------------------------------------------
+    if (options.structure) {
+      try {
+        const targetDir = require('path').resolve(pathArg || '.');
+        const structureResult: StructureValidationResult = validateFullStructure({
+          cwd: targetDir,
+          target: 'both',
+          validateManifests: true,
+          scanSecrets: true,
+          checkRegistrySync: true,
+        });
+
+        const isJSON = options.json || options.output === 'json' || options.ci;
+        if (isJSON) {
+          outputJSON(structureResult);
+          process.exit(
+            structureResult.overall === 'pass'
+              ? ExitCode.SUCCESS
+              : ExitCode.GENERAL_ERROR
+          );
+        }
+
+        // Human-readable output
+        log(
+          `Structure validation: ${targetDir}`,
+          chalk.blue
+        );
+        log('─'.repeat(50));
+
+        for (const check of structureResult.checks) {
+          const icon =
+            check.status === 'pass'
+              ? chalk.green('✓')
+              : check.status === 'warn'
+                ? chalk.yellow('⚠')
+                : chalk.red('✗');
+          const msgColor =
+            check.status === 'pass'
+              ? chalk.gray
+              : check.status === 'warn'
+                ? chalk.yellow
+                : chalk.red;
+          log(`  ${icon} ${msgColor(check.message)}`);
+        }
+
+        log('');
+        log(
+          `Summary: ${structureResult.summary.passed} passed, ${structureResult.summary.failed} failed, ${structureResult.summary.warnings} warnings`,
+          structureResult.overall === 'pass' ? chalk.green : chalk.red
+        );
+
+        process.exit(
+          structureResult.overall === 'pass'
+            ? ExitCode.SUCCESS
+            : ExitCode.GENERAL_ERROR
+        );
+      } catch (error) {
+        if (!options.quiet) {
+          console.error(
+            useColor
+              ? chalk.red(
+                  `Error: ${error instanceof Error ? error.message : String(error)}`
+                )
+              : `Error: ${error instanceof Error ? error.message : String(error)}`
+          );
+        }
+        process.exit(ExitCode.GENERAL_ERROR);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Standard manifest validation
+    // -----------------------------------------------------------------------
+    const path = pathArg;
 
     try {
       // Get services from DI container

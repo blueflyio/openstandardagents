@@ -44,7 +44,7 @@ export class AnthropicConfigAdapter extends BaseAdapter {
     const config: Record<string, unknown> = {
       name: meta.name,
       description: meta.description || '',
-      model: manifest.spec?.llm?.model || 'claude-sonnet-4-20250514',
+      model: manifest.spec?.llm?.model || 'claude-sonnet-4-6',
       system: manifest.spec?.role || '',
       tools: (
         (manifest.spec?.tools || []) as Array<Record<string, unknown>>

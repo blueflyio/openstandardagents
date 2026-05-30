@@ -574,22 +574,12 @@ components:
   schemas:
     AgentManifest:
       $ref: ../schemas/common/agent.yaml#/components/schemas/AgentManifest
-    Metadata:
-      $ref: ../schemas/common/agent.yaml#/components/schemas/Metadata
-    AgentSpec:
-      $ref: ../schemas/common/agent.yaml#/components/schemas/AgentSpec
     AgentType:
       $ref: ../schemas/common/agent.yaml#/components/schemas/AgentType
     AgentStatus:
       $ref: ../schemas/common/agent.yaml#/components/schemas/AgentStatus
-    Capability:
-      $ref: ../schemas/common/agent.yaml#/components/schemas/Capability
-    Interface:
-      $ref: ../schemas/common/agent.yaml#/components/schemas/Interface
-    Requirements:
-      $ref: ../schemas/common/agent.yaml#/components/schemas/Requirements
-    ResourceRequirements:
-      $ref: ../schemas/common/agent.yaml#/components/schemas/ResourceRequirements
+
+
     Agent:
       type: object
       properties:

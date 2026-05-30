@@ -6,12 +6,20 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type {
   MessageParam,
-  MessageCreateParams,
   Tool,
   ToolUseBlock,
   TextBlock,
   ContentBlock,
 } from '@anthropic-ai/sdk/resources/messages';
+import { DEFAULT_MODELS } from '../../adapters/anthropic/config.js';
+import { buildMessageCreateParams } from '../../adapters/anthropic/request-builder.js';
+import {
+  ensureMaxTokensWithinNonStreaming,
+  classifyTerminalStopReason,
+  shouldContinueOnPauseTurn,
+  chatResultToString,
+  type ChatResult,
+} from '../../adapters/anthropic/runtime-safety.js';
 
 export interface OssaManifest {
   apiVersion: string;
@@ -45,6 +53,11 @@ export interface OssaManifest {
       tools?: Tool[];
       streaming?: boolean;
       stop_sequences?: string[];
+      /** Opt-in prompt caching. Off by default. */
+      caching?: {
+        /** Send system prompt with `cache_control: { type: 'ephemeral' }`. */
+        systemPrompt?: boolean;
+      };
     };
     [key: string]: unknown;
   };
@@ -109,8 +122,8 @@ export class AnthropicAdapter {
     if (this.manifest.spec.llm?.model) {
       return this.manifest.spec.llm.model;
     }
-    // Default to latest Claude 3.5 Sonnet
-    return 'claude-3-5-sonnet-20241022';
+    // Default to current GA Sonnet (was claude-3-5-sonnet-20241022, now retired)
+    return DEFAULT_MODELS.default;
   }
 
   /**
@@ -162,6 +175,13 @@ export class AnthropicAdapter {
    */
   private getStopSequences(): string[] | undefined {
     return this.manifest.extensions?.anthropic?.stop_sequences;
+  }
+
+  /**
+   * Get prompt-caching opt-in flags from `extensions.anthropic.caching`.
+   */
+  private getCaching(): { systemPrompt?: boolean } | undefined {
+    return this.manifest.extensions?.anthropic?.caching;
   }
 
   /**
@@ -368,9 +388,26 @@ export class AnthropicAdapter {
   }
 
   /**
-   * Send a message and get a response
+   * Send a message and get a string response (back-compat). Internally
+   * delegates to `chatResult()` and stringifies via `chatResultToString`.
    */
   async chat(userMessage: string, options?: RunOptions): Promise<string> {
+    return chatResultToString(await this.chatResult(userMessage, options));
+  }
+
+  /**
+   * Send a message and get a typed `ChatResult`. Distinguishes refusal,
+   * model_context_window_exceeded, and pause_turn boundary outcomes that
+   * the legacy `chat()` string return cannot express. Pre-flight enforces
+   * the non-streaming `max_tokens` ceiling.
+   */
+  async chatResult(
+    userMessage: string,
+    options?: RunOptions
+  ): Promise<ChatResult> {
+    // Pre-flight: refuse non-streaming requests that would silently time out.
+    ensureMaxTokensWithinNonStreaming(this.getMaxTokens());
+
     // Add user message to history
     this.conversationHistory.push({
       role: 'user',
@@ -380,6 +417,7 @@ export class AnthropicAdapter {
     const tools = this.getAnthropicTools();
     let turnCount = 0;
     const maxTurns = options?.maxTurns || 10;
+    let lastStopReason: string | null = null;
 
     while (turnCount < maxTurns) {
       turnCount++;
@@ -388,25 +426,17 @@ export class AnthropicAdapter {
         console.log(`\n[Turn ${turnCount}/${maxTurns}]`);
       }
 
-      // Prepare request parameters
-      const requestParams: MessageCreateParams = {
+      // Prepare request parameters via shared builder
+      const requestParams = buildMessageCreateParams({
         model: this.getModel(),
-        max_tokens: this.getMaxTokens(),
+        systemPrompt: this.getSystemPrompt(),
+        cacheSystemPrompt: this.getCaching()?.systemPrompt,
+        maxTokens: this.getMaxTokens(),
         temperature: this.getTemperature(),
-        system: this.getSystemPrompt(),
         messages: this.conversationHistory,
-      };
-
-      // Add tools if available
-      if (tools.length > 0) {
-        requestParams.tools = tools;
-      }
-
-      // Add stop sequences if configured
-      const stopSequences = this.getStopSequences();
-      if (stopSequences) {
-        requestParams.stop_sequences = stopSequences;
-      }
+        tools,
+        stopSequences: this.getStopSequences(),
+      });
 
       // Call Claude API
       const response = await this.client.messages.create(requestParams);
@@ -425,6 +455,8 @@ export class AnthropicAdapter {
         role: 'assistant',
         content: response.content,
       });
+
+      lastStopReason = response.stop_reason;
 
       // Check if we need to execute tools
       const toolUses = response.content.filter(
@@ -481,30 +513,25 @@ export class AnthropicAdapter {
         continue;
       }
 
-      // Check if we have a text response
-      const textBlocks = response.content.filter(
-        (block): block is TextBlock => block.type === 'text'
-      );
-
-      if (textBlocks.length > 0) {
-        return textBlocks.map((block) => block.text).join('\n');
+      // pause_turn: model paused mid-turn. Resend the same conversation
+      // (assistant content already pushed above) so it can continue. The
+      // surrounding while-loop budget bounds how many continuations we allow.
+      if (shouldContinueOnPauseTurn(response.stop_reason)) {
+        if (options?.verbose) {
+          console.log('  [pause_turn — continuing bounded by maxTurns]');
+        }
+        continue;
       }
 
-      // No text and no tool calls - check stop reason
-      if (response.stop_reason === 'end_turn') {
-        return '';
-      }
-
-      // Max tokens or stop sequence reached
-      if (
-        response.stop_reason === 'max_tokens' ||
-        response.stop_reason === 'stop_sequence'
-      ) {
-        return '[Response truncated due to length limit]';
-      }
+      // Terminal: classify and return.
+      return classifyTerminalStopReason(response.stop_reason, response.content);
     }
 
-    return '[Max turns reached without completion]';
+    // Loop budget exhausted.
+    if (shouldContinueOnPauseTurn(lastStopReason)) {
+      return { type: 'pause_turn_unbounded' };
+    }
+    return { type: 'max_turns_reached' };
   }
 
   /**
@@ -531,25 +558,17 @@ export class AnthropicAdapter {
         yield `\n[Turn ${turnCount}/${maxTurns}]\n`;
       }
 
-      // Prepare request parameters
-      const requestParams: MessageCreateParams = {
+      // Prepare request parameters via shared builder
+      const requestParams = buildMessageCreateParams({
         model: this.getModel(),
-        max_tokens: this.getMaxTokens(),
+        systemPrompt: this.getSystemPrompt(),
+        cacheSystemPrompt: this.getCaching()?.systemPrompt,
+        maxTokens: this.getMaxTokens(),
         temperature: this.getTemperature(),
-        system: this.getSystemPrompt(),
         messages: this.conversationHistory,
-      };
-
-      // Add tools if available
-      if (tools.length > 0) {
-        requestParams.tools = tools;
-      }
-
-      // Add stop sequences if configured
-      const stopSequences = this.getStopSequences();
-      if (stopSequences) {
-        requestParams.stop_sequences = stopSequences;
-      }
+        tools,
+        stopSequences: this.getStopSequences(),
+      });
 
       // Stream the response
       const stream = await this.client.messages.stream(requestParams);

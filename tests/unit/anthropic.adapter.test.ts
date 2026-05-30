@@ -72,7 +72,8 @@ describe('AnthropicAdapter', () => {
       delete manifest.spec.llm;
       const adapter = new AnthropicAdapter(manifest);
       const info = adapter.getAgentInfo();
-      expect(info.model).toBe('claude-3-5-sonnet-20241022');
+      // Default fallback is the current GA Sonnet (was claude-3-5-sonnet-20241022, retired)
+      expect(info.model).toBe('claude-sonnet-4-6');
     });
 
     it('should prioritize Anthropic extension for system prompt', () => {
@@ -352,7 +353,8 @@ describe('AnthropicAdapter', () => {
     it('should handle manifest without llm config', () => {
       delete manifest.spec.llm;
       const adapter = new AnthropicAdapter(manifest);
-      expect(adapter.getAgentInfo().model).toBe('claude-3-5-sonnet-20241022');
+      // Default fallback is the current GA Sonnet (was claude-3-5-sonnet-20241022, retired)
+      expect(adapter.getAgentInfo().model).toBe('claude-sonnet-4-6');
     });
 
     it('should handle manifest without tools', () => {

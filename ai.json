@@ -79,5 +79,12 @@
       "MCP protocol implementation (→ agent-protocol)",
       "OpenAPI shared schemas (→ api-schema-registry)"
     ]
+  },
+  "agent_routing": {
+    "policy": "~/Sites/blueflyio/.agents/context/model-routing-policy.yaml",
+    "lessons": "~/Sites/blueflyio/.agents/rules/AGENT-LESSONS-LEARNED.md",
+    "manifests_dir": "~/Sites/blueflyio/.agents/manifests/",
+    "default_tier": "standard",
+    "operating_rule_excerpt": "Do not default to premium tier. cheap=audit/summary, standard=implementation/review, premium=architecture/security/incident only with declared reason."
   }
 }

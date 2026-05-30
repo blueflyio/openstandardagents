@@ -15,7 +15,7 @@ promote-rc-to-stable:
     - .needs-all-tests
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   before_script:
     - apk add --no-cache curl jq git bash
@@ -124,7 +124,7 @@ publish-npm:stable:
   stage: release
   image: node:${NODE_VERSION}
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   environment:
     name: npm-registry
@@ -194,7 +194,7 @@ create-gitlab-release:stable:
   stage: .post
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   needs:
     - job: publish-npm:stable
@@ -264,7 +264,7 @@ sync-github:stable:
   stage: .post
   image: alpine:latest
   tags:
-    - self-hosted
+    - ${BLUEFLY_RUNNER_TAG}
     - docker
   needs:
     - job: create-gitlab-release:stable

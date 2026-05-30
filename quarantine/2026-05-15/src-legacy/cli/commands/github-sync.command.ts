@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { GitHubSyncService } from '../../services/github-sync/sync.service';
+import { GitHubSyncService } from '../../services/github-sync/sync.service.js';
 
 export function createGitHubSyncCommand(): Command {
   const cmd = new Command('github-sync');

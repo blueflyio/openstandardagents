@@ -1,5 +1,14 @@
 # AI Assistant Instructions
 
+## Model routing & lessons (workspace-level)
+
+- **Routing policy:** `~/workspace/.agents/context/model-routing-policy.yaml`
+  (provider-agnostic: Anthropic / OpenAI / Google / local-via-LiteLLM; tiers cheap/standard/premium)
+- **Lessons learned:** `~/workspace/.agents/rules/AGENT-LESSONS-LEARNED.md`
+  (failure patterns + surgical fix recipes — read BEFORE mutating composer, services.yml, libraries.yml, or core.extension)
+- **OSSA role manifests:** `~/workspace/.agents/manifests/<role>/manifest.ossa.yaml`
+- **Operating rule:** Do NOT default to premium-tier (Opus / GPT-5 / Gemini 2.5 Pro) for audit, summary, or routine code review. Use cheap or standard. Premium requires declared reason + budget.
+
 **This file is a pointer. The rules are in AGENTS.md. The bible is OWNERSHIP.md.**
 
 ## BEFORE YOU DO ANYTHING
@@ -47,7 +56,7 @@ Source of truth: **ai.json → control_primitives** (run order: **control_primit
 - `node .agents-workspace/validate-three-layer.mjs` — OSSA three-layer (workspace_semantics, spec docs, plans/ossa-three-layer/)
 - `node .agents-workspace/check-ownership.mjs <service> <concern>` — ownership boundary check
 - `node .agents-workspace/workspace-status.mjs` [--json] — read-only status from ai.json
-- GKG MCP: `gkg.bluefly.internal/mcp/sse` — cross-repo code intelligence. **MANDATORY before modifying shared code.**
+- GKG MCP: `graph.example.com/mcp/sse` — cross-repo code intelligence. **MANDATORY before modifying shared code.**
 
 ## Skills packaging (same as agents: build once, all formats and tools)
 

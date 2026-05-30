@@ -406,7 +406,7 @@ Get the underlying Anthropic client.
 ## Environment Variables
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-api03-...
+export ANTHROPIC_API_KEY=sk-ant-YOUR_ANTHROPIC_KEY_HERE-...
 ```
 
 ## Examples

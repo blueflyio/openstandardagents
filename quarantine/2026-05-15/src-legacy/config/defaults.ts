@@ -167,7 +167,22 @@ export function getRequiredWorkspaceDirs(): string[] {
       .map((d) => d.trim())
       .filter(Boolean);
   }
-  return ['registry', 'policies', 'orchestration', 'shared-context', 'logs'];
+  return ['registry', 'policies', 'templates', 'workflows', 'orchestration', 'shared-context', 'logs'];
+}
+
+/**
+ * Get required .agents/ subdirectories
+ * Can be overridden via OSSA_REQUIRED_AGENTS_DIRS env var (comma-separated)
+ */
+export function getRequiredAgentsDirs(): string[] {
+  const envDirs = process.env.OSSA_REQUIRED_AGENTS_DIRS;
+  if (envDirs) {
+    return envDirs
+      .split(',')
+      .map((d) => d.trim())
+      .filter(Boolean);
+  }
+  return ['agents', 'workflows', 'rules', 'tooling', 'context'];
 }
 
 /**
