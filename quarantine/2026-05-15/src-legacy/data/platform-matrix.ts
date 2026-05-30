@@ -510,13 +510,13 @@ export const PLATFORM_MATRIX: PlatformMatrixEntry[] = [
   },
   {
     id: 'blu-town',
-    name: 'Blu Town (gt runtime)',
+    name: 'Blu Town runtime',
     description:
-      'Blu Town multi-agent runtime preset \u2014 generates ~/gt/settings/agents.json for the upstream gt CLI',
+      'Blu Town multi-agent runtime preset \u2014 generates ~/gt/settings/agents.json for the Blu Town runtime',
     status: 'beta',
     whatTheyNeed: [
-      'gt (Blu Town runtime) installed: brew install gastown',
-      'bd (Beads) installed: brew install gastown',
+      'Blu Town runtime CLI: upstream install via brew install gastown (external dependency)',
+      'Beads work ledger CLI: upstream install via brew install gastown (external dependency)',
       '~/gt town workspace initialized: gt install ~/gt --git',
     ],
     folderStructure: [
@@ -540,7 +540,7 @@ export const PLATFORM_MATRIX: PlatformMatrixEntry[] = [
       'Beads durable work ledger actor config \u2014 generates bd actor mapping from OSSA manifest',
     status: 'beta',
     whatTheyNeed: [
-      'bd (Beads) installed: brew install gastown',
+      'Beads work ledger CLI: upstream install via brew install gastown (external dependency)',
       'bd init in repo',
       'bd setup claude (or codex/gemini)',
     ],
