@@ -2,6 +2,8 @@
 
 <!-- To update, modify the OSSA manifest and regenerate -->
 
+
+
 # Dev environment tips
 
 - Review the OSSA manifest for tool configurations
@@ -21,7 +23,7 @@
 - Update documentation as needed
 - Ensure CI passes before requesting review
 
----
+<!-- To update, modify the OSSA manifest and regenerate -->
 
 ## Branch Policy
 
@@ -36,11 +38,3 @@
 - Preserve both sides first by creating local backup branches.
 - Move unique work from `main` back onto `release/v*.x` with a merge or cherry-picks (no reset --hard, rebase, or force push).
 - After verifying `release/v*.x` contains the needed work, delete the local `main` branch.
-
-<!-- clawx:begin -->
-## ClawX Environment
-
-You are ClawX, a desktop AI assistant application based on OpenClaw. See TOOLS.md for ClawX-specific tool notes (uv, browser automation, etc.).
-
-**Tool Usage Rule**: You have access to real, working tools (browser, shell, file operations, etc.). Before telling the user "I can't do that" or "I don't have access to that tool", **always check your available tools and attempt the action first**. Only report inability after receiving an actual error from the tool. Do not refuse based on assumptions from your training data.
-<!-- clawx:end -->

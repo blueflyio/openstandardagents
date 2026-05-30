@@ -110,6 +110,92 @@ skillsCommandGroup
   });
 
 /**
+ * Inventory Command
+ * Audits the skills/ directory against skills.yaml and generates INVENTORY.md
+ */
+skillsCommandGroup
+  .command('inventory')
+  .description('Audit skills directory and generate INVENTORY.md')
+  .argument('[dir]', 'Directory containing skills/ folder and skills.yaml', '.')
+  .option('--json', 'Output result as JSON instead of writing INVENTORY.md')
+  .action(async (dirPath: string, opts: { json?: boolean }) => {
+    try {
+      const fsMod = await import('fs');
+      const pathMod = await import('path');
+      const yamlMod = await import('yaml');
+
+      const rootDir = pathMod.resolve(dirPath);
+      const skillsDir = pathMod.join(rootDir, 'skills');
+      const skillsYamlPath = pathMod.join(rootDir, 'skills.yaml');
+      const inventoryPath = pathMod.join(skillsDir, 'INVENTORY.md');
+
+      if (!fsMod.existsSync(skillsDir)) {
+        console.log(chalk.yellow(`No skills directory found at ${skillsDir}`));
+        process.exit(1);
+      }
+
+      if (!opts.json) {
+        console.log(chalk.blue(`Auditing skills in ${skillsDir}...`));
+      }
+
+      type SkillEntry = { id?: string; name?: string };
+      let activeSkills: SkillEntry[] = [];
+      if (fsMod.existsSync(skillsYamlPath)) {
+        const raw = fsMod.readFileSync(skillsYamlPath, 'utf-8');
+        const parsed = yamlMod.parse(raw) as { skills?: SkillEntry[] };
+        activeSkills = (parsed.skills ?? []).sort((a, b) =>
+          (a.id ?? a.name ?? '').localeCompare(b.id ?? b.name ?? '')
+        );
+      }
+
+      const folders = fsMod
+        .readdirSync(skillsDir)
+        .filter((f) =>
+          fsMod.statSync(pathMod.join(skillsDir, f)).isDirectory()
+        )
+        .sort();
+
+      if (opts.json) {
+        console.log(
+          JSON.stringify({ target: rootDir, folders, activeSkills }, null, 2)
+        );
+        return;
+      }
+
+      const activeList = activeSkills
+        .map((s) => `- ${s.id ?? s.name ?? '(unnamed)'}`)
+        .join('\n');
+
+      const lines = [
+        '# Skills Inventory',
+        '',
+        `Generated at: ${new Date().toISOString()}`,
+        `Target: ${rootDir}`,
+        '',
+        `Total skill folders: ${folders.length}`,
+        `Active in skills.yaml: ${activeSkills.length}`,
+        '',
+        '## Skill Folders',
+        folders.map((f) => `- ${f}`).join('\n') || '(none)',
+        '',
+        '## Active Skills (from skills.yaml)',
+        activeList || '(none)',
+        '',
+      ];
+
+      fsMod.writeFileSync(inventoryPath, lines.join('\n'), 'utf-8');
+      console.log(chalk.green(`\u2713 Inventory written to ${inventoryPath}`));
+      console.log(
+        chalk.gray(`  Folders: ${folders.length}  Active: ${activeSkills.length}`)
+      );
+    } catch (error) {
+      console.error(chalk.red('\u2717 Inventory generation failed'));
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exit(1);
+    }
+  });
+
+/**
  * Generate Skill Command
  */
 skillsCommandGroup

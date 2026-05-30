@@ -59,6 +59,7 @@ export const scaffoldCommand = new Command('scaffold')
   .option('--with-prompts', 'Create prompts/ directory')
   .option('--with-tools', 'Create tools/ directory')
   .option('--with-readme', 'Create README.md')
+  .option('--with-package', 'Create standard package.json for Node.js-based agent execution')
   .option('-y, --yes', 'Use defaults without prompting')
   .action(
     async (
@@ -72,6 +73,7 @@ export const scaffoldCommand = new Command('scaffold')
         withPrompts?: boolean;
         withTools?: boolean;
         withReadme?: boolean;
+        withPackage?: boolean;
         yes?: boolean;
       }
     ) => {
@@ -286,6 +288,48 @@ export const scaffoldCommand = new Command('scaffold')
             );
             console.log(chalk.gray(`  Created tools/`));
           }
+        }
+        
+        // Create standard package.json
+        if (options?.withPackage) {
+          // Dependencies are intentionally minimal; the operator adds runtime deps.
+          // Only devDependencies include the OSSA toolchain for validation/compile.
+          const platformDeps: Record<string, Record<string, string>> = {
+            drupal: {},
+            langflow: {},
+            gitlab: {},
+            kubernetes: {},
+            cursor: {},
+          };
+          const extraDeps =
+            options?.platform && platformDeps[options.platform]
+              ? platformDeps[options.platform]
+              : {};
+
+          const pkgContent: Record<string, unknown> = {
+            name: agentName,
+            version: '1.0.0',
+            description:
+              options?.description ||
+              getDefaultDescriptionTemplate(agentName),
+            type: 'module',
+            scripts: {
+              build: 'ossa compile .',
+              validate: 'ossa validate --deep agent.ossa.yaml',
+              start: 'node src/index.js',
+            },
+            dependencies: { ...extraDeps },
+            devDependencies: {
+              '@bluefly/openstandardagents': '^0.5.0',
+            },
+          };
+
+          fs.writeFileSync(
+            path.join(agentDir, 'package.json'),
+            JSON.stringify(pkgContent, null, 2),
+            'utf-8'
+          );
+          console.log(chalk.gray(`  Created package.json`));
         }
 
         // Create README (default: true, unless explicitly disabled)

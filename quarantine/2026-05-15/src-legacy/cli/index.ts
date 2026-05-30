@@ -41,6 +41,7 @@ import {
 } from './commands/deploy.js';
 import { diffCommand } from './commands/diff.command.js';
 import { exportCommand } from './commands/export.command.js';
+import { compileCommand } from './commands/compile.command.js';
 import { extensionTeamCommand } from './commands/extension-team.command.js';
 import { generateCommand } from './commands/generate.command.js';
 import { governanceCommand } from './commands/governance.command.js';
@@ -245,6 +246,7 @@ program.addCommand(exportCommand);
 program.addCommand(lintCommand);
 program.addCommand(diffCommand);
 program.addCommand(buildCommand);
+program.addCommand(compileCommand);
 program.addCommand(migrateCommand);
 
 // --- Agent management ---
@@ -348,7 +350,7 @@ program.addCommand(createAuditCommand(), { hidden: true });
 program.addHelpText(
   'after',
   `
-  Core:       wizard, init, validate, export, lint, diff, build, migrate
+  Core:       wizard, init, validate, export, compile, lint, diff, build, migrate
   Agents:     agents, agents-local, agent-card, generate-gaid
   Dev:        generate, daemon, dev, serve, run, test
   Distribute: publish, install, update, search
