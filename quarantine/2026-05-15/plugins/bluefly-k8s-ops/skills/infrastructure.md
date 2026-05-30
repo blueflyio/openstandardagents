@@ -39,7 +39,7 @@ allowed-tools:
 ## Oracle Cloud (Production)
 
 - **Tier**: Always Free (ARM A1, 4 OCPU, 24 GB RAM)
-- **Tailscale**: oracle-platform.tailcf98b3.ts.net / 100.103.48.75
+- **Tailscale**: bluefly-platform.tailcf98b3.ts.net / 100.103.48.75
 - **Runs**: 19 core platform services + 4 dashboards + 3 flow builders + 2 chat services
 - **K8s**: Lightweight K3s cluster
 - **Container runtime**: containerd
@@ -99,7 +99,7 @@ docker-compose -f /volume1/docker/{service}/docker-compose.yml logs
 |--------|----------|-----|------|
 | Mac M4 | mac-m4.tailcf98b3.ts.net | 100.108.129.7 | Operator workstation |
 | NAS | blueflynas.tailcf98b3.ts.net | 100.104.119.76 | Storage + aux services |
-| Oracle | oracle-platform.tailcf98b3.ts.net | 100.103.48.75 | Production platform |
+| Oracle | bluefly-platform.tailcf98b3.ts.net | 100.103.48.75 | Production platform |
 | iPhone | iphone-t.tailcf98b3.ts.net | 100.67.125.25 | Mobile access |
 
 ### Tailscale Commands
@@ -111,7 +111,7 @@ tailscale status
 tailscale ping oracle-platform
 
 # SSH to Oracle
-ssh oracle-platform.tailcf98b3.ts.net
+ssh bluefly-platform.tailcf98b3.ts.net
 
 # SSH to NAS
 ssh blueflynas.tailcf98b3.ts.net
