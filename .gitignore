@@ -154,3 +154,14 @@ src/generated/
 json/
 node_modules/
 packages/*/dist/
+
+# Gas Town (added by gt)
+.runtime/
+.logs/
+__pycache__/
+state.json
+CLAUDE.md
+CLAUDE.local.md
+
+# Beads issue tracker
+.beads/
