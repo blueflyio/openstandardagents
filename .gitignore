@@ -92,6 +92,9 @@ pnpm-workspace.yaml
 # Agent runtime state (regenerated at runtime)
 .agents-workspace/
 
+# AI memory tool state (Cursor dreaming/memory, runtime-only)
+memory/
+
 # Migration state file contains environment-specific absolute paths
 # Should be regenerated at build time rather than committed to version control
 # Prevents deployment failures when repository is cloned to different locations
