@@ -14,12 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Memory Contract Schema:** `spec/v0.5/extensions/memory/memory-contract.schema.json` and `spec/v0.5/memory-contract.schema.json` — declarative memory lifecycle contracts.
 - **Memory Contract Examples:** Three reference examples under `examples/memory/` (accessibility-reviewer, code-reviewer, content-moderator).
 - **Governed Memory Agent Fixture:** `tests/fixtures/conformance/valid-governed-memory-agent.yaml` — conformance test fixture for governed memory extension.
+- **Capability Identity Contract:** `docs/specs/ossa-capability-identity-v1.0.md` updated — `execution_metadata` field added to `CapabilityDeclaration` (excluded from hash), and `risk_level` + `autonomy_level` fields added to `GovernanceContract`.
 
 ### Fixed
 - CI: `allow_failure` added for quarantined plugins; base-runner override corrected (`blueflyio-re4`).
 - **Dependencies:** Root `devDependencies` restored; code-gen tools (`json-schema-to-zod`, `openapi-typescript`, `@stoplight/spectral-cli`) added to ensure `gen:check` gate works in CI.
 - **`.gitignore`:** Narrowed `memory/` to `memory/.dreams/` and `memory/dreaming/` — preserves `MEMORY.md` files from exclusion.
 - **`agents-conformance` test:** Added `describe.skipIf` guard — tests skip cleanly when `OSSA_AGENTS_ROOT` fixture is absent (CI-safe).
+- **Conformance vectors `cv-000` and `cv-001`:** Corrected `capability_definition_hash` wire length from 57 to 56 — `ceil(272/5) = 55` base32 characters plus one multibase prefix = 56 total.
 
 ### Removed
 - Stale `.agents/*.ossa.yaml` files (10 auto-generated agent manifests removed from repo root).

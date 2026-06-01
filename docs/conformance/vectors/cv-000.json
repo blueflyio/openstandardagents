@@ -30,8 +30,8 @@
     {
       "assert": "length",
       "field": "wire",
-      "expected": 57,
-      "reason": "1 multibase prefix + 56 base32 chars (ceil(34*8/5) = 56) = 57 total."
+      "expected": 56,
+      "reason": "1 multibase prefix + 55 base32 chars (ceil(34 * 8 / 5) = ceil(272 / 5) = 55) = 56 total."
     },
     {
       "assert": "prefix",

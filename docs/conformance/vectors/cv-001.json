@@ -34,8 +34,8 @@
     {
       "assert": "length",
       "field": "capability_definition_hash",
-      "expected": 57,
-      "reason": "multibase(base32(multihash(sha256))): 57 characters total."
+      "expected": 56,
+      "reason": "multibase(base32(multihash(sha256))): 1 multibase prefix + 55 base32 chars (ceil(272 / 5)) = 56 total."
     },
     {
       "assert": "prefix",

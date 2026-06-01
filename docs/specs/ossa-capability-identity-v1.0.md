@@ -43,14 +43,17 @@ A `CapabilityDeclaration` is the manifest entry describing a capability an actor
 
 ```
 CapabilityDeclaration {
-  capability_id:      string                        -- stable family handle
-  capability_version: string                        -- semver
-  hash_input:         CapabilityDefinitionHashInput -- FIRST-CLASS: the exact object being hashed
-  metadata?:          CapabilityMetadata
+  capability_id:        string                        -- stable family handle
+  capability_version:   string                        -- semver
+  hash_input:           CapabilityDefinitionHashInput -- FIRST-CLASS: the exact object being hashed
+  metadata?:            CapabilityMetadata            -- excluded from all hashes
+  execution_metadata?:  ExecutionMetadata             -- excluded from all hashes (see §3.4.2)
 }
 ```
 
 `hash_input` is a first-class field, not a compiler-derived subset. Every implementation sees the exact object entering canonicalization. Drift is eliminated structurally.
+
+`metadata` and `execution_metadata` are sibling fields of `hash_input` and MUST NOT be passed to `computeCapabilityDefinitionHash`. The split keeps identity-bearing fields (in `hash_input`) physically separated from documentation (`metadata`) and runtime hints (`execution_metadata`) at the type-system level.
 
 ### CapabilityMetadata (excluded from all hashes)
 
@@ -131,17 +134,54 @@ Normalization: `[...new Set(arr)].sort()` (lexicographic, ascending).
 
 ### 3.4 GovernanceContract
 
-Authorization constraints that diverge between approval models.
+The portion of governance that gates **whether** authorization may be granted. Identity-bearing. Participates in `CapabilityDefinitionHashInput`.
 
 ```
 GovernanceContract {
-  approval_required: boolean  -- LOCKED: identity-bearing in OSSA v1.0
+  approval_required:        boolean
+  risk_level:               'low' | 'medium' | 'high' | 'critical'
+  autonomy_level:           'supervised' | 'semi-autonomous' | 'autonomous'
+  separation_of_duties:     boolean
+  authorization_constraints: AuthorizationConstraints
 }
 ```
 
-**Security requirement:** `approval_required: true` and `approval_required: false` MUST produce different hashes. Replay cannot distinguish human-approved from autonomous execution chains without this divergence. Non-repudiation depends on it.
+**Security requirement:** `approval_required: true` and `approval_required: false` MUST produce different hashes. Replay cannot distinguish human-approved from autonomous execution chains without this divergence. Non-repudiation depends on it. The same divergence requirement applies to every identity-bearing field above: changing any of them MUST change the resulting `capability_definition_hash`.
 
-**OPEN:** Additional governance fields (autonomy_level, risk_level, dual_control). Only `approval_required` is identity-bearing in OSSA v1.0.
+#### 3.4.1 AuthorizationConstraints (identity-bearing)
+
+Rules that gate WHETHER an action may be authorized. Identity-bearing: changing any of these fields changes the capability identity. Replay-visible.
+
+```
+AuthorizationConstraints {
+  max_invocations_per_period?:    { count: integer, period: string }   -- e.g. { count: 100, period: 'PT1H' }
+  allowed_callers?:               string[]                              -- SET (LOCKED): dedup + sort
+  geographic_restrictions?:       string[]                              -- SET (LOCKED): dedup + sort; ISO 3166 codes
+  time_window_constraints?:       { start: string, end: string }[]      -- SEQUENCE (LOCKED): preserve declared order
+  prerequisite_capabilities?:     string[]                              -- SET (LOCKED): capability_id values
+  approval_chain_requirements?:   string[]                              -- SEQUENCE (LOCKED): ordered chain of approver roles
+}
+```
+
+**Invariant:** any change to `AuthorizationConstraints` MUST change `capability_definition_hash`.
+
+#### 3.4.2 ExecutionMetadata (NOT identity-bearing)
+
+Runtime hints that do not gate authorization. NOT inside `CapabilityDefinitionHashInput`. Replay-safe: implementations may evolve these values without invalidating prior decision artifacts.
+
+```
+ExecutionMetadata {
+  preferred_runtime_class?:   string
+  performance_targets?:       { p50_ms?: number, p99_ms?: number, throughput_per_sec?: number }
+  cost_estimates?:            { per_invocation?: number, currency?: string }
+  retry_policy_hints?:        { max_attempts?: integer, backoff?: 'fixed' | 'exponential' }
+  observability_tags?:        Record<string, string>
+}
+```
+
+`ExecutionMetadata` is sibling-attached to `CapabilityDeclaration` (alongside `CapabilityMetadata`), NEVER embedded inside `GovernanceContract`. It is excluded from canonicalization at the type-system level — implementations MUST NOT pass it into `computeCapabilityDefinitionHash`.
+
+**Invariant:** any change to `ExecutionMetadata` MUST NOT change `capability_definition_hash`.
 
 ---
 
@@ -241,6 +281,34 @@ LOCKED: `multibase(base32(multihash(sha256)))`. See Section 6.
 
 **Status: LOCKED — `multibase(base32(multihash(sha256)))`**
 
+### 6.1 Profile object (normative)
+
+The representation profile is a versioned, first-class artifact. Every conformance vector and every emitted `capability_definition_hash` is bound to a profile id.
+
+```yaml
+representation_profile:
+  id:               ossa-capability-id-v1
+  hash_algorithm:   sha256
+  canonicalization: rfc8785
+  unicode_policy:   nfc
+  multihash:        true
+  multibase:        base32-lower-no-pad
+```
+
+**Profile id (`ossa-capability-id-v1`)** binds the entire pipeline: Unicode policy, OSSA normalization, JSON canonicalization, digest algorithm, and encoding. A change to any pipeline stage requires a new profile id (`ossa-capability-id-v2`, etc.).
+
+### 6.2 Three orthogonal versioning mechanisms
+
+OSSA v1.0 uses three independent versioning vectors. They do NOT overlap; every kind of evolution maps to exactly one.
+
+| Mechanism | Scope | Bumps when | Effect |
+|---|---|---|---|
+| `capability_schema_version` | `CapabilityDefinitionHashInput` shape | A field is added, removed, renamed, or reclassified | Invalidates all hashes computed under the prior schema |
+| `representation_profile_id` | Pipeline semantics (Unicode + canonicalization + digest framing + encoding) | A pipeline stage changes (e.g., NFC → NFKC, JCS → JCS2, base32 → base58) | Identifiers under the new profile are mechanically distinguishable; old identifiers remain decodable via their profile id |
+| `multihash` algorithm code | Digest algorithm only | Migrating SHA-256 → SHA-512 → BLAKE3, etc. | Identifier prefix bytes change; consumers parse the new algorithm via the multihash tag without a profile-id bump |
+
+Replay determinism survives any single dimension's evolution: every stored hash carries enough self-description to be re-validated under the correct rules, even decades after issuance.
+
 ### Rationale
 
 The last step of the pipeline determines storage, federation, discovery, DUADP references, capability registries, and future algorithm migration. Algorithm agility is extremely difficult to retrofit once identifiers are in storage.
@@ -287,9 +355,11 @@ All `hex(sha256)` values produced by prior SDK versions are NOT conformant and m
 
 ## 7. Conformance Vectors
 
-**Status: STARTED — cv-000 CONFIRMED; cv-001 AUTHORED; cv-002 AUTHORED; cv-003 AUTHORED; cv-004 AUTHORED; cv-007 AUTHORED; cv-005 PENDING (P3 `outcome_postconditions`); cv-006 PENDING (P3 NFC); cv-008 PENDING (P4 GovernanceContract)**
+**Canonical source: `docs/specs/ossa-conformance-vectors-v1.0.md`** — CV-000 through CV-010 are authored there as normative specification artifacts (not test fixtures). This section is a summary; the canonical numbering, expected outputs, and TBD blockers live in that file. When the two diverge, the canonical file wins.
 
-Machine-readable vector files: `docs/conformance/vectors/cv-{000..008}.json`
+**Status (summary):** CV-000 CONFIRMED (representation bootstrap); CV-001–CV-004 AUTHORED with pinned digests; CV-005 (`outcome_postconditions` SEQUENCE divergence) AUTHORED; CV-006 (representation profile binding) STARTED; CV-007 (Unicode NFC) STARTED; CV-008 (AuthorizationConstraints) STARTED; CV-009 (ExecutionMetadata non-participation) STARTED; CV-010 (full v1.0 governance capability) STARTED. Vectors marked STARTED publish full normative inputs; outputs marked TBD list the specific blocker.
+
+Machine-readable vector files: `docs/conformance/vectors/cv-{000..008}.json` — historical numbering, retained for tooling that already consumes them. CV-009 and CV-010 do not yet have JSON projections.
 
 Cross-language requirement: TypeScript, PHP, Go, Python, and Rust MUST produce identical `capability_definition_hash` for identical `CapabilityDefinitionHashInput`.
 
@@ -442,10 +512,13 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 | Item | Priority | Status |
 |---|---|---|
-| Representation Profile | — | LOCKED: `multibase(base32(multihash(sha256)))`. `contractplane-sdk` implements via `encodeCapabilityDefinitionHash()`. |
-| Conformance Vector Suite v1 | P0 | NOT YET AUTHORED — `outcome_postconditions` classification blocks cv-005; cv-001–cv-004 can be authored now. |
-| NFC Unicode normalization policy | P3 | OPEN — RFC 8785 does not perform NFC; OSSA must define explicitly. MUST NOT apply until ratified. |
-| `GovernanceContract` additional fields | P4 | OPEN — only `approval_required` locked in v1.0. Enumeration is specification authoring work. |
-| `outcome_postconditions` SET vs SEQUENCE | Future ratification | UNCLASSIFIED — current behavior stable (SEQUENCE, order preserved). Open question is future ratification, not current implementation. |
+| Representation Profile | — | LOCKED — `multibase(base32(multihash(sha256)))` under `representation_profile_id: ossa-capability-id-v1`. `contractplane-sdk` implements via `encodeCapabilityDefinitionHash()`. |
+| Representation Profile object (§6.1) | — | LOCKED — normative YAML in §6.1; carries hash_algorithm/canonicalization/unicode_policy/multihash/multibase. |
+| Three orthogonal versioning mechanisms (§6.2) | — | LOCKED — `capability_schema_version` (shape), `representation_profile_id` (pipeline), multihash code (digest algorithm). |
+| Conformance Vector Suite v1 | P0 | AUTHORED — see `docs/specs/ossa-conformance-vectors-v1.0.md` (CV-000 through CV-010). Closure of cross-language reproducibility (≥3 implementations byte-identical) is the remaining gate. |
+| NFC Unicode normalization policy | P3 | OPEN — broader cross-profile ratification is the remaining standards question. Under `ossa-capability-id-v1`, `unicode_policy: nfc` is declared by the profile object; CV-007 publishes the NFC vector under that profile. The identity-spec Step 1 wording remains OPEN/P3 until ratification covers profiles beyond v1. |
+| `GovernanceContract` additional fields | — | LOCKED — `approval_required`, `risk_level`, `autonomy_level`, `separation_of_duties`, `AuthorizationConstraints` are identity-bearing. `ExecutionMetadata` is sibling-attached and NOT identity-bearing. See §3.4. |
+| `outcome_postconditions` SET vs SEQUENCE | Future ratification | UNCLASSIFIED — current behavior stable (SEQUENCE, preserve declared order, no dedup/sort). CV-005 in the conformance vectors spec publishes the SEQUENCE-divergence vector for v1.0. |
 | `workflow_instance` as `ActorType` | CLOSED | `workflow_instance ∉ ActorType`; `Actor = Principal` invariant. RuntimeProcess, ExecutionLease, ExecutionBinding, DecisionArtifact, AuthorityContext, Receipt, LedgerEvent, HashChain all ∉ principal space. |
-| Repr implementation in SDK | CLOSED | contractplane-sdk already outputs locked wire format via `encodeCapabilityDefinitionHash()`. NULL_CAPABILITY_DEFINITION_HASH confirms. |
+| Repr implementation in SDK | CLOSED | `contractplane-sdk` already outputs locked wire format via `encodeCapabilityDefinitionHash()`. NULL_CAPABILITY_DEFINITION_HASH confirms. |
+| Strict RFC 8785 numeric canonicalization | — | Pending SDK hardening. Current subset implementation is acceptable only because the OSSA `CapabilityDefinitionHashInput` schema currently excludes arbitrary numbers (no float fields). When numeric fields enter the schema, strict RFC 8785 number serialization MUST be implemented before the schema change ships. |
