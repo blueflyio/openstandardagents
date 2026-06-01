@@ -21,7 +21,19 @@
 
 **SET** — Unordered collection where `[A, B] = [B, A]`. Only membership matters.
 
-**UNCLASSIFIED** — Field whose SEQUENCE vs SET semantics have not been ratified. Default: SEQUENCE (preserve declared order, do not normalize).
+**UNCLASSIFIED** — A first-class classification state. The SET vs SEQUENCE semantics of this field have not been ratified. Default: SEQUENCE (preserve declared order, do not normalize, do not deduplicate).
+
+OSSA collection classification is three-state:
+
+| State | Semantics | Normalization |
+|---|---|---|
+| `SET` | `[A,B] = [B,A]` — only membership matters | Sort + deduplicate before canonicalization |
+| `SEQUENCE` | `[A,B] ≠ [B,A]` — position is semantically meaningful | Preserve declared order; copy as-is |
+| `UNCLASSIFIED` | Classification not yet ratified | Treat as SEQUENCE until ratified |
+
+**Conservative rule:** If order might carry meaning, do NOT classify as SET. Replay systems fail when information is discarded, not when information is preserved. RFC 8785 encodes this same principle: object member ordering is canonicalized, but array order is preserved exactly as supplied.
+
+A field classified as UNCLASSIFIED defaults to SEQUENCE behavior until explicitly ratified. Ratification requires a versioned standards change. SEQUENCE → SET relaxation is survivable (canonical ordering can be imposed at the declaration layer). SET → SEQUENCE discovery requires hash re-derivation across all historical records — the asymmetric failure modes justify the conservative default.
 
 ---
 
@@ -302,10 +314,10 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 | Item | Priority | Status |
 |---|---|---|
-| `outcome_postconditions` SEQUENCE vs SET | P0 | UNCLASSIFIED — SEQUENCE default — blocks cv-005 |
-| Representation profile | P1 | PROPOSED LOCK: `multibase(base32(multihash(sha256)))` — awaiting ratification |
-| NFC Unicode normalization policy | P2 | OPEN — do not apply until ratified |
-| `GovernanceContract` additional fields | P2 | OPEN — only `approval_required` locked |
-| `workflow_instance` as ActorType | — | CLOSED: `workflow_instance ∉ ActorType`; `Actor = Principal` |
-| Conformance vectors | Blocks interop | NOT YET AUTHORED — unblocked when P0 + P1 ratified |
-| Strict RFC 8785 + repr in SDK | After P1 ratification | OPEN — hex placeholder in use |
+| Representation Profile | P1 | PROPOSED LOCK: `multibase(base32(multihash(sha256)))` — awaiting ratification. Unblocks all conformance vectors with expected output values. |
+| Conformance Vector Suite v1 | P2 | NOT YET AUTHORED — blocked by P1 (repr lock required for expected outputs). Primary forcing function — divergence exposes remaining ambiguity. |
+| NFC Unicode normalization policy | P3 | OPEN — RFC 8785 does not perform NFC; OSSA must define explicitly. MUST NOT apply until ratified. |
+| `GovernanceContract` additional fields | P4 | OPEN — only `approval_required` locked in v1.0. Enumeration is specification authoring work. |
+| `outcome_postconditions` SET vs SEQUENCE | Future ratification | UNCLASSIFIED — current behavior stable (SEQUENCE, order preserved). Open question is future ratification, not current implementation. |
+| `workflow_instance` as `ActorType` | CLOSED | `workflow_instance ∉ ActorType`; `Actor = Principal` invariant. RuntimeProcess, ExecutionLease, ExecutionBinding, DecisionArtifact, AuthorityContext, Receipt, LedgerEvent, HashChain all ∉ principal space. |
+| Strict RFC 8785 + repr in SDK | After P1 | OPEN — hex placeholder in use; adopt multihash+multibase after P1 ratification. |
