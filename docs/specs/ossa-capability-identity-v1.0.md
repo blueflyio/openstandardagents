@@ -1,0 +1,292 @@
+# OSSA Capability Identity Specification v1.0
+
+**Status:** Draft — normative text in progress  
+**Working reference:** `openstandardagents/docs/specs/ossa-capability-identity-v1.0.md`  
+**Implements:** OSSA v1.0 Ability Domain  
+**Depends on:** `docs/ossa-v1.0.md` (root ontology)
+
+---
+
+## 1. Terminology
+
+**capability_definition_hash** — The immutable, content-addressed identifier derived from a `CapabilityDefinitionHashInput`. Root cryptographic primitive of the authorization chain.
+
+**CapabilityDefinitionHashInput** — The explicit, bounded type whose serialization is the input to the hash function. Nothing outside this type participates in the hash.
+
+**capability_set_hash** — Content-addressed identifier for a frozen capability set: `sha256(JCS({ capability_definition_hashes: sorted(capability_definition_hash[]) }))`.
+
+**capability_id** — Stable logical slug. NOT a hash. Stable across systems, versions, and implementations. Excluded from all hashes.
+
+**SEQUENCE** — Ordered collection where `[A, B] ≠ [B, A]`. Position is semantically meaningful.
+
+**SET** — Unordered collection where `[A, B] = [B, A]`. Only membership matters.
+
+**UNCLASSIFIED** — Field whose SEQUENCE vs SET semantics have not been ratified. Default: SEQUENCE (preserve declared order, do not normalize).
+
+---
+
+## 2. CapabilityDeclaration
+
+A `CapabilityDeclaration` is the manifest entry describing a capability an actor provides.
+
+```
+CapabilityDeclaration {
+  capability_id:      string                        -- stable family handle
+  capability_version: string                        -- semver
+  hash_input:         CapabilityDefinitionHashInput -- FIRST-CLASS: the exact object being hashed
+  metadata?:          CapabilityMetadata
+}
+```
+
+`hash_input` is a first-class field, not a compiler-derived subset. Every implementation sees the exact object entering canonicalization. Drift is eliminated structurally.
+
+### CapabilityMetadata (excluded from all hashes)
+
+```
+CapabilityMetadata {
+  outcome_description:  string | null
+  display_name?:        string
+  tags?:                string[]
+  documentation_url?:   string
+  published_at?:        string          -- RFC 3339
+  superseded_by?:       string          -- capability_id
+  registry_authority?:  string          -- GAID of issuing registry
+}
+```
+
+---
+
+## 3. CapabilityDefinitionHashInput
+
+The explicit input boundary. Sole parameter of `computeCapabilityDefinitionHash`. The type system enforces participation — nothing outside this type can enter the hash.
+
+```
+CapabilityDefinitionHashInput {
+  capability_schema_version: string          -- OSSA_CAPABILITY_SCHEMA_VERSION constant
+  outcome:                   OutcomeContract
+  requirements:              RequirementGraph
+  governance:                GovernanceContract
+}
+```
+
+### 3.1 capability_schema_version
+
+Versioned constant identifying the OSSA standards version under which this hash was derived.
+
+**Current value (LOCKED):** `'ossa.v1.0'`
+
+Provides explicit standards invalidation: if the OSSA standard advances (new field participation, changed normalization rules, changed algorithm), the constant changes and all prior hashes are non-conformant without inspecting structural field changes.
+
+Without this field, implementations cannot distinguish structural invalidation (field value changed) from standards invalidation (the rules changed).
+
+### 3.2 OutcomeContract
+
+Identity-bearing portion of an outcome. `outcome_description` is metadata and is excluded.
+
+```
+OutcomeContract {
+  outcome_id:             string    -- stable outcome handle
+  outcome_version:        string    -- semver
+  outcome_postconditions: string[]  -- UNCLASSIFIED: SEQUENCE default
+}
+```
+
+**`outcome_postconditions` — UNCLASSIFIED (P0)**
+
+Default: SEQUENCE. Order preserved. No deduplication. No sorting.
+
+Rationale: postconditions may encode causal milestones (`content_review_completed` must precede `publication_authorized`). SET semantics collapse `[A,B]` and `[B,A]` to the same hash, producing authorization-lineage collisions between structurally distinct capabilities.
+
+Migration risk:
+- SEQUENCE → SET: re-derive all historical hashes (correctness risk, unrecoverable from hashes alone)
+- SET → SEQUENCE: false distinctions, recoverable by imposing canonical ordering at the declaration layer
+
+**Conformance requirement:** MUST preserve declared order. MUST NOT deduplicate or sort until ratified as SET.
+
+### 3.3 RequirementGraph
+
+Graph of resources an actor consumes to produce an outcome.
+
+```
+RequirementGraph {
+  skill_ids:  string[]  -- SET (LOCKED): deduplicated and sorted before hashing
+  tool_ids:   string[]  -- SET (LOCKED): deduplicated and sorted before hashing
+  policy_ids: string[]  -- SET (LOCKED): deduplicated and sorted before hashing
+}
+```
+
+Normalization: `[...new Set(arr)].sort()` (lexicographic, ascending).
+
+### 3.4 GovernanceContract
+
+Authorization constraints that diverge between approval models.
+
+```
+GovernanceContract {
+  approval_required: boolean  -- LOCKED: identity-bearing in OSSA v1.0
+}
+```
+
+**Security requirement:** `approval_required: true` and `approval_required: false` MUST produce different hashes. Replay cannot distinguish human-approved from autonomous execution chains without this divergence. Non-repudiation depends on it.
+
+**OPEN:** Additional governance fields (autonomy_level, risk_level, dual_control). Only `approval_required` is identity-bearing in OSSA v1.0.
+
+---
+
+## 4. CapabilityDefinitionHash
+
+```
+capability_definition_hash = Representation(sha256(JCS(wire_object(CapabilityDefinitionHashInput))))
+```
+
+Immutable replay artifact. Representation defined by Section 6.
+
+**Digest algorithm (LOCKED):** SHA-256
+
+**Representation (OPEN):** See Section 6. Current reference implementation uses `hex(sha256(...))`. NOT the locked wire format.
+
+---
+
+## 5. Canonicalization Pipeline
+
+```
+CapabilityDefinitionHashInput
+        |
+[1] OSSA Normalization Profile   <-- OSSA owns: participation, set/sequence, Unicode policy
+        |
+[2] RFC 8785 JCS                 <-- RFC 8785 owns: JSON serialization, property ordering
+        |
+[3] SHA-256
+        |
+[4] Representation Profile       <-- OPEN
+        |
+capability_definition_hash
+```
+
+### Ownership boundary
+
+| Layer | Owner | Scope |
+|---|---|---|
+| Field participation | OSSA | Which fields are in CapabilityDefinitionHashInput |
+| Set/sequence semantics | OSSA | Which arrays are SET vs SEQUENCE |
+| Normalization profile | OSSA | Dedup, sort, order rules per field |
+| Unicode policy | OSSA | NFC or not — RFC 8785 does not define this |
+| JSON canonicalization | RFC 8785 | Property ordering, number serialization, whitespace, UTF-8 |
+| Digest | SHA-256 | Cryptographic hash |
+| Representation | OPEN | Wire format, encoding, multihash |
+
+### Step 1 — OSSA Normalization Profile
+
+1. For each SET field: `[...new Set(arr)].sort()` (lexicographic)
+2. For each SEQUENCE field: `[...arr]` (copy, preserve declared order)
+3. Build wire object:
+```json
+{
+  "capability_schema_version": "ossa.v1.0",
+  "outcome_id":                "<outcome.outcome_id>",
+  "outcome_version":           "<outcome.outcome_version>",
+  "outcome_postconditions":    ["<as declared — SEQUENCE>"],
+  "skill_ids":                 ["<sorted deduplicated — SET>"],
+  "tool_ids":                  ["<sorted deduplicated — SET>"],
+  "policy_ids":                ["<sorted deduplicated — SET>"],
+  "approval_required":         false
+}
+```
+
+`outcome_postconditions` normalization pending P0 ratification.
+
+### Step 2 — RFC 8785 JCS
+
+Provides: lexicographic property ordering (by Unicode code point), ECMAScript number serialization, whitespace elimination, UTF-8 output.
+
+**RFC 8785 does NOT perform Unicode normalization.** Strings are serialized as supplied. The specification explicitly delegates Unicode normalization to the application layer.
+
+**OSSA Unicode policy (OPEN / P2):** NFC normalization is under consideration. Until ratified: MUST NOT apply NFC. If ratified, NFC becomes part of Step 1.
+
+Current reference implementation: `sortObj()` + `JSON.stringify()` — JCS-compatible approximation for OSSA's JSON subset of strings, booleans, and arrays. Does not implement full RFC 8785 number canonicalization for arbitrary numbers.
+
+### Step 3 — SHA-256
+
+Apply SHA-256 to the UTF-8 bytes of Step 2 output.
+
+### Step 4 — Representation Profile
+
+OPEN. See Section 6.
+
+---
+
+## 6. Representation Profile
+
+**Status: OPEN (P1)**
+
+| Profile | Format | Algorithm agility | Notes |
+|---|---|---|---|
+| A | `hex(sha256)` | None | Current placeholder |
+| B | `base32(multihash(sha256))` | Yes | Consistent with IPFS/multicodec |
+| C | `sha256:` + hex | Partial | Human-readable prefix |
+| D | `cap:` + base32(multihash) | Yes | Domain-specific namespace |
+
+Selection criteria: algorithm agility, federation indexing semantics, ergonomics, parsing rules, wire compatibility.
+
+**Current reference implementation:** Profile A — NOT locked.
+
+**Recommendation under consideration:** Profile B. Ratification required before conformance vectors can be finalized.
+
+---
+
+## 7. Conformance Vectors
+
+**Status: NOT YET AUTHORED — blocked by P0, P1**
+
+Cross-language requirement: TypeScript, PHP, Go, Python, and Rust MUST produce identical `capability_definition_hash` for identical `CapabilityDefinitionHashInput`.
+
+Planned vectors:
+- `cv-001` Minimal: empty postconditions, default governance
+- `cv-002` Governance divergence: `approval_required: true` vs `false`, same outcome+requirements — MUST produce different hashes
+- `cv-003` Set normalization: duplicate/out-of-order `skill_ids` produce same hash
+- `cv-004` Schema version: same fields under different `capability_schema_version` MUST produce different hashes
+- `cv-005` Postconditions: `[A,B]` vs `[B,A]` — proves SEQUENCE or SET behavior post-ratification
+
+---
+
+## 8. Cross-Language Requirements
+
+Implementations MUST:
+1. Accept only `CapabilityDefinitionHashInput` as the hash function parameter
+2. Apply OSSA Normalization Profile (Step 1) before RFC 8785
+3. Apply RFC 8785 JCS (or a conformant approximation for the OSSA JSON subset)
+4. Apply SHA-256
+5. Match all conformance vectors in Section 7
+
+Implementations MUST NOT:
+- Include `outcome_description`, `capability_id`, or `capability_version` in the hash
+- Apply NFC normalization until ratified (P2)
+- Apply dedup or sort to `outcome_postconditions` until SET semantics are ratified (P0)
+
+Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-evidence-events`.
+
+---
+
+## 9. Security Considerations
+
+**Authorization-lineage collision:** `GovernanceContract` participates in `CapabilityDefinitionHashInput` because `approval_required: true` and `approval_required: false` must produce different hashes. Replay that cannot distinguish human-approved from autonomous chains cannot provide non-repudiation.
+
+**Standards-version collision:** `capability_schema_version` ensures a hash under `ossa.v1.0` is mechanically distinct from a hash under any future OSSA version, even with identical field values.
+
+**Replay determinism:** Any non-determinism in the pipeline breaks cross-system replay. Conformance vectors are the authoritative test.
+
+**Algorithm agility:** Without a multihash prefix, migrating from SHA-256 requires a new identifier namespace with no mechanical discrimination of existing stored values. Representation profile selection determines whether algorithm agility is provided.
+
+---
+
+## Open Items
+
+| Item | Priority | Status |
+|---|---|---|
+| `outcome_postconditions` SEQUENCE vs SET | P0 | UNCLASSIFIED — SEQUENCE default |
+| Representation profile | P1 | OPEN — hex placeholder only |
+| NFC Unicode normalization policy | P2 | OPEN — do not apply until ratified |
+| `GovernanceContract` additional fields | P2 | OPEN — only `approval_required` locked |
+| `workflow_instance` as ActorType | P3 | DEFERRED — pending NIST direction |
+| Conformance vectors | Blocks interop | NOT YET AUTHORED — blocked by P0, P1 |
+| Strict RFC 8785 implementation | Blocked by P1 | OPEN — JCS-compatible approximation in use |
