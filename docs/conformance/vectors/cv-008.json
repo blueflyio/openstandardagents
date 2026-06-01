@@ -1,0 +1,17 @@
+{
+  "vector_id": "cv-008",
+  "title": "GovernanceContract extension: additional identity-bearing fields",
+  "description": "Tests additional GovernanceContract fields when their identity-bearing classification is ratified. Only approval_required is identity-bearing in OSSA v1.0. PENDING ratification of additional GovernanceContract field enumeration.",
+  "status": "PENDING",
+  "blocked_by": "P4: GovernanceContract additional fields enumeration (ossa-capability-identity-v1.0.md §3.4, §Open Items)",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §3.4, §7 cv-008",
+  "current_behavior": "Only approval_required participates in hash. Additional governance fields (autonomy_level, risk_level, dual_control) are OPEN — not yet classified as identity-bearing.",
+  "inputs": {
+    "note": "PENDING — inputs will be specified after GovernanceContract field enumeration is ratified in §3.4."
+  },
+  "expected": {
+    "note": "PENDING — expected hashes will be computed after additional fields are classified as identity-bearing."
+  },
+  "assertions": []
+}

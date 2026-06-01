@@ -287,7 +287,9 @@ All `hex(sha256)` values produced by prior SDK versions are NOT conformant and m
 
 ## 7. Conformance Vectors
 
-**Status: STARTED — cv-000 confirmed; cv-001–cv-004 unblocked; cv-005 blocked by P3 `outcome_postconditions` ratification; cv-006 blocked by P3 NFC ratification**
+**Status: STARTED — cv-000 CONFIRMED; cv-001 AUTHORED; cv-002 AUTHORED; cv-003 AUTHORED; cv-004 AUTHORED; cv-007 AUTHORED; cv-005 PENDING (P3 `outcome_postconditions`); cv-006 PENDING (P3 NFC); cv-008 PENDING (P4 GovernanceContract)**
+
+Machine-readable vector files: `docs/conformance/vectors/cv-{000..008}.json`
 
 Cross-language requirement: TypeScript, PHP, Go, Python, and Rust MUST produce identical `capability_definition_hash` for identical `CapabilityDefinitionHashInput`.
 
@@ -317,7 +319,7 @@ Wire:    bciqohmgeikmpyhautl57jsezn64sij5oihsgjg4tjssjlgi3pbjlqvi
 
 Confirmed in `blu-cli/tests/representation.test.ts`. This vector is permanent — it validates the encoding algorithm without depending on any `CapabilityDefinitionHashInput` field classification.
 
-### cv-001 — Minimal capability (output TBD)
+### cv-001 — Minimal capability (AUTHORED)
 
 Tests the full pipeline with a minimal declared capability.
 
@@ -334,9 +336,11 @@ Tests the full pipeline with a minimal declared capability.
 }
 ```
 
-Expected outputs: TO BE COMPUTED after SDK adopts locked representation.
+```
+Wire: bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq
+```
 
-### cv-002 — Governance divergence (output TBD)
+### cv-002 — Governance divergence (AUTHORED)
 
 **Security property test.** Two inputs identical except `approval_required` MUST produce different wire identifiers.
 
@@ -345,9 +349,15 @@ Input B: `"approval_required": true` — human-approved execution chain.
 
 Same `outcome`, same `requirements`, same `capability_schema_version`. Different wire identifiers required.
 
-### cv-003 — SET normalization (output TBD)
+```
+Wire A (false): bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq
+Wire B (true):  bciqkvm3izxfwm5fuisgd6ldj64ntmqkai36qqf77p5tpeu6ouprt5ly
+Assert: A ≠ B
+```
 
-Duplicate and out-of-order `skill_ids` must produce the same hash as the deduplicated sorted form.
+### cv-003 — SET normalization (AUTHORED)
+
+Duplicate and out-of-order `skill_ids` must produce the same hash as the deduplicated sorted form. Outcome: `ossa.test.set-normalization / 0.0.0`.
 
 ```json
 { "skill_ids": ["z-skill", "a-skill", "z-skill"] }
@@ -357,9 +367,20 @@ must hash identically to:
 { "skill_ids": ["a-skill", "z-skill"] }
 ```
 
-### cv-004 — Schema version invalidation (output TBD)
+```
+Wire (both): bciqm7tjjuojrbrogae3eh74ej5ubimxbnw7u5y2j7v7gt5ybrmzshfy
+Assert: A = B
+```
 
-Same `outcome`, `requirements`, and `governance` under two different `capability_schema_version` values MUST produce different wire identifiers. Validates that standards-version pinning works mechanically.
+### cv-004 — Schema version invalidation (AUTHORED)
+
+Same `outcome`, `requirements`, and `governance` under two different `capability_schema_version` values MUST produce different wire identifiers. Validates that standards-version pinning works mechanically. Uses same inputs as cv-001 with `capability_schema_version` changed to `ossa.v2.0`.
+
+```
+Wire A (ossa.v1.0): bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq
+Wire B (ossa.v2.0): bciqfa4w4bgf4r2oobfspu5f3e2xrixfmwwqjbum2qhxbsce26j3xuqq
+Assert: A ≠ B
+```
 
 ### cv-005 — Postconditions ordering (BLOCKED by P3 ratification)
 
@@ -369,14 +390,14 @@ Same `outcome`, `requirements`, and `governance` under two different `capability
 
 Two strings that are canonically equivalent under NFC but represented differently in bytes. Tests whether implementations diverge when NFC policy is not applied. Cannot be authored until NFC policy is ratified.
 
-### cv-007 — Empty values (output TBD)
+### cv-007 — Empty values (AUTHORED)
 
-The degenerate capability: all fields at minimum values. Tests boundary behavior and validates against the known `NULL_CAPABILITY_DEFINITION_HASH`.
+The degenerate capability: all fields at minimum values. Tests boundary behavior and validates against the known `NULL_CAPABILITY_DEFINITION_HASH`. Any capability resolving to this hash MUST be rejected at `freeze()`.
 
 ```
+Input: outcome_id="", outcome_version="0.0.0", outcome_postconditions=[], all requirement arrays empty, approval_required=false, capability_schema_version="ossa.v1.0"
 NULL_CAPABILITY_DEFINITION_HASH = bciqn7k2ndmjypuwbv3aojymzuihjxc2lsjjbrwtdk6cls4elugzeuui
 ```
-(computed from: `outcome_id=""`, `outcome_version="0.0.0"`, `outcome_postconditions=[]`, all requirement arrays empty, `approval_required=false`, `capability_schema_version="ossa.v1.0"`)
 
 ### cv-008 — GovernanceContract extension (BLOCKED by P4 field enumeration)
 

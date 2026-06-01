@@ -1,0 +1,68 @@
+{
+  "vector_id": "cv-005",
+  "title": "Postconditions ordering: [A,B] vs [B,A] — SEQUENCE vs SET behavior",
+  "description": "Tests whether outcome_postconditions is SEQUENCE (order-sensitive) or SET (order-insensitive). If SEQUENCE: [A,B] and [B,A] MUST produce different hashes. If SET: they MUST produce the same hash after sort+dedup normalization. Expected values PENDING ratification of outcome_postconditions classification.",
+  "status": "PENDING",
+  "blocked_by": "P3: outcome_postconditions SET vs SEQUENCE ratification (ossa-capability-identity-v1.0.md §Open Items)",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §3.2, §1 (UNCLASSIFIED), §7 cv-005",
+  "current_behavior": "SEQUENCE — order preserved, no deduplication (OSSA conservative default for UNCLASSIFIED fields)",
+  "migration_note": "SEQUENCE → SET is survivable (canonical ordering imposed at declaration layer). SET → SEQUENCE requires re-deriving all historical hashes (unrecoverable). Conservative default: SEQUENCE.",
+  "inputs": {
+    "a": {
+      "description": "Postconditions in declared order [content_review_completed, publication_authorized]",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.postconditions",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": [
+          "content_review_completed",
+          "publication_authorized"
+        ]
+      },
+      "requirements": {
+        "skill_ids": [],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    },
+    "b": {
+      "description": "Postconditions in reversed order [publication_authorized, content_review_completed]",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.postconditions",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": [
+          "publication_authorized",
+          "content_review_completed"
+        ]
+      },
+      "requirements": {
+        "skill_ids": [],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    }
+  },
+  "expected": {
+    "note": "PENDING — expected hashes will be computed and this vector finalized after outcome_postconditions classification is ratified.",
+    "if_sequence": {
+      "assertion": "diverge",
+      "a": null,
+      "b": null,
+      "reason": "SEQUENCE: [A,B] ≠ [B,A] — position is semantically meaningful. Different hashes REQUIRED."
+    },
+    "if_set": {
+      "assertion": "eq",
+      "both": null,
+      "reason": "SET: [A,B] = [B,A] — only membership matters. Same hash REQUIRED after sort+dedup normalization."
+    }
+  },
+  "assertions": []
+}

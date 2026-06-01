@@ -1,0 +1,40 @@
+{
+  "vector_id": "cv-007",
+  "title": "Empty values: NULL_CAPABILITY_DEFINITION_HASH",
+  "description": "The degenerate capability: all fields at minimum values. Tests boundary behavior. Any declaration resolving to this hash has empty_composition and MUST be rejected at freeze(). Implementations MUST produce this exact hash for all-minimum inputs.",
+  "status": "AUTHORED",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §7 cv-007; contractplane-sdk NULL_CAPABILITY_DEFINITION_HASH",
+  "input": {
+    "capability_schema_version": "ossa.v1.0",
+    "outcome": {
+      "outcome_id": "",
+      "outcome_version": "0.0.0",
+      "outcome_postconditions": []
+    },
+    "requirements": {
+      "skill_ids": [],
+      "tool_ids": [],
+      "policy_ids": []
+    },
+    "governance": {
+      "approval_required": false
+    }
+  },
+  "expected": {
+    "capability_definition_hash": "bciqn7k2ndmjypuwbv3aojymzuihjxc2lsjjbrwtdk6cls4elugzeuui"
+  },
+  "assertions": [
+    {
+      "assert": "eq",
+      "field": "capability_definition_hash",
+      "expected": "bciqn7k2ndmjypuwbv3aojymzuihjxc2lsjjbrwtdk6cls4elugzeuui",
+      "reason": "NULL_CAPABILITY_DEFINITION_HASH — the sentinel that identifies empty_composition. Implementations must match exactly."
+    },
+    {
+      "assert": "semantic",
+      "property": "empty_composition",
+      "reason": "Any capability resolving to NULL_CAPABILITY_DEFINITION_HASH MUST be rejected at freeze(). This hash is a sentinel, not a valid capability identifier."
+    }
+  ]
+}

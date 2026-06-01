@@ -1,0 +1,25 @@
+{
+  "vector_id": "cv-006",
+  "title": "Unicode normalization: NFC-equivalent strings",
+  "description": "Tests whether implementations diverge when processing strings that are canonically equivalent under NFC but represented differently in bytes. RFC 8785 does not perform Unicode normalization — it serializes strings as supplied. OSSA must define its own NFC policy explicitly. PENDING ratification of NFC normalization policy.",
+  "status": "PENDING",
+  "blocked_by": "P3: OSSA NFC Unicode normalization policy (ossa-capability-identity-v1.0.md §Open Items)",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §5 Step 2, §7 cv-006",
+  "current_behavior": "MUST NOT apply NFC until ratified (OSSA policy OPEN/P3)",
+  "inputs": {
+    "note": "PENDING — inputs will be specified after NFC policy is ratified. Candidate inputs: a string with pre-composed vs decomposed Unicode characters (e.g., é as U+00E9 vs e + U+0301)."
+  },
+  "expected": {
+    "note": "PENDING — expected hashes will be computed after NFC policy is ratified.",
+    "if_nfc_applied": {
+      "assertion": "eq",
+      "reason": "If NFC is applied at Step 1 before canonicalization, pre-composed and decomposed forms normalize to the same bytes and MUST produce the same hash."
+    },
+    "if_no_nfc": {
+      "assertion": "diverge",
+      "reason": "Without NFC, different byte representations of the same logical string produce different SHA-256 inputs and MUST produce different hashes."
+    }
+  },
+  "assertions": []
+}
