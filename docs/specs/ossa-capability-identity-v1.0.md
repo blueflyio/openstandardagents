@@ -103,7 +103,7 @@ OutcomeContract {
 }
 ```
 
-**`outcome_postconditions` — UNCLASSIFIED (P0)**
+**`outcome_postconditions` — UNCLASSIFIED (future ratification)**
 
 Default: SEQUENCE. Order preserved. No deduplication. No sorting.
 
@@ -155,7 +155,7 @@ Immutable replay artifact. Representation defined by Section 6.
 
 **Digest algorithm (LOCKED):** SHA-256
 
-**Representation (LOCKED):** `multibase(base32(multihash(sha256)))` — see Section 6. Current SDK outputs `hex(sha256)` placeholder; will be updated to the locked format.
+**Representation (LOCKED):** `multibase(base32(multihash(sha256)))` — see Section 6. `contractplane-sdk` implements the locked wire format via `encodeCapabilityDefinitionHash()`. Prior `hex(sha256)` values are NOT conformant and must be re-derived.
 
 ---
 
@@ -217,9 +217,9 @@ Apply Unicode normalization to all string values before any other processing.
 }
 ```
 
-`outcome_postconditions` normalization pending P0 ratification.
+`outcome_postconditions` normalization pending future ratification.
 
-### Step 2 — RFC 8785 JCS
+### Step 3 — RFC 8785 JCS
 
 Provides: lexicographic property ordering (by Unicode code point), ECMAScript number serialization, whitespace elimination, UTF-8 output.
 
@@ -261,7 +261,7 @@ multibase_prefix + base32_lowercase(multihash_prefix + sha256_digest)
 where:
 - `multibase_prefix` = `b` (base32 lowercase, RFC 4648)
 - `multihash_prefix` = `0x1220` (sha2-256 multicodec: `0x12` = sha2-256, `0x20` = 32-byte digest length)
-- `sha256_digest` = 32 bytes from Step 3
+- `sha256_digest` = 32 bytes from Step 4
 
 Example: `b` + base32(`0x1220` + `<32 bytes>`)
 
@@ -382,7 +382,7 @@ Wire B (ossa.v2.0): bciqfa4w4bgf4r2oobfspu5f3e2xrixfmwwqjbum2qhxbsce26j3xuqq
 Assert: A ≠ B
 ```
 
-### cv-005 — Postconditions ordering (BLOCKED by P3 ratification)
+### cv-005 — Postconditions ordering (BLOCKED by outcome_postconditions ratification)
 
 `[A, B]` vs `[B, A]` in `outcome_postconditions`. Proves SEQUENCE (different hashes) or SET (same hash) behavior. Cannot be authored until `outcome_postconditions` classification is ratified.
 
@@ -409,15 +409,16 @@ Tests additional `GovernanceContract` fields when their identity-bearing classif
 
 Implementations MUST:
 1. Accept only `CapabilityDefinitionHashInput` as the hash function parameter
-2. Apply OSSA Normalization Profile (Step 1) before RFC 8785
-3. Apply RFC 8785 JCS (or a conformant approximation for the OSSA JSON subset)
-4. Apply SHA-256
-5. Match all conformance vectors in Section 7
+2. Apply Unicode Normalization (Step 1) before OSSA normalization
+3. Apply OSSA Normalization Profile (Step 2) before RFC 8785
+4. Apply RFC 8785 JCS (or a conformant approximation for the OSSA JSON subset)
+5. Apply SHA-256
+6. Match all conformance vectors in Section 7
 
 Implementations MUST NOT:
 - Include `outcome_description`, `capability_id`, or `capability_version` in the hash
-- Apply NFC normalization until ratified (P2)
-- Apply dedup or sort to `outcome_postconditions` until SET semantics are ratified (P0)
+- Apply NFC normalization until ratified (P3)
+- Apply dedup or sort to `outcome_postconditions` until SET semantics are ratified (future ratification)
 
 Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-evidence-events`.
 
@@ -441,10 +442,10 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 | Item | Priority | Status |
 |---|---|---|
-| Representation Profile | — | LOCKED: `multibase(base32(multihash(sha256)))`. SDK to be updated. |
+| Representation Profile | — | LOCKED: `multibase(base32(multihash(sha256)))`. `contractplane-sdk` implements via `encodeCapabilityDefinitionHash()`. |
 | Conformance Vector Suite v1 | P0 | NOT YET AUTHORED — `outcome_postconditions` classification blocks cv-005; cv-001–cv-004 can be authored now. |
 | NFC Unicode normalization policy | P3 | OPEN — RFC 8785 does not perform NFC; OSSA must define explicitly. MUST NOT apply until ratified. |
 | `GovernanceContract` additional fields | P4 | OPEN — only `approval_required` locked in v1.0. Enumeration is specification authoring work. |
 | `outcome_postconditions` SET vs SEQUENCE | Future ratification | UNCLASSIFIED — current behavior stable (SEQUENCE, order preserved). Open question is future ratification, not current implementation. |
 | `workflow_instance` as `ActorType` | CLOSED | `workflow_instance ∉ ActorType`; `Actor = Principal` invariant. RuntimeProcess, ExecutionLease, ExecutionBinding, DecisionArtifact, AuthorityContext, Receipt, LedgerEvent, HashChain all ∉ principal space. |
-| Repr implementation in SDK | P1 | OPEN — update contractplane-sdk to output `multibase(base32(multihash(sha256)))` |
+| Repr implementation in SDK | CLOSED | contractplane-sdk already outputs locked wire format via `encodeCapabilityDefinitionHash()`. NULL_CAPABILITY_DEFINITION_HASH confirms. |
