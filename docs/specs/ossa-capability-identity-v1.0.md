@@ -155,7 +155,7 @@ Immutable replay artifact. Representation defined by Section 6.
 
 **Digest algorithm (LOCKED):** SHA-256
 
-**Representation (OPEN):** See Section 6. Current reference implementation uses `hex(sha256(...))`. NOT the locked wire format.
+**Representation (LOCKED):** `multibase(base32(multihash(sha256)))` — see Section 6. Current SDK outputs `hex(sha256)` placeholder; will be updated to the locked format.
 
 ---
 
@@ -229,7 +229,7 @@ OPEN. See Section 6.
 
 ## 6. Representation Profile
 
-**Status: PROPOSED LOCK — `multibase(base32(multihash(sha256)))`**
+**Status: LOCKED — `multibase(base32(multihash(sha256)))`**
 
 ### Rationale
 
@@ -255,11 +255,23 @@ where:
 
 Example: `b` + base32(`0x1220` + `<32 bytes>`)
 
-### Implementation note
+### Total identifier length
 
-Current reference implementation (`contractplane-sdk`) outputs `hex(sha256)` — a temporary placeholder used for development. The SDK will adopt this representation when the `multihash` and `multibase` dependencies are added. All intermediate development hashes under the hex representation are NOT conformant with the locked wire format and must be re-derived.
+`multihash_bytes` = 2 + 32 = 34 bytes. base32 of 34 bytes = ceil(34 × 8 / 5) = 56 characters. With the `'b'` multibase prefix: **57 characters total**.
 
-**This proposed lock requires operator ratification before conformance vectors can reference expected output values.**
+### Implementation
+
+No external packages required. The base32 alphabet (RFC 4648 lowercase, no padding) and multihash prefix are constants:
+
+```
+BASE32_ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
+multihash_prefix_bytes = [0x12, 0x20]
+multibase_prefix = 'b'
+```
+
+Encoding: standard 5-bit group packing over the 34-byte `multihash_bytes` array; no padding characters.
+
+All `hex(sha256)` values produced by prior SDK versions are NOT conformant and must be re-derived.
 
 ---
 
@@ -314,10 +326,10 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 | Item | Priority | Status |
 |---|---|---|
-| Representation Profile | P1 | PROPOSED LOCK: `multibase(base32(multihash(sha256)))` — awaiting ratification. Unblocks all conformance vectors with expected output values. |
-| Conformance Vector Suite v1 | P2 | NOT YET AUTHORED — blocked by P1 (repr lock required for expected outputs). Primary forcing function — divergence exposes remaining ambiguity. |
+| Representation Profile | — | LOCKED: `multibase(base32(multihash(sha256)))`. SDK to be updated. |
+| Conformance Vector Suite v1 | P0 | NOT YET AUTHORED — `outcome_postconditions` classification blocks cv-005; cv-001–cv-004 can be authored now. |
 | NFC Unicode normalization policy | P3 | OPEN — RFC 8785 does not perform NFC; OSSA must define explicitly. MUST NOT apply until ratified. |
 | `GovernanceContract` additional fields | P4 | OPEN — only `approval_required` locked in v1.0. Enumeration is specification authoring work. |
 | `outcome_postconditions` SET vs SEQUENCE | Future ratification | UNCLASSIFIED — current behavior stable (SEQUENCE, order preserved). Open question is future ratification, not current implementation. |
 | `workflow_instance` as `ActorType` | CLOSED | `workflow_instance ∉ ActorType`; `Actor = Principal` invariant. RuntimeProcess, ExecutionLease, ExecutionBinding, DecisionArtifact, AuthorityContext, Receipt, LedgerEvent, HashChain all ∉ principal space. |
-| Strict RFC 8785 + repr in SDK | After P1 | OPEN — hex placeholder in use; adopt multihash+multibase after P1 ratification. |
+| Repr implementation in SDK | P1 | OPEN — update contractplane-sdk to output `multibase(base32(multihash(sha256)))` |
