@@ -217,20 +217,37 @@ OPEN. See Section 6.
 
 ## 6. Representation Profile
 
-**Status: OPEN (P1)**
+**Status: PROPOSED LOCK — `multibase(base32(multihash(sha256)))`**
 
-| Profile | Format | Algorithm agility | Notes |
-|---|---|---|---|
-| A | `hex(sha256)` | None | Current placeholder |
-| B | `base32(multihash(sha256))` | Yes | Consistent with IPFS/multicodec |
-| C | `sha256:` + hex | Partial | Human-readable prefix |
-| D | `cap:` + base32(multihash) | Yes | Domain-specific namespace |
+### Rationale
 
-Selection criteria: algorithm agility, federation indexing semantics, ergonomics, parsing rules, wire compatibility.
+The last step of the pipeline determines storage, federation, discovery, DUADP references, capability registries, and future algorithm migration. Algorithm agility is extremely difficult to retrofit once identifiers are in storage.
 
-**Current reference implementation:** Profile A — NOT locked.
+`sha256:<hex>` or plain hex provide no mechanical way to identify which algorithm produced a stored digest. Migration from SHA-256 to a future algorithm would require a new identifier namespace with no discrimination of existing values.
 
-**Recommendation under consideration:** Profile B. Ratification required before conformance vectors can be finalized.
+`multibase(base32(multihash(sha256)))` provides:
+- **Algorithm agility:** the multihash prefix encodes the algorithm code and digest length; `sha256` → future `sha3` or `blake3` is a prefix change, not an identifier namespace change
+- **Base encoding agility:** multibase prefix discriminates the encoding
+- **Federation-safe:** DUADP and capability registries can index by the full representation or by the decoded digest bytes; the prefix provides the algorithm context
+
+### Wire format
+
+```
+multibase_prefix + base32_lowercase(multihash_prefix + sha256_digest)
+```
+
+where:
+- `multibase_prefix` = `b` (base32 lowercase, RFC 4648)
+- `multihash_prefix` = `0x1220` (sha2-256 multicodec: `0x12` = sha2-256, `0x20` = 32-byte digest length)
+- `sha256_digest` = 32 bytes from Step 3
+
+Example: `b` + base32(`0x1220` + `<32 bytes>`)
+
+### Implementation note
+
+Current reference implementation (`contractplane-sdk`) outputs `hex(sha256)` — a temporary placeholder used for development. The SDK will adopt this representation when the `multihash` and `multibase` dependencies are added. All intermediate development hashes under the hex representation are NOT conformant with the locked wire format and must be re-derived.
+
+**This proposed lock requires operator ratification before conformance vectors can reference expected output values.**
 
 ---
 
@@ -275,7 +292,9 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 **Replay determinism:** Any non-determinism in the pipeline breaks cross-system replay. Conformance vectors are the authoritative test.
 
-**Algorithm agility:** Without a multihash prefix, migrating from SHA-256 requires a new identifier namespace with no mechanical discrimination of existing stored values. Representation profile selection determines whether algorithm agility is provided.
+**Algorithm agility:** Without a multihash prefix, migrating from SHA-256 requires a new identifier namespace with no mechanical discrimination of existing stored values. The proposed representation profile (`multibase(base32(multihash(sha256)))`) provides algorithm agility structurally.
+
+**WorkflowInstance is not an Actor principal (CLOSED).** The invariant is `Actor = Principal`: an entity that can own authority, receive a DecisionArtifact, and hold an ExecutionLease. Leases, bindings, tasks, and workflows all generate evidence without necessarily being principals. A `WorkflowDefinition` is a template, not an actor. A `WorkflowInstance` is runtime orchestration state — it is the medium through which an actor (agent, service, or human) executes, not a principal in its own right. Ratified `ActorType` values: `human | agent | service | organization`.
 
 ---
 
@@ -283,10 +302,10 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 | Item | Priority | Status |
 |---|---|---|
-| `outcome_postconditions` SEQUENCE vs SET | P0 | UNCLASSIFIED — SEQUENCE default |
-| Representation profile | P1 | OPEN — hex placeholder only |
+| `outcome_postconditions` SEQUENCE vs SET | P0 | UNCLASSIFIED — SEQUENCE default — blocks cv-005 |
+| Representation profile | P1 | PROPOSED LOCK: `multibase(base32(multihash(sha256)))` — awaiting ratification |
 | NFC Unicode normalization policy | P2 | OPEN — do not apply until ratified |
 | `GovernanceContract` additional fields | P2 | OPEN — only `approval_required` locked |
-| `workflow_instance` as ActorType | P3 | DEFERRED — pending NIST direction |
-| Conformance vectors | Blocks interop | NOT YET AUTHORED — blocked by P0, P1 |
-| Strict RFC 8785 implementation | Blocked by P1 | OPEN — JCS-compatible approximation in use |
+| `workflow_instance` as ActorType | — | CLOSED: `workflow_instance ∉ ActorType`; `Actor = Principal` |
+| Conformance vectors | Blocks interop | NOT YET AUTHORED — unblocked when P0 + P1 ratified |
+| Strict RFC 8785 + repr in SDK | After P1 ratification | OPEN — hex placeholder in use |
