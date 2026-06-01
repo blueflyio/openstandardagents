@@ -164,13 +164,15 @@ Immutable replay artifact. Representation defined by Section 6.
 ```
 CapabilityDefinitionHashInput
         |
-[1] OSSA Normalization Profile   <-- OSSA owns: participation, set/sequence, Unicode policy
+[1] Unicode Normalization        <-- OSSA owns: NFC policy (OPEN P3 — currently pass-through)
         |
-[2] RFC 8785 JCS                 <-- RFC 8785 owns: JSON serialization, property ordering
+[2] OSSA Normalization Profile   <-- OSSA owns: participation, set/sequence semantics
         |
-[3] SHA-256
+[3] RFC 8785 JCS                 <-- RFC 8785 owns: JSON serialization, property ordering
         |
-[4] Representation Profile       <-- OPEN
+[4] SHA-256
+        |
+[5] Representation Profile       <-- LOCKED: multibase(base32(multihash(sha256)))
         |
 capability_definition_hash
 ```
@@ -182,12 +184,22 @@ capability_definition_hash
 | Field participation | OSSA | Which fields are in CapabilityDefinitionHashInput |
 | Set/sequence semantics | OSSA | Which arrays are SET vs SEQUENCE |
 | Normalization profile | OSSA | Dedup, sort, order rules per field |
-| Unicode policy | OSSA | NFC or not — RFC 8785 does not define this |
+| Unicode policy | OSSA | NFC or not — RFC 8785 does not define this (P3 OPEN) |
 | JSON canonicalization | RFC 8785 | Property ordering, number serialization, whitespace, UTF-8 |
 | Digest | SHA-256 | Cryptographic hash |
-| Representation | OPEN | Wire format, encoding, multihash |
+| Representation | OSSA | Wire format, encoding, multihash — LOCKED |
 
-### Step 1 — OSSA Normalization Profile
+### Step 1 — Unicode Normalization (NFC policy OPEN / P3)
+
+Apply Unicode normalization to all string values before any other processing.
+
+**Current rule (until P3 ratified):** MUST NOT apply NFC. Pass strings through unchanged.
+
+**Rationale for the position:** RFC 8785 serializes strings as supplied without Unicode normalization. If two implementations independently normalize (or do not normalize) string content before serialization, they produce different JCS outputs for canonically equivalent text. Unicode normalization must be applied at Step 1 — before OSSA normalization and before JCS — to produce a consistent hash.
+
+**Ratification requirement:** OSSA must explicitly define whether NFC is applied, not applied, or applied only under specific conditions. Until ratified, all implementations MUST preserve string bytes exactly as declared.
+
+### Step 2 — OSSA Normalization Profile
 
 1. For each SET field: `[...new Set(arr)].sort()` (lexicographic)
 2. For each SEQUENCE field: `[...arr]` (copy, preserve declared order)
@@ -213,17 +225,15 @@ Provides: lexicographic property ordering (by Unicode code point), ECMAScript nu
 
 **RFC 8785 does NOT perform Unicode normalization.** Strings are serialized as supplied. The specification explicitly delegates Unicode normalization to the application layer.
 
-**OSSA Unicode policy (OPEN / P2):** NFC normalization is under consideration. Until ratified: MUST NOT apply NFC. If ratified, NFC becomes part of Step 1.
+Current reference implementation: `sortObj()` + `JSON.stringify()` — JCS-compatible approximation for OSSA's JSON subset of strings, booleans, and arrays. Does not implement full RFC 8785 number canonicalization for arbitrary numbers. Strict RFC 8785 implementation to follow after Step 5 (representation) SDK update.
 
-Current reference implementation: `sortObj()` + `JSON.stringify()` — JCS-compatible approximation for OSSA's JSON subset of strings, booleans, and arrays. Does not implement full RFC 8785 number canonicalization for arbitrary numbers.
+### Step 4 — SHA-256
 
-### Step 3 — SHA-256
+Apply SHA-256 to the UTF-8 bytes of Step 3 output.
 
-Apply SHA-256 to the UTF-8 bytes of Step 2 output.
+### Step 5 — Representation Profile
 
-### Step 4 — Representation Profile
-
-OPEN. See Section 6.
+LOCKED: `multibase(base32(multihash(sha256)))`. See Section 6.
 
 ---
 
@@ -257,7 +267,7 @@ Example: `b` + base32(`0x1220` + `<32 bytes>`)
 
 ### Total identifier length
 
-`multihash_bytes` = 2 + 32 = 34 bytes. base32 of 34 bytes = ceil(34 × 8 / 5) = 56 characters. With the `'b'` multibase prefix: **57 characters total**.
+`multihash_bytes` = 2 + 32 = 34 bytes. base32 of 34 bytes = ceil(34 × 8 / 5) = ceil(54.4) = **55 characters**. With the `'b'` multibase prefix: **56 characters total**.
 
 ### Implementation
 
@@ -277,16 +287,100 @@ All `hex(sha256)` values produced by prior SDK versions are NOT conformant and m
 
 ## 7. Conformance Vectors
 
-**Status: NOT YET AUTHORED — blocked by P0, P1**
+**Status: STARTED — cv-000 confirmed; cv-001–cv-004 unblocked; cv-005 blocked by P3 `outcome_postconditions` ratification; cv-006 blocked by P3 NFC ratification**
 
 Cross-language requirement: TypeScript, PHP, Go, Python, and Rust MUST produce identical `capability_definition_hash` for identical `CapabilityDefinitionHashInput`.
 
-Planned vectors:
-- `cv-001` Minimal: empty postconditions, default governance
-- `cv-002` Governance divergence: `approval_required: true` vs `false`, same outcome+requirements — MUST produce different hashes
-- `cv-003` Set normalization: duplicate/out-of-order `skill_ids` produce same hash
-- `cv-004` Schema version: same fields under different `capability_schema_version` MUST produce different hashes
-- `cv-005` Postconditions: `[A,B]` vs `[B,A]` — proves SEQUENCE or SET behavior post-ratification
+If any two implementations diverge, the cause is either spec ambiguity or implementation defect — the conformance program surfaces both.
+
+### Vector format
+
+Each vector publishes:
+
+| Field | Contents |
+|---|---|
+| Hash input | Canonical `CapabilityDefinitionHashInput` JSON |
+| Normalized form | After Step 2 (OSSA normalization): the wire object |
+| JCS output | After Step 3 (RFC 8785): byte sequence as hex |
+| SHA-256 digest | After Step 4: 64 lowercase hex chars |
+| Wire identifier | After Step 5: 56-char string beginning with `b` |
+
+### cv-000 — Representation bootstrap (CONFIRMED)
+
+Tests the wire encoding pipeline independently of the capability hash pipeline. Every implementation MUST produce this exact string.
+
+```
+Input:   sha256("") — the empty string
+Digest:  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Wire:    bciqohmgeikmpyhautl57jsezn64sij5oihsgjg4tjssjlgi3pbjlqvi
+```
+
+Confirmed in `blu-cli/tests/representation.test.ts`. This vector is permanent — it validates the encoding algorithm without depending on any `CapabilityDefinitionHashInput` field classification.
+
+### cv-001 — Minimal capability (output TBD)
+
+Tests the full pipeline with a minimal declared capability.
+
+```json
+{
+  "capability_schema_version": "ossa.v1.0",
+  "outcome": {
+    "outcome_id": "ossa.test.minimal",
+    "outcome_version": "0.0.0",
+    "outcome_postconditions": []
+  },
+  "requirements": { "skill_ids": [], "tool_ids": [], "policy_ids": [] },
+  "governance": { "approval_required": false }
+}
+```
+
+Expected outputs: TO BE COMPUTED after SDK adopts locked representation.
+
+### cv-002 — Governance divergence (output TBD)
+
+**Security property test.** Two inputs identical except `approval_required` MUST produce different wire identifiers.
+
+Input A: `"approval_required": false` — autonomous execution chain.  
+Input B: `"approval_required": true` — human-approved execution chain.
+
+Same `outcome`, same `requirements`, same `capability_schema_version`. Different wire identifiers required.
+
+### cv-003 — SET normalization (output TBD)
+
+Duplicate and out-of-order `skill_ids` must produce the same hash as the deduplicated sorted form.
+
+```json
+{ "skill_ids": ["z-skill", "a-skill", "z-skill"] }
+```
+must hash identically to:
+```json
+{ "skill_ids": ["a-skill", "z-skill"] }
+```
+
+### cv-004 — Schema version invalidation (output TBD)
+
+Same `outcome`, `requirements`, and `governance` under two different `capability_schema_version` values MUST produce different wire identifiers. Validates that standards-version pinning works mechanically.
+
+### cv-005 — Postconditions ordering (BLOCKED by P3 ratification)
+
+`[A, B]` vs `[B, A]` in `outcome_postconditions`. Proves SEQUENCE (different hashes) or SET (same hash) behavior. Cannot be authored until `outcome_postconditions` classification is ratified.
+
+### cv-006 — Unicode normalization (BLOCKED by P3 NFC ratification)
+
+Two strings that are canonically equivalent under NFC but represented differently in bytes. Tests whether implementations diverge when NFC policy is not applied. Cannot be authored until NFC policy is ratified.
+
+### cv-007 — Empty values (output TBD)
+
+The degenerate capability: all fields at minimum values. Tests boundary behavior and validates against the known `NULL_CAPABILITY_DEFINITION_HASH`.
+
+```
+NULL_CAPABILITY_DEFINITION_HASH = bciqn7k2ndmjypuwbv3aojymzuihjxc2lsjjbrwtdk6cls4elugzeuui
+```
+(computed from: `outcome_id=""`, `outcome_version="0.0.0"`, `outcome_postconditions=[]`, all requirement arrays empty, `approval_required=false`, `capability_schema_version="ossa.v1.0"`)
+
+### cv-008 — GovernanceContract extension (BLOCKED by P4 field enumeration)
+
+Tests additional `GovernanceContract` fields when their identity-bearing classification is ratified. Cannot be authored until §3.4 enumeration is complete.
 
 ---
 
@@ -316,7 +410,7 @@ Reference implementation: `contractplane-sdk` (TypeScript), branch `feat/memory-
 
 **Replay determinism:** Any non-determinism in the pipeline breaks cross-system replay. Conformance vectors are the authoritative test.
 
-**Algorithm agility:** Without a multihash prefix, migrating from SHA-256 requires a new identifier namespace with no mechanical discrimination of existing stored values. The proposed representation profile (`multibase(base32(multihash(sha256)))`) provides algorithm agility structurally.
+**Algorithm agility:** Without a multihash prefix, migrating from SHA-256 requires a new identifier namespace with no mechanical discrimination of existing stored values. The locked representation profile (`multibase(base32(multihash(sha256)))`) provides algorithm agility structurally: a future migration to `sha3` or `blake3` changes only the multihash prefix byte, not the identifier namespace.
 
 **WorkflowInstance is not an Actor principal (CLOSED).** The invariant is `Actor = Principal`: an entity that can own authority, receive a DecisionArtifact, and hold an ExecutionLease. Leases, bindings, tasks, and workflows all generate evidence without necessarily being principals. A `WorkflowDefinition` is a template, not an actor. A `WorkflowInstance` is runtime orchestration state — it is the medium through which an actor (agent, service, or human) executes, not a principal in its own right. Ratified `ActorType` values: `human | agent | service | organization`.
 
