@@ -7,37 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.3] - 2026-05-30
-
-### Added
-- **Governed Memory Schema:** `spec/v0.5/extensions/memory/governed-memory.schema.json` — policy-bound, auditable memory contracts for OSSA agents.
-- **Memory Contract Schema:** `spec/v0.5/extensions/memory/memory-contract.schema.json` and `spec/v0.5/memory-contract.schema.json` — declarative memory lifecycle contracts.
-- **Memory Contract Examples:** Three reference examples under `examples/memory/` (accessibility-reviewer, code-reviewer, content-moderator).
-- **Governed Memory Agent Fixture:** `tests/fixtures/conformance/valid-governed-memory-agent.yaml` — conformance test fixture for governed memory extension.
-- **Capability Identity Contract:** `docs/specs/ossa-capability-identity-v1.0.md` updated — `execution_metadata` field added to `CapabilityDeclaration` (excluded from hash), and `risk_level` + `autonomy_level` fields added to `GovernanceContract`.
-
-### Fixed
-- CI: `allow_failure` added for quarantined plugins; base-runner override corrected (`blueflyio-re4`).
-- **Dependencies:** Root `devDependencies` restored; code-gen tools (`json-schema-to-zod`, `openapi-typescript`, `@stoplight/spectral-cli`) added to ensure `gen:check` gate works in CI.
-- **`.gitignore`:** Narrowed `memory/` to `memory/.dreams/` and `memory/dreaming/` — preserves `MEMORY.md` files from exclusion.
-- **`agents-conformance` test:** Added `describe.skipIf` guard — tests skip cleanly when `OSSA_AGENTS_ROOT` fixture is absent (CI-safe).
-- **Conformance vectors `cv-000` and `cv-001`:** Corrected `capability_definition_hash` wire length from 57 to 56 — `ceil(272/5) = 55` base32 characters plus one multibase prefix = 56 total.
-
-### Removed
-- Stale `.agents/*.ossa.yaml` files (10 auto-generated agent manifests removed from repo root).
-
-## [0.5.2] - 2026-05-15
+## [0.5.3] - 2026-05-29
 
 ### Changed
+- **Auth hardening**: remove all direct `~/.tokens/` reads; replace with `op run --env-file=.op-env` injection
+- Bump `apiVersion` to `ossa/v0.5.3` across all example manifests, README.md, and llms.txt
 - **Recovery:** Spec-first repository layout; single authority `spec/v0.5`.
 - **Exports:** `./schema` and related paths point to v0.5 schemas (no v0.4 in package exports).
 - **CLI:** Thin `ossa validate`, `validate-spec`, `resolve-did` via pnpm workspace packages.
+- Gas Town runtime state files added to `.gitignore` (`.runtime/`, `.logs/`, `CLAUDE.md`, `state.json`)
+- npm lockfile cleanup
 
 ### Removed (quarantined)
 - Runtime bulk: `plugins/`, `src/adapters/`, `src/mesh/`, `src/deploy/`, `src/services/`, `src/mcp-server/`, most `examples/`, legacy `spec/v0.4|v1|schema|uadp`, duplicate `openapi/`.
 - npm exports: `./mesh`, `./kagent`, `./generation`, and framework service paths.
 
 See `MIGRATION.md` and `.audit/quarantine-manifest.json`.
+
 
 ## [0.5.1] - 2026-03-21
 

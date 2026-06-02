@@ -13,20 +13,16 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { homedir } from 'node:os';
 
 const ROOT        = resolve(import.meta.dirname, '..');
 const WORKTREES   = join(ROOT, 'worktrees');
 const CC_URL      = 'https://cc.drupl.ai/jsonapi/ai_context_item/agent_memory';
-const TOKEN_PATH  = join(homedir(), '.tokens', 'cc-drupl-ai');
-
 const jsonMode = process.argv.includes('--json');
 const dryRun   = process.argv.includes('--dry-run');
 
 function log(msg) { if (!jsonMode) console.log(msg); }
 function readToken() {
-  try { return existsSync(TOKEN_PATH) ? readFileSync(TOKEN_PATH, 'utf8').trim() : null; }
-  catch { return null; }
+  return process.env.CC_DRUPL_AI_TOKEN?.trim() || null;
 }
 
 function findOssaYamls(dir) {
@@ -100,7 +96,7 @@ async function main() {
   log(`Found ${manifests.length} manifest(s)\n`);
 
   const token = readToken();
-  if (!token) log('  [WARN] No token at ~/.tokens/cc-drupl-ai — posting without auth\n');
+  if (!token) log('  [WARN] CC_DRUPL_AI_TOKEN not set — inject via op run --env-file=.op-env\n');
 
   const results = [];
   for (const manifestPath of manifests) {

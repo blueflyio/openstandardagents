@@ -81,7 +81,7 @@ allowed-tools:
 |--------|----------|-----|------|
 | Mac M4 | mac-m4.tailcf98b3.ts.net | 100.108.129.7 | Operator |
 | NAS | blueflynas.tailcf98b3.ts.net | 100.104.119.76 | Storage |
-| Oracle | oracle-platform.tailcf98b3.ts.net | 100.103.48.75 | Production |
+| Oracle | bluefly-platform.tailcf98b3.ts.net | 100.103.48.75 | Production |
 | iPhone | iphone-t.tailcf98b3.ts.net | 100.67.125.25 | Mobile |
 
 ## Cloudflare Tunnel

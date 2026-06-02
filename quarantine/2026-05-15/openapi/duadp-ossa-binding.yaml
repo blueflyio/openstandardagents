@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: OSSA to DUADP host binding (contract sketch)
+  version: 0.5.2-alpha.1
+  description: |
+    Reference HTTP surface for OSSA hosts (e.g. Drupal `ai_agents_ossa` + `duadp`) that validate,
+    export, and publish manifests toward DUADP discovery nodes.
+
+    Paths are illustrative; deployments mount controllers under their own base paths. Extension keys
+    `x-drupal-route` and `x-drupal-service-id` document the Drupal integration the platform ships toward.
+
+    Typed HTTP to DUADP nodes SHOULD use the `duadp.http_client` service alias from the `duadp` module
+    (symfony/http_client) rather than ad hoc Guzzle stacks, so timeouts and TLS policy stay centralized.
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://example.com
+    description: Placeholder origin; replace with site base URL.
+tags:
+  - name: duadp
+    description: DUADP validation, export, and discovery projection
+paths:
+  /.well-known/agents.json:
+    get:
+      tags:
+        - duadp
+      summary: Projected agent index for DUADP discovery
+      description: Serves a DUADP-compatible agent listing derived from local OSSA manifests.
+      operationId: ossa_duadp_well_known_agents
+      x-drupal-route: ai_agents_ossa.duadp_discovery
+      responses:
+        "200":
+          description: Agent collection
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: Discovery not enabled for this host
+  /api/ossa/duadp/validate:
+    post:
+      tags:
+        - duadp
+      summary: Validate an OSSA manifest for DUADP publication
+      operationId: ossa_duadp_validate_manifest
+      x-drupal-service-id: ai_agents_ossa.duadp_validation
+      requestBody:
+        required: true
+        content:
+          application/x-yaml:
+            schema:
+              type: string
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Validation outcome
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuadpValidationReport"
+  /api/ossa/duadp/export:
+    get:
+      tags:
+        - duadp
+      summary: Export the current manifest in a DUADP-facing bundle
+      operationId: ossa_duadp_export_manifest
+      x-drupal-service-id: ai_agents_ossa.duadp_export
+      parameters:
+        - name: profile
+          in: query
+          schema:
+            type: string
+            enum:
+              - agents_json
+              - ossa_manifest
+              - agent_card
+              - compact_card
+      responses:
+        "200":
+          description: Export bundle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuadpExportBundle"
+components:
+  schemas:
+    DuadpValidationReport:
+      type: object
+      required:
+        - valid
+      properties:
+        valid:
+          type: boolean
+        apiVersion:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+        warnings:
+          type: array
+          items:
+            type: string
+        manifest_ref:
+          type: string
+    DuadpExportBundle:
+      type: object
+      required:
+        - format
+      properties:
+        format:
+          type: string
+          enum:
+            - ossa-yaml
+            - ossa-json
+            - agents-json
+            - a2a-agent-card
+            - duadp-slice
+        document:
+          oneOf:
+            - type: object
+            - type: string
+        embedded_skills:
+          type: array
+          items:
+            type: object
+        checksum:
+          type: string

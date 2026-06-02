@@ -5,7 +5,7 @@
  * POSTs each *.ossa.yaml found under worktrees/ to the DUADP registration
  * endpoint: https://register.duadp.org/api/v1/agents
  *
- * Auth: reads bearer token from ~/.tokens/duadp if present.
+ * Auth: DUADP_TOKEN env var — inject via op run --env-file=.op-env
  *
  * Usage:
  *   node .agents-workspace/register-duadp.mjs
@@ -26,15 +26,15 @@ const jsonMode = process.argv.includes('--json');
 const dryRun   = process.argv.includes('--dry-run');
 
 // ── Auth token ────────────────────────────────────────────────────────────────
-// Read from ~/.tokens/duadp — do NOT print the value.
+// Inject via: op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- node register-duadp.mjs
 
 function authToken() {
-  const tokenPath = join(homedir(), '.tokens', 'duadp');
-  try {
-    return readFileSync(tokenPath, 'utf8').trim();
-  } catch {
+  const token = process.env.DUADP_TOKEN?.trim();
+  if (!token) {
+    console.warn('  [WARN] DUADP_TOKEN not set — inject via op run --env-file=.op-env');
     return null;
   }
+  return token;
 }
 
 // ── Walk worktrees for *.ossa.yaml ────────────────────────────────────────────
@@ -131,7 +131,7 @@ async function main() {
 
   const token = authToken();
   if (!token && !jsonMode) {
-    console.warn('  [WARN] No token at ~/.tokens/duadp — requests will be unauthenticated');
+    console.warn('  [WARN] DUADP_TOKEN not set — inject via op run --env-file=.op-env');
   }
 
   const results = [];

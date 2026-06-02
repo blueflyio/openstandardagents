@@ -3,14 +3,11 @@
  * skills-browser-pipeline-status.mjs
  *
  * Verifies the latest GitLab pipeline for drupal/skills_browser on release/v0.1.x.
- * Uses GITLAB_TOKEN env or ~/.tokens/gitlab (no token => skip with exit 0).
+ * Uses GITLAB_TOKEN env — inject via op run --env-file=.op-env (no token => skip with exit 0).
  *
  * Invoke: node .agents-workspace/skills-browser-pipeline-status.mjs [--json]
  */
 
-import { readFileSync, existsSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 
 const jsonMode = process.argv.includes('--json');
 
@@ -18,17 +15,7 @@ const PROJECT = 'blueflyio%2Fagent-platform%2Fdrupal%2Fskills_browser';
 const REF = 'release/v0.1.x';
 
 function loadToken() {
-  const env = process.env.GITLAB_TOKEN?.trim();
-  if (env) return env;
-  const p = join(homedir(), '.tokens', 'gitlab');
-  if (existsSync(p)) {
-    try {
-      return readFileSync(p, 'utf8').trim().replace(/\r?\n/g, '');
-    } catch {
-      return '';
-    }
-  }
-  return '';
+  return process.env.GITLAB_TOKEN?.trim() || '';
 }
 
 const token = loadToken();
@@ -46,7 +33,7 @@ function fail(m) {
 }
 
 if (!token) {
-  warn('GITLAB_TOKEN / ~/.tokens/gitlab missing — skip pipeline check');
+  warn('GITLAB_TOKEN not set — inject via op run --env-file=.op-env (skip pipeline check)');
   if (jsonMode) console.log(JSON.stringify(results, null, 2));
   else {
     console.log('\nskills_browser pipeline status');

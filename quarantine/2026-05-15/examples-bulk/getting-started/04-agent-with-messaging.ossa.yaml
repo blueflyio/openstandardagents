@@ -1,4 +1,4 @@
-apiVersion: ossa/v0.5.1
+apiVersion: ossa/v0.5.2
 kind: Agent
 metadata:
   name: security-scanner

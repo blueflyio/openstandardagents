@@ -5,7 +5,8 @@
  * and configure tracing environment for local runs.
  *
  * SOLID: Single Responsibility — LangSmith integration only
- * Credentials: LANGSMITH_API_KEY env var (source ~/.tokens/langsmith.token)
+ * Credentials: LANGSMITH_API_KEY — inject via 1Password:
+ *   op run --env-file=.op-env --account blueflyiollc -- ossa langsmith <cmd>
  * Org: 8806b8ca-edfd-4c2c-bb58-71417bdd855f
  */
 
@@ -26,8 +27,9 @@ function getLangSmithKey(): string {
   if (!key) {
     console.error(
       chalk.red(
-        '❌ LANGSMITH_API_KEY not set.\n' +
-        '   Run: export LANGSMITH_API_KEY=$(cat ~/.tokens/langsmith.token)'
+        '❌ LANGSMITH_API_KEY not set. Inject via 1Password:\n' +
+        '   op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- ossa langsmith <command>\n' +
+        '   Or set OP_SERVICE_ACCOUNT_TOKEN and use resolveSecret() from @1password/sdk'
       )
     );
     process.exit(1);
@@ -347,7 +349,7 @@ langsmithCommand
         if (k !== 'LANGCHAIN_API_KEY') {
           console.log(chalk.cyan(`set -x ${k} ${v}`));
         } else {
-          console.log(chalk.cyan(`set -x ${k} <from ~/.tokens/langsmith.token>`));
+          console.log(chalk.cyan(`set -x ${k} (op read "op://blueflyiollc/langsmith/api-key")`));
         }
       });
     } else {
@@ -356,7 +358,7 @@ langsmithCommand
           console.log(chalk.cyan(`export ${k}="${v}"`));
         } else {
           console.log(
-            chalk.cyan(`export ${k}=$(cat ~/.tokens/langsmith.token)`)
+            chalk.cyan(`export ${k}=$(op read "op://blueflyiollc/langsmith/api-key")`)
           );
         }
       });

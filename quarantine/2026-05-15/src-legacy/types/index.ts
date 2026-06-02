@@ -959,3 +959,30 @@ export interface IManifestRepository {
   load(path: string): Promise<OssaAgent>;
   save(path: string, manifest: OssaAgent): Promise<void>;
 }
+
+/**
+ * OSSA v0.5.x Zod runtime contracts (LLM + advisor_pattern + token_efficiency.routing).
+ * Used by ValidationZodService via dynamic import; exported for tools and tests.
+ */
+export {
+  OssaAgentSchema as OssaAgentManifestZ05Schema,
+  OssaApiVersionSchema as OssaApiVersionV05Schema,
+  LlmSpecificationSchema,
+  LlmAdvisorPatternSchema,
+  LlmProviderRefSchema,
+  EscalationTriggerSchema,
+  AdvisorHandoffSchema,
+  PrimaryCapabilityTierSchema,
+  ModelRoutingSchema,
+  TokenEfficiencySchema,
+} from './generated/ossa-0.5.1.zod';
+
+export type {
+  OssaAgentManifestV05,
+  LlmSpecification,
+  LlmAdvisorPattern,
+  LlmProviderRef,
+  EscalationTrigger,
+  AdvisorHandoff,
+  PrimaryCapabilityTier,
+} from './generated/ossa-0.5.1.zod';

@@ -36,7 +36,14 @@
       "$ref": "#/definitions/Metadata"
     },
     "spec": {
-      "description": "Specification varies based on kind"
+      "type": "object",
+      "description": "Specification by kind. For kind Agent: role, llm, tools, autonomy, etc. Additional properties are allowed for forward compatibility.",
+      "properties": {
+        "llm": {
+          "$ref": "#/definitions/LlmSpecification"
+        }
+      },
+      "additionalProperties": true
     },
     "security": {
       "$ref": "#/definitions/SecurityPosture",
@@ -78,6 +85,20 @@
             }
           },
           "additionalProperties": false
+        },
+        "cli": {
+          "type": "object",
+          "description": "CLI wizard structural metadata for tracking scaffolding and projection context",
+          "additionalProperties": true
+        },
+        "exports": {
+          "type": "object",
+          "description": "Target-specific export parity tracking and metadata",
+          "additionalProperties": true
+        },
+        "duadp": {
+          "$ref": "#/definitions/DuadpExtension",
+          "description": "Optional shorthand DUADP metadata carried in extensions (e.g. Drupal-authored manifests). Prefer protocols.duadp for full discovery/export bindings."
         }
       },
       "additionalProperties": true
@@ -383,6 +404,25 @@
         }
       },
       "additionalProperties": false
+    },
+    "DuadpExtension": {
+      "type": "object",
+      "description": "Optional shorthand DUADP hints for hosts that have not yet populated protocols.duadp. When both are present, protocols.duadp.discovery_node takes precedence over registry for URL resolution.",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "DUADP discovery node hostname (e.g. discover.duadp.org) or full https URL.",
+          "examples": [
+            "discover.duadp.org",
+            "https://discover.duadp.org"
+          ]
+        },
+        "registered": {
+          "type": "boolean",
+          "description": "Whether this manifest has been published to DUADP and received GAID/DID."
+        }
+      },
+      "additionalProperties": true
     },
     "AgentScopeExtension": {
       "type": "object",
@@ -803,6 +843,10 @@
         "anp": {
           "$ref": "#/definitions/ANPProtocol",
           "description": "Agent Network Protocol (ANP) configuration for decentralized agent networking"
+        },
+        "duadp": {
+          "$ref": "#/definitions/DUADPProtocol",
+          "description": "DUADP (Decentralized Universal AI Discovery Protocol) configuration for mesh discovery, export profiles, and published GAID/DID bindings (OSSA v0.5.2 Phase A)"
         }
       },
       "additionalProperties": true
@@ -1087,6 +1131,108 @@
       },
       "additionalProperties": false
     },
+    "DUADPProtocol": {
+      "type": "object",
+      "description": "DUADP declaration for OSSA agents. Declares which discovery node this agent targets, optional registrar, trust tier, and how a host should materialize manifests for federation. Normative protocol: https://duadp.org/ — this block is the OSSA-side contract; wire formats for validation/export responses live under spec/v0.5/extensions/duadp/.",
+      "properties": {
+        "protocol_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "DUADP protocol semantic version this declaration targets (e.g. 0.1.0).",
+          "examples": [
+            "0.1.0"
+          ]
+        },
+        "discovery_node": {
+          "type": "string",
+          "format": "uri",
+          "description": "HTTPS origin of the DUADP discovery node (e.g. https://discover.duadp.org).",
+          "examples": [
+            "https://discover.duadp.org"
+          ]
+        },
+        "register_node": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional HTTPS origin of the DUADP registrar used to mint GAID/DID pairs.",
+          "examples": [
+            "https://register.duadp.org"
+          ]
+        },
+        "did": {
+          "type": "string",
+          "description": "Decentralized identifier for this agent once published on DUADP (may duplicate ANP DID when both are used).",
+          "examples": [
+            "did:web:agents.example.com:policy-guard"
+          ]
+        },
+        "gaid": {
+          "type": "string",
+          "description": "Global Agent ID minted by DUADP for this manifest.",
+          "examples": [
+            "gaid:duadp:bluefly:compliance-scanner:v1"
+          ]
+        },
+        "trust_tier": {
+          "type": "string",
+          "enum": [
+            "official",
+            "verified",
+            "community",
+            "unverified"
+          ],
+          "description": "Trust tier presented in DUADP catalogs (aligned with OSSA discovery narrative)."
+        },
+        "export": {
+          "type": "object",
+          "description": "Host export preferences when projecting this OSSA manifest to DUADP or /.well-known discovery documents.",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "enum": [
+                "agents_json",
+                "ossa_manifest",
+                "agent_card",
+                "compact_card"
+              ],
+              "default": "ossa_manifest",
+              "description": "Primary serialization profile for automated export pipelines."
+            },
+            "include_skills": {
+              "type": "boolean",
+              "default": true,
+              "description": "Whether related OSSA skills should be embedded or linked in export bundles."
+            },
+            "include_tools": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether Tool API / MCP tool declarations should be inlined in export bundles."
+            }
+          },
+          "additionalProperties": false
+        },
+        "well_known_paths": {
+          "type": "object",
+          "description": "Relative URL paths (from the serving origin) where discovery documents are expected. Hosts (e.g. Drupal ai_agents_ossa) map these to HTTP routes.",
+          "properties": {
+            "agents": {
+              "type": "string",
+              "default": "/.well-known/agents.json",
+              "description": "Agent index document for DUADP-compatible discovery."
+            },
+            "duadp_manifest": {
+              "type": "string",
+              "default": "/.well-known/duadp.json",
+              "description": "Node-level DUADP manifest path."
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "TokenEfficiency": {
       "type": "object",
       "description": "Token efficiency configuration for cost-optimized agent execution",
@@ -1167,7 +1313,7 @@
     },
     "CascadeStage": {
       "type": "object",
-      "description": "A stage in a model cascade pipeline",
+      "description": "A stage in a model cascade pipeline (complexity or budget routing). Distinct from spec.llm.advisor_pattern escalation.",
       "required": [
         "model",
         "max_complexity"
@@ -1204,7 +1350,7 @@
     },
     "ModelRouting": {
       "type": "object",
-      "description": "Intelligent model routing configuration",
+      "description": "Intelligent model routing by estimated complexity or cost tiers. Distinct from spec.llm.advisor_pattern: routing selects among tiers per request; advisor_pattern escalates from primary to advisor when triggers fire (e.g. ambiguity, repeated failure).",
       "properties": {
         "cascade": {
           "type": "array",
@@ -1230,6 +1376,136 @@
           "default": "cost_optimized"
         }
       }
+    },
+    "LlmProviderRef": {
+      "type": "object",
+      "description": "Provider and model reference for inference. Environment-variable indirection (e.g. ${LLM_MODEL}) is allowed in string fields.",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "description": "LLM provider id (e.g. anthropic, openai, azure, ollama)"
+        },
+        "model": {
+          "type": "string",
+          "description": "Provider-specific model id (e.g. claude-sonnet-4-20250514, claude-opus-4-20250514)"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for max_tokens for YAML ergonomics"
+        }
+      },
+      "additionalProperties": true
+    },
+    "LlmAdvisorPattern": {
+      "type": "object",
+      "description": "Two-model advisor pattern: a primary model handles most turns; a higher-capability advisor model is invoked when escalation triggers fire (IDE-style 'call up' to a smarter model). When the primary is already a frontier-tier model, advisory escalation is typically unused. Not the same as token_efficiency.routing cascade (complexity-based tier pick).",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, runtimes may consult the advisor model per escalation_triggers."
+        },
+        "primary_capability_tier": {
+          "type": "string",
+          "enum": [
+            "efficiency",
+            "balanced",
+            "frontier"
+          ],
+          "description": "Declared tier of spec.llm primary model. 'frontier' implies no higher model for escalation in typical product tiers."
+        },
+        "advisor": {
+          "$ref": "#/definitions/LlmProviderRef",
+          "description": "Advisor model (e.g. Opus) consulted on escalation. Required when enabled is true for conforming runtimes."
+        },
+        "escalation_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ambiguous_error",
+              "low_confidence",
+              "repeated_tool_failure",
+              "repeated_reasoning_failure",
+              "architecture_decision",
+              "security_sensitive",
+              "max_primary_iterations",
+              "stuck_or_looping",
+              "user_request",
+              "custom"
+            ]
+          },
+          "description": "Conditions that may request an advisor turn."
+        },
+        "max_advisor_calls_per_turn": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "Cap on advisor invocations for a single user turn."
+        },
+        "max_advisor_calls_per_session": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional cap across the whole session."
+        },
+        "handoff": {
+          "type": "string",
+          "enum": [
+            "guidance_to_primary",
+            "substitute_response",
+            "append_review"
+          ],
+          "default": "guidance_to_primary",
+          "description": "guidance_to_primary: advisor output guides the primary to continue; substitute_response: advisor answer is shown; append_review: advisor block appended to primary output."
+        },
+        "custom_trigger_expression": {
+          "type": "string",
+          "description": "When escalation_triggers includes 'custom', implementation-defined predicate or policy reference."
+        }
+      },
+      "additionalProperties": true
+    },
+    "LlmSpecification": {
+      "type": "object",
+      "description": "Primary LLM configuration for the agent. Optional advisor_pattern declares two-model escalation; fallback_models lists resilience fallbacks (provider outages), distinct from advisor escalation.",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "max_tokens": {
+          "type": "integer"
+        },
+        "maxTokens": {
+          "type": "integer"
+        },
+        "fallback_models": {
+          "type": "array",
+          "description": "Ordered fallback LLM configs when the primary is unavailable (resilience). Not the same as advisor_pattern.",
+          "items": {
+            "$ref": "#/definitions/LlmProviderRef"
+          }
+        },
+        "advisor_pattern": {
+          "$ref": "#/definitions/LlmAdvisorPattern"
+        }
+      },
+      "additionalProperties": true
     },
     "ConsolidationStrategy": {
       "type": "object",
