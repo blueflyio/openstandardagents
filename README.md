@@ -32,7 +32,7 @@ Prepared release: `0.5.2`
 > **Note:** `0.5.3` was accidentally published during recovery and is deprecated. Do not use it.
 
 ```bash
-npm install @bluefly/openstandardagents@0.5.2
+npm install @bluefly/openstandardagents@0.5.5
 ```
 
 Requires Node.js 20+.
