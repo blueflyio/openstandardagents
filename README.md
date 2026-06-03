@@ -26,12 +26,12 @@ OSSA does not implement your agent. It describes it.
 
 **npm:** `@bluefly/openstandardagents`
 
-Current stable release: `0.5.5`
+Current stable release: `0.5.6`
 
-> **Note:** `0.5.3` and `0.5.4` were accidentally published during recovery and are deprecated. Do not use them.
+> **Note:** `0.5.3`, `0.5.4`, and `0.5.5` were accidentally published during recovery and are deprecated. Do not use them.
 
 ```bash
-npm install @bluefly/openstandardagents@0.5.5
+npm install @bluefly/openstandardagents@0.5.6
 ```
 
 Requires Node.js 20+.
@@ -240,9 +240,9 @@ Tests validate the canonical platform agent at `WORKING_DEMOs/agents/agents/@blu
 
 ## npm State
 
-`0.5.5` is the current stable release.
+`0.5.6` is the current stable release.
 
-`0.5.3` and `0.5.4` were accidentally published during recovery and are **deprecated**. Do not use them.
+`0.5.3`, `0.5.4`, and `0.5.5` were accidentally published during recovery and are **deprecated**. Do not use them.
 
 ## Contributing
 
