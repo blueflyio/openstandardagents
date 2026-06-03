@@ -1,6 +1,6 @@
 {
   "name": "@bluefly/openstandardagents",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
   "bin": {
     "ossa": "packages/cli/dist/cli.js"
