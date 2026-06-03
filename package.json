@@ -1,5 +1,5 @@
 {
-  "name": "openstandardagents",
+  "name": "@bluefly/openstandardagents",
   "version": "0.5.3",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
   "bin": {
@@ -15,7 +15,8 @@
     "spec/reference/**",
     "spec/registry/**",
     "packages/*/dist/**",
-    "packages/*/package.json"
+    "packages/*/package.json",
+    ".well-known/**"
   ],
   "exports": {
     ".": {
@@ -61,5 +62,9 @@
     "vitest": "^3.1.1"
   },
   "type": "module",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }
