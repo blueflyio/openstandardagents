@@ -6,17 +6,16 @@
     "ossa": "packages/cli/dist/cli.js"
   },
   "files": [
-    "spec/",
-    "packages/",
-    ".well-known/",
-    "docs/",
-    "tests/",
-    ".version.json",
     "README.md",
-    "LICENSE",
+    "LICENSE*",
     "CHANGELOG.md",
-    "MIGRATION.md",
-    "RELEASE-NOTES.md"
+    "docs/spec.md",
+    "docs/migration-v0.5.2.md",
+    "spec/v0.5/**",
+    "spec/reference/**",
+    "spec/registry/**",
+    "packages/*/dist/**",
+    "packages/*/package.json"
   ],
   "exports": {
     ".": {
