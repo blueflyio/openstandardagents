@@ -5,7 +5,10 @@ OSSA is an open standard for defining, validating, discovering, and governing so
 OSSA is not a framework. It is a contract layer: schema, identity, capabilities, policy bindings, discovery metadata, and validation rules that allow agents to be portable across runtimes and organizations.
 
 > Development happens on [GitLab](https://gitlab.com/blueflyio/ossa/openstandardagents) (source of truth).
-> [Source](https://gitlab.com/blueflyio/ossa/openstandardagents) | [Issues](https://gitlab.com/blueflyio/ossa/openstandardagents/-/issues) | [npm](https://www.npmjs.com/package/@bluefly/openstandardagents)
+> [Source](https://gitlab.com/blueflyio/ossa/openstandardagents) | [Issues](https://gitlab.com/blueflyio/ossa/openstandardagents/-/issues) | [npm](https://www.npmjs.com/package/@bluefly/openstandardagents) | [openstandardagents.org](https://openstandardagents.org)
+
+[![npm version](https://img.shields.io/npm/v/@bluefly/openstandardagents.svg)](https://www.npmjs.com/package/@bluefly/openstandardagents)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Why OSSA Exists
 
@@ -140,6 +143,16 @@ if (!result.valid) {
 ossa validate ./agent.ossa.yaml
 ```
 
+### Shipped-example smoke test
+
+Eight reference agent manifests ship in the tarball. Validate one without writing any of your own files:
+
+```bash
+npx @bluefly/openstandardagents@0.5.6 validate spec/reference/reference-agents/doc-agent/manifest.ossa.yaml
+```
+
+Other shipped manifests live under `spec/reference/reference-agents/` and `examples/duadp/`.
+
 ## Exports
 
 | Export | Purpose |
@@ -227,7 +240,7 @@ Runs install, build, typecheck, vitest conformance, schema validation, OpenAPI v
 
 ## Conformance Targets
 
-Tests validate the canonical platform agent at `WORKING_DEMOs/agents/agents/@blu/agent.ossa.yaml` when `OSSA_AGENTS_ROOT` points at that repo (default relative path from this checkout). Toy example directories are not shipped in this package.
+Conformance tests in this repository validate the canonical platform agent referenced by `OSSA_AGENTS_ROOT` (a Bluefly-internal manifest path used in CI). For consumers, the package ships reference manifests under `spec/reference/reference-agents/` (8 manifests) and `examples/duadp/` (1 manifest) — point `ossa validate` at any of those to smoke-test conformance against the shipped schemas.
 
 ## Release Policy
 
