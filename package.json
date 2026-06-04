@@ -2,6 +2,26 @@
   "name": "@bluefly/openstandardagents",
   "version": "0.5.6",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
+  "homepage": "https://openstandardagents.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/blueflyio/ossa/openstandardagents.git"
+  },
+  "bugs": {
+    "url": "https://gitlab.com/blueflyio/ossa/openstandardagents/-/issues"
+  },
+  "keywords": [
+    "ossa",
+    "agents",
+    "ai-agents",
+    "agent-manifest",
+    "open-standard",
+    "mcp",
+    "duadp",
+    "agent-governance",
+    "json-schema",
+    "openapi"
+  ],
   "bin": {
     "ossa": "packages/cli/dist/cli.js"
   },
