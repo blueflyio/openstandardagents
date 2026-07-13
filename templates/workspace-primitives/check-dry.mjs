@@ -173,7 +173,7 @@ for (const baseDir of projectRoots) {
 }
 
 if (!results.scanned_projects.length) {
-  warn('No package projects found under WORKING_DEMOs/ or worktrees/');
+  warn('No package projects found under Applications/ or worktrees/');
 }
 
 if (!results.fail.length && !results.warn.length) {
