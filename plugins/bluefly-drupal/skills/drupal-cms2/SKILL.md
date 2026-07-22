@@ -179,7 +179,7 @@ cd Applications/Drupal_AgentDash && ddev drush cr
 # 4. Component appears in Canvas sidebar for drag-and-drop use
 ```
 
-**Critical**: Custom code lives in individual git repos under `__BARE_REPOS/agent-platform/drupal/`. Use git worktrees for development (`worktrees/<project>/<branch>/`). Demo sites in `WORKING_DEMOs/` are for testing/reference.
+**Critical**: Custom code lives in individual git repos under `__BARE_REPOS/agent-platform/drupal/`. Use git worktrees for development (`worktrees/<project>/<branch>/`). Demo sites in `Applications/` are for testing/reference.
 
 ---
 
@@ -382,7 +382,7 @@ External AI Tool (Claude Desktop, Cursor, etc.)
     "drupal": {
       "command": "ddev",
       "args": ["drush", "mcp:server"],
-      "cwd": "/path/to/WORKING_DEMOs/Drupal_AgentDash"
+      "cwd": "/path/to/Applications/Drupal_AgentDash"
     }
   }
 }

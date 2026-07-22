@@ -48,7 +48,7 @@ Use this skill when the user is working in the BlueFly Agent Platform workspace 
   - **Modules (git repos):** `TESTING_DEMOS/DEMO_SITE_drupal_testing/web/modules/custom/` – each subdir is a git repo.
   - **Themes (git repos):** `TESTING_DEMOS/DEMO_SITE_drupal_testing/web/themes/custom/` – e.g. `agentic_canvas_theme`.
   - **recipe_onboarding** is a module but for this project it lives in **web/themes/custom/** (not modules/custom). Workflow: push and merge from the recipe_onboarding repo, then pull into `web/themes/custom/` (and into `web/modules/custom/` if you also use it there). Keep themes/custom in sync after merge.
-- **Working demos:** `${env:WORKSPACE_ROOT}/WORKING_DEMOs/` – production-like demos (e.g. Drupal_AgentDash, openstandardagents.org).
+- **Working demos:** `${env:WORKSPACE_ROOT}/Applications/` – production-like demos (e.g. Drupal_AgentDash, openstandardagents.org).
 
 ## Worktrees and CLI
 

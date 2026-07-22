@@ -131,7 +131,7 @@ const dryPatterns = [
 ];
 
 const projectRoots = [
-  join(ROOT, 'WORKING_DEMOs'),
+  join(ROOT, 'Applications'),
   join(ROOT, 'worktrees'),
 ];
 

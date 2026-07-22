@@ -291,8 +291,8 @@ package:dev:
     - |
       BASE_VERSION=$(node -p "require('./package.json').version")
       # Count existing dev packages to auto-increment
-      DEV_COUNT=$(npm view "@bluefly/openstandardagents" versions --json --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/ 2>/dev/null \
-        | node -e "try{const v=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=Array.isArray(v)?v:[];console.log(d.filter(x=>x.startsWith('${BASE_VERSION}-dev.')).length)}catch{console.log(0)}" || echo 0)
+      NPM_OUT=$(npm view "@bluefly/openstandardagents" versions --json --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/ 2>/dev/null) || NPM_OUT="[]"
+      DEV_COUNT=$(node -e "try{const v=JSON.parse(process.argv[1]);const d=Array.isArray(v)?v:[];console.log(d.filter(x=>x.startsWith('${BASE_VERSION}-dev.')).length)}catch{console.log(0)}" "$NPM_OUT")
       DEV_VERSION="${BASE_VERSION}-dev.$((DEV_COUNT + 1))"
 
       echo "Publishing ${DEV_VERSION} to GitLab Package Registry..."
@@ -317,8 +317,8 @@ package:rc:
     - |
       BASE_VERSION=$(node -p "require('./package.json').version")
       # Count existing RC packages to auto-increment
-      RC_COUNT=$(npm view "@bluefly/openstandardagents" versions --json --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/ 2>/dev/null \
-        | node -e "try{const v=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=Array.isArray(v)?v:[];console.log(d.filter(x=>x.startsWith('${BASE_VERSION}-rc.')).length)}catch{console.log(0)}" || echo 0)
+      NPM_OUT=$(npm view "@bluefly/openstandardagents" versions --json --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/ 2>/dev/null) || NPM_OUT="[]"
+      RC_COUNT=$(node -e "try{const v=JSON.parse(process.argv[1]);const d=Array.isArray(v)?v:[];console.log(d.filter(x=>x.startsWith('${BASE_VERSION}-rc.')).length)}catch{console.log(0)}" "$NPM_OUT")
       RC_VERSION="${BASE_VERSION}-rc.$((RC_COUNT + 1))"
 
       echo "Publishing ${RC_VERSION} to GitLab Package Registry..."
