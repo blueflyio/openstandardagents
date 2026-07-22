@@ -43,9 +43,10 @@ variables:
   SAST_EXCLUDED_PATHS: "node_modules/,dist/,coverage/"
   SECURE_LOG_LEVEL: "info"
 
-default:
-  tags:
-    - oracle
+# No blanket default tags — GitLab-managed security analyzers must run on
+# SaaS shared runners. Tag only jobs that genuinely need the Oracle host
+# (see .base-runner / release:npmjs / wiki:publish). Bead hq-2qsh / hq-pvp.
+
 
 include:
   # GitLab Ultimate security templates
@@ -64,8 +65,7 @@ include:
 # =============================================================================
 .base-runner:
   image: node:${NODE_VERSION}
-  tags:
-    - oracle
+  # Untagged: SaaS shared runners. Oracle-only jobs set tags explicitly.
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
