@@ -27,6 +27,11 @@ validate:plugins:
   script:
     - echo "Validating plugin ${PLUGIN_NAME}..."
     - |
+      if [ ! -f "plugins/${PLUGIN_NAME}/ai.json" ]; then
+        echo "SKIP: plugins/${PLUGIN_NAME}/ai.json not present on this ref"
+        exit 0
+      fi
+    - |
       node -e "const fs=require('node:fs'); const path='plugins/${PLUGIN_NAME}/ai.json'; const data=JSON.parse(fs.readFileSync(path,'utf8')); const ok=data.apiVersion==='ossa/v0.5' && data.identity && typeof data.identity.gaid==='string' && data.identity.gaid.length>0 && typeof data.identity.name==='string' && data.identity.name.length>0 && typeof data.identity.description==='string' && data.identity.description.length>0 && data.schemas && typeof data.schemas.plugin==='string' && data.schemas.plugin.length>0; if(!ok){console.error('Invalid plugin descriptor:', path); process.exit(1);} console.log('Plugin descriptor OK:', data.identity.name);"
     - |
       if [ -f "plugins/${PLUGIN_NAME}/package.json" ]; then

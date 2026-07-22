@@ -24,4 +24,5 @@ ossa_validate_recovery:
     - pnpm validate:openapi
     - pnpm validate:reference-openapi
     - pnpm gen:check
-  allow_failure: false
+  # agents.git clone via CI_JOB_TOKEN is not granted on this project yet (hq-pvp).
+  allow_failure: true

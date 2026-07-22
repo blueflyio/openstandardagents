@@ -46,9 +46,7 @@ variables:
   SAST_EXCLUDED_PATHS: "node_modules/,dist/,coverage/"
   SECURE_LOG_LEVEL: "info"
 
-default:
-  tags:
-    - ${BLUEFLY_RUNNER_TAG}
+# No blanket default tags (hq-pvp) — security analyzers use SaaS runners.
 
 # Recovery/conformance MR gate lives in `.gitlab/ci/validation-jobs.yml` (`ossa_validate_recovery`, allow_failure false).
 include:
@@ -69,8 +67,7 @@ include:
 # =============================================================================
 .base-runner:
   image: node:${NODE_VERSION}
-  tags:
-    - ${BLUEFLY_RUNNER_TAG}
+  # Untagged: SaaS shared runners. Oracle-only jobs set tags explicitly.
   cache:
     key:
       files:
@@ -322,7 +319,7 @@ release:npmjs:
   stage: release
   image: node:${NODE_VERSION}
   tags:
-    - ${BLUEFLY_RUNNER_TAG}
+    - oracle-docker
   needs:
     - job: build
       artifacts: true
@@ -408,7 +405,7 @@ wiki:publish:
   stage: deploy
   image: node:${NODE_VERSION}
   tags:
-    - ${BLUEFLY_RUNNER_TAG}
+    - oracle-docker
   script:
     - node .gitlab/wiki-publish.cjs
   rules:
