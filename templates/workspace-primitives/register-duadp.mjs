@@ -26,7 +26,7 @@ const jsonMode = process.argv.includes('--json');
 const dryRun   = process.argv.includes('--dry-run');
 
 // ── Auth token ────────────────────────────────────────────────────────────────
-// Inject via: op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- node register-duadp.mjs
+// Inject via: op run --env-file=.op-env --account blueflyiollc -- node register-duadp.mjs
 
 function authToken() {
   const token = process.env.DUADP_TOKEN?.trim();

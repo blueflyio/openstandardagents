@@ -28,7 +28,7 @@ function getLangSmithKey(): string {
     console.error(
       chalk.red(
         '❌ LANGSMITH_API_KEY not set. Inject via 1Password:\n' +
-        '   op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- ossa langsmith <command>\n' +
+        '   op run --env-file=.op-env --account blueflyiollc -- ossa langsmith <command>\n' +
         '   Or set OP_SERVICE_ACCOUNT_TOKEN and use resolveSecret() from @1password/sdk'
       )
     );

@@ -33,7 +33,7 @@ function getLangfuseCreds(): LangfuseCreds {
     console.error(
       chalk.red(
         '❌ Langfuse keys not set. Inject via 1Password:\n' +
-          '   op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- ossa langfuse <command>\n' +
+          '   op run --env-file=.op-env --account blueflyiollc -- ossa langfuse <command>\n' +
           '   Or set OP_SERVICE_ACCOUNT_TOKEN and use resolveSecret() from @1password/sdk'
       )
     );

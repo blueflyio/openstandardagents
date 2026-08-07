@@ -19,7 +19,7 @@ If you haven't read 1-3, you WILL duplicate work, break ownership boundaries, or
 - Bare repos: `$HOME/Sites/blueflyio/__BARE_REPOS/`
 - Worktrees: `$HOME/Sites/blueflyio/worktrees/`
 - Plans: `$HOME/Sites/blueflyio/plans/`
-- Tokens: inject via `op run --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env --account blueflyiollc -- <cmd>` — never `~/.tokens/`
+- Tokens: inject via `op run --env-file=.op-env --account blueflyiollc -- <cmd>` — never `~/.tokens/`
 
 ## Quick Reference
 
