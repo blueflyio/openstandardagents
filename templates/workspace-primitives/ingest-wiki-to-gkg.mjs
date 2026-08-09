@@ -33,15 +33,13 @@
  *   QDRANT_URL        http://oracle-platform.tailcf98b3.ts.net:6333
  *   EMBEDDING_URL     https://router.blueflyagents.com/v1/embeddings
  *   EMBEDDING_MODEL   text-embedding-3-small
- *   ROUTER_API_KEY    (read from ~/.tokens/openai or ~/.tokens/router)
+ *   ROUTER_API_KEY    inject via: op run --env-file=.op-env --account blueflyiollc -- node ingest-wiki-to-gkg.mjs
  */
 
 import { readdir, readFile } from 'fs/promises';
 import { join, relative, basename, extname } from 'path';
 import { fileURLToPath } from 'url';
 import { createHash } from 'crypto';
-import { readFileSync } from 'fs';
-import { homedir } from 'os';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const WORKSPACE_ROOT = join(__dirname, '..');
@@ -247,12 +245,9 @@ async function walkDocs(dir, category = '') {
 // ── API key ────────────────────────────────────────────────────────────────
 
 function apiKey() {
-  if (process.env.ROUTER_API_KEY) return process.env.ROUTER_API_KEY;
-  if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY;
-  for (const p of ['~/.tokens/openai', '~/.tokens/router']) {
-    try { return readFileSync(p.replace('~', homedir()), 'utf8').trim(); } catch {}
-  }
-  return 'no-key';
+  const key = process.env.ROUTER_API_KEY || process.env.OPENAI_API_KEY;
+  if (!key) console.warn('  [WARN] ROUTER_API_KEY not set — inject via op run --env-file=.op-env');
+  return key || 'no-key';
 }
 
 // ── Qdrant ─────────────────────────────────────────────────────────────────

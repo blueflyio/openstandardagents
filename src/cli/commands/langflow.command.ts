@@ -3,7 +3,8 @@
  *
  * Framework integration commands for Langflow.
  * SOLID: Single Responsibility - Langflow CLI only
- * Credentials: LANGFLOW_API_KEY env var (source ~/.tokens/langflow.token)
+ * Credentials: LANGFLOW_API_KEY — inject via 1Password:
+ *   op run --env-file=.op-env --account blueflyiollc -- ossa langflow <cmd>
  * Default host: DataStax Astra LangFlow API
  */
 
@@ -25,8 +26,9 @@ function getLangflowKey(): string {
   if (!key) {
     console.error(
       chalk.red(
-        '❌ LANGFLOW_API_KEY not set.\n' +
-          '   Run: export LANGFLOW_API_KEY=$(cat ~/.tokens/langflow.token)'
+        '❌ LANGFLOW_API_KEY not set. Inject via 1Password:\n' +
+          '   op run --env-file=.op-env --account blueflyiollc -- ossa langflow <command>\n' +
+          '   Or set OP_SERVICE_ACCOUNT_TOKEN and use resolveSecret() from @1password/sdk'
       )
     );
     process.exit(1);
