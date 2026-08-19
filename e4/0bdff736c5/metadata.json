@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.6.2",
+  "checkpoint_id": "e40bdff736c5",
+  "strategy": "manual-commit",
+  "branch": "feature/ossa-lifecycle-compile-down-20260613",
+  "checkpoints_count": 29,
+  "files_touched": [
+    "adapters/drupal/ai_agents_ossa/README.md",
+    "adapters/drupal/ossa/README.md",
+    "adapters/drupal/ossa_actor/README.md",
+    "adapters/drupal/ossa_agent/README.md",
+    "adapters/drupal/ossa_delegation/README.md",
+    "adapters/drupal/ossa_memory/README.md",
+    "docs/architecture/contextual-memory-model.md",
+    "docs/architecture/delegation-model.md",
+    "docs/architecture/drupal-ossa-runtime.md",
+    "docs/architecture/identity-resolution.md",
+    "docs/brand-guide/OSSA-Figma-Design-Critique.md",
+    "docs/decisions/0006-actors-agents-delegation-memory.md",
+    "sdk/php/README.md",
+    "sdk/typescript/README.md",
+    "spec/v0.6/openapi.yaml",
+    "spec/v0.6/ossa.actor.schema.json",
+    "spec/v0.6/ossa.agent.schema.json",
+    "spec/v0.6/ossa.common.schema.json",
+    "spec/v0.6/ossa.delegation.schema.json",
+    "spec/v0.6/ossa.evidence.schema.json",
+    "spec/v0.6/ossa.memory.schema.json"
+  ],
+  "sessions": [
+    {
+      "metadata": "/e4/0bdff736c5/0/metadata.json",
+      "transcript": "/e4/0bdff736c5/0/full.jsonl",
+      "content_hash": "/e4/0bdff736c5/0/content_hash.txt",
+      "prompt": "/e4/0bdff736c5/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 24238,
+    "cache_creation_tokens": 3374984,
+    "cache_read_tokens": 141188832,
+    "output_tokens": 473567,
+    "api_call_count": 288
+  }
+}

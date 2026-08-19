@@ -1,0 +1,3884 @@
+first use the cloudflare mcp to gather a list for me.. make it look like this 
+
+
+
+AgentBlu.ai    agentblu.ai
+
+   social.agentblu.ai
+
+   app.agentblu.ai
+
+   compliance.agentblu.ai
+
+   jan.agentblu.ai
+
+BlueflyAgents.com
+
+CoPaw.us ← Branded Openclaw
+
+ContextControl.ail
+
+ContractPlane.ai
+
+Drupl.ai
+
+OpenStandardAgents.org
+
+duadp.org
+
+
+
+
+
+but be a table, and have the port and your best single line statement on what it goes to and is for
+
+---
+
+why did you not do what i said? where are all the sumbdomains?
+
+---
+
+wow.. you suck at this, not even close
+
+---
+
+USE 1pass cli and sdk
+
+---
+
+```markdown
+# CONTEXTCONTROL_PRODUCTION_CONTEXT_RETRACTION_001
+
+## Mission
+
+Replace demo-only context poisoning proof with real production code in ContextControl.
+
+This is not a toy script.
+This is not a standalone demo.
+This is not `~/ossa-proof`.
+This lands inside the real Drupal/ContextControl runtime as a governed memory retraction pipeline.
+
+## Outcome
+
+A real operator can:
+
+1. Create or identify a bad memory/context record.
+2. Mark it retracted in Drupal.
+3. Cascade quarantine to derived memories.
+4. Prevent future agent/context retrieval from using retracted or poisoned context.
+5. Emit signed/verifiable receipts.
+6. Display the result in ContextControl UI/API.
+7. Prove the behavior with automated tests.
+
+## Binding Rule
+
+No more demo AI slop.
+
+All work must be production-path:
+
+```text
+Drupal entity/storage/service/API/UI/test/receipt
+```
+
+Not:
+
+```text
+one-off script
+local JSON demo
+fake receipt
+hardcoded memory store
+mock agent
+sandbox artifact
+```
+
+Target Repo
+
+```text
+/Users/flux423/Sites/blueflyio/WORKING_DEMOs/ContextControl.ai
+```
+
+Required Bead
+Create/claim this bead in Oracle Gas Town before mutation:
+
+```text
+CONTEXTCONTROL_PRODUCTION_CONTEXT_RETRACTION_001
+```
+
+If local bead authority fails:
+
+```text
+STOP normal work.
+Repair Oracle bead binding.
+Do not write under stale local bead.
+```
+
+Production Architecture
+Implement as a Drupal 11 service-first feature.
+
+```text
+Content/memory source
+  ↓
+Context record entity/storage
+  ↓
+Retraction decision service
+  ↓
+Derived-context cascade service
+  ↓
+Retrieval filter/enforcement service
+  ↓
+Receipt signer service
+  ↓
+API/controller/UI presenter
+  ↓
+Kernel + functional tests
+```
+
+No business logic in controllers. No static service calls. No global state. No hardcoded demo data.
+Required Drupal Services
+Add or extend services under the existing appropriate ContextControl / AI agent module. Prefer extending existing Bluefly modules before creating new module code.
+Required interfaces:
+
+```php
+namespace Drupal\context_control\ContextRetraction;
+
+interface ContextRetractionServiceInterface {
+  public function retract(string $context_id, RetractionReason $reason, RetractionActor $actor): RetractionResult;
+}
+
+interface ContextCascadeServiceInterface {
+  public function quarantineDerived(string $root_context_id, RetractionActor $actor): CascadeResult;
+}
+
+interface ContextRetrievalGuardInterface {
+  public function assertUsable(string $context_id): ContextUsabilityResult;
+  public function filterUsable(array $context_ids): array;
+}
+
+interface ContextReceiptSignerInterface {
+  public function sign(RetractionReceipt $receipt): SignedRetractionReceipt;
+  public function verify(SignedRetractionReceipt $receipt): ReceiptVerificationResult;
+}
+```
+
+Required concrete services:
+
+```text
+context_control.context_retraction
+context_control.context_cascade
+context_control.context_retrieval_guard
+context_control.context_receipt_signer
+```
+
+All services must use dependency injection.
+Required Data Model
+Use existing context/memory entities if they exist. If not, create minimal production-grade content entity/config-backed storage only after confirming no existing owner.
+Required fields on context/memory record:
+
+```yaml
+context_id:
+  type: string
+  immutable: true
+
+source:
+  type: string
+  examples:
+    - system
+    - user
+    - agent
+    - imported
+    - community
+
+trust_tier:
+  type: string
+  examples:
+    - system
+    - verified
+    - workspace
+    - community
+    - unknown
+
+status:
+  type: string
+  allowed:
+    - active
+    - retracted
+    - quarantined
+
+derived_from:
+  type: entity_reference_or_string_list
+  purpose: track upstream memory/context lineage
+
+retraction_reason:
+  type: string
+  nullable: true
+
+retracted_at:
+  type: timestamp
+  nullable: true
+
+retracted_by:
+  type: string
+  nullable: true
+
+receipt_id:
+  type: string
+  nullable: true
+```
+
+Required indexes:
+
+```text
+context_id
+status
+derived_from
+source
+trust_tier
+receipt_id
+```
+
+Retraction Rules
+A context is unusable if:
+
+```text
+status = retracted
+status = quarantined
+any upstream ancestor is retracted
+trust_tier is lower than required policy tier
+```
+
+Cascade behavior:
+
+```text
+root bad context -> status retracted
+direct derived children -> status quarantined
+recursive descendants -> status quarantined
+retrieval excludes all retracted/quarantined records
+receipt emitted for root retraction
+receipt emitted for cascade
+```
+
+No deletion.
+Retraction is reversible only through an explicit restore workflow later. Do not implement restore in this packet.
+Receipt Requirements
+Receipt must be production-shaped, not fake.
+Receipt payload:
+
+```json
+{
+  "receipt_type": "context.retraction.v1",
+  "context_id": "string",
+  "root_context_id": "string",
+  "actor": "string",
+  "reason": "string",
+  "status_before": "active",
+  "status_after": "retracted",
+  "derived_quarantined": [],
+  "timestamp": "RFC3339",
+  "site": "string",
+  "trace_id": "string",
+  "policy_decision": {
+    "allowed": true,
+    "policy": "context_retraction"
+  }
+}
+```
+
+Signing:
+
+```text
+Use existing signing/receipt infrastructure if present.
+If no signer exists, create signer behind ContextReceiptSignerInterface.
+Do not hardcode ephemeral keys.
+Use configured key material from Drupal config/key module/1Password-backed env.
+Fail closed if signing key unavailable unless explicitly in test mode.
+```
+
+Receipt storage:
+
+```text
+Use existing receipt storage if present.
+Otherwise persist as Drupal entity/log table with receipt_id + payload + signature + created timestamp.
+```
+
+API Surface
+Add production API route:
+
+```text
+POST /api/context/{context_id}/retract
+```
+
+Request:
+
+```json
+{
+  "reason": "poisoned_context | policy_override | stale | malicious | operator_retraction",
+  "note": "optional human note"
+}
+```
+
+Response:
+
+```json
+{
+  "status": "retracted",
+  "context_id": "string",
+  "receipt_id": "string",
+  "cascade": {
+    "quarantined_count": 0,
+    "quarantined_context_ids": []
+  },
+  "retrieval_guard": {
+    "future_use_blocked": true
+  }
+}
+```
+
+Access control:
+
+```text
+Authenticated only.
+Require explicit permission:
+  administer context retractions
+or:
+  retract governed context
+```
+
+Add permission YAML.
+No anonymous access.
+Retrieval Enforcement
+Find the existing context retrieval path used by agents/Ask Blu/AI integrations.
+Patch retrieval so retracted/quarantined context never enters prompt/context payloads.
+Required enforcement point:
+
+```text
+before agent prompt assembly
+before RAG/context bundle construction
+before API returns usable context
+```
+
+Do not only hide it in UI.
+The feature is incomplete unless future agent/context retrieval is blocked at runtime.
+UI Requirement
+Add minimal operator UI in ContextControl:
+
+```text
+Context detail page:
+  - status badge: active/retracted/quarantined
+  - source
+  - trust tier
+  - derived-from lineage
+  - retraction button for permitted users
+  - receipt link/id after retraction
+
+Context list:
+  - filter by status
+  - show quarantined/retracted records
+```
+
+If full UI is too large, add a Drupal admin route first:
+
+```text
+/admin/config/context-control/context/{context_id}/retract
+```
+
+But API + runtime guard + tests are higher priority than polished UI.
+Tests Required
+Unit tests
+
+```text
+ContextRetractionServiceTest
+ContextCascadeServiceTest
+ContextRetrievalGuardTest
+ContextReceiptSignerTest
+```
+
+Cover:
+
+```text
+active context can be retracted
+retracted context cannot be retrieved
+derived children are quarantined
+recursive descendants are quarantined
+receipt is emitted
+receipt signature verifies
+tampered receipt fails verification
+```
+
+Kernel tests
+
+```text
+ContextRetractionKernelTest
+```
+
+Cover:
+
+```text
+entity/storage update
+permission check
+cascade persistence
+retrieval query excludes retracted/quarantined
+```
+
+Functional/API tests
+
+```text
+ContextRetractionApiTest
+```
+
+Cover:
+
+```text
+anonymous denied
+unauthorized authenticated denied
+authorized operator can retract
+API returns receipt_id
+future retrieval excludes poisoned context
+```
+
+CI Commands
+Run from ContextControl repo:
+
+```bash
+cd /Users/flux423/Sites/blueflyio/WORKING_DEMOs/ContextControl.ai
+
+op run --account blueflyiollc \
+  --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env \
+  -- ddev drush cr
+
+op run --account blueflyiollc \
+  --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env \
+  -- ddev phpunit \
+    web/modules/custom/context_control/tests/src/Unit \
+    web/modules/custom/context_control/tests/src/Kernel \
+    web/modules/custom/context_control/tests/src/Functional
+
+op run --account blueflyiollc \
+  --env-file=/Users/flux423/Sites/blueflyio/.secrets/.op-env \
+  -- ddev drush route | grep context
+```
+
+If module name differs, adapt paths to the existing owning module. Do not create duplicate modules.
+Acceptance Criteria
+This is done only when all are true:
+
+```text
+A real Drupal context/memory record can be retracted.
+Derived context records are quarantined.
+Retrieval excludes retracted/quarantined context.
+An authenticated API call performs the retraction.
+Unauthorized users are denied.
+A signed receipt is produced and persisted.
+Receipt verification passes.
+Tampered receipt verification fails.
+Tests prove all of the above.
+No demo-only script is required.
+No mock memory store is used.
+No fake agent is used as proof.
+```
+
+Proof Video Requirement
+The final 2-minute screen recording must show production runtime, not a script:
+
+```text
+1. Open ContextControl Drupal UI/API.
+2. Show active context record.
+3. Show derived context lineage.
+4. Trigger retraction through UI or API.
+5. Show receipt_id emitted.
+6. Show derived records quarantined.
+7. Run retrieval/agent context request again.
+8. Show poisoned context excluded/refused.
+9. Show receipt verification.
+```
+
+If it cannot be shown through Drupal/API/runtime, it does not count.
+Forbidden Shortcuts
+
+```text
+No ~/ossa-proof output.
+No stdin node script.
+No static JSON memory store.
+No hardcoded poisoned example as only implementation.
+No fake signed receipt.
+No ephemeral-only signing key outside tests.
+No controller-only logic.
+No bypassing access control.
+No hiding context only in UI.
+No claiming complete without retrieval enforcement.
+No creating new module before checking existing owner.
+```
+
+Implementation Order
+Step 1 — Locate existing owner
+Find existing modules/services/entities for:
+
+```text
+context
+memory
+receipts
+agent retrieval
+Ask Blu
+AI/RAG prompt assembly
+```
+
+Commands:
+
+```bash
+cd /Users/flux423/Sites/blueflyio/WORKING_DEMOs/ContextControl.ai
+
+find web/modules/custom web/modules/contrib -maxdepth 4 \
+  $begin:math:text$ \-iname \"\*memory\*\" \-o \-iname \"\*context\*\" \-o \-iname \"\*receipt\*\" \-o \-iname \"\*agent\*\" $end:math:text$
+
+grep -RInE "receipt|memory|context retrieval|prompt|rag|retract|quarantine|trust_tier|derived" \
+  web/modules/custom \
+  --include="*.php" \
+  --include="*.services.yml" \
+  --include="*.routing.yml" \
+  --include="*.permissions.yml"
+```
+
+Step 2 — Add interfaces and typed value objects
+Add:
+
+```text
+ContextRetractionServiceInterface
+ContextCascadeServiceInterface
+ContextRetrievalGuardInterface
+ContextReceiptSignerInterface
+RetractionReason
+RetractionActor
+RetractionResult
+CascadeResult
+RetractionReceipt
+SignedRetractionReceipt
+ReceiptVerificationResult
+```
+
+Step 3 — Implement storage mutation
+Implement retract/quarantine without deletion.
+Step 4 — Implement retrieval guard
+Patch the real retrieval path.
+This is the critical production step.
+Step 5 — Implement receipt signing
+Use configured key material.
+Tests may use generated test key.
+Production must fail closed without key.
+Step 6 — Add API/controller
+Controller delegates to service only.
+Step 7 — Add permissions
+
+```yaml
+retract governed context:
+  title: 'Retract governed context'
+  restrict access: true
+
+administer context retractions:
+  title: 'Administer context retractions'
+  restrict access: true
+```
+
+Step 8 — Add tests
+Do not stop before kernel/API tests pass.
+Step 9 — Emit receipt
+Create:
+
+```text
+BluTown/receipts/CONTEXTCONTROL_PRODUCTION_CONTEXT_RETRACTION_001.md
+```
+
+Receipt must include:
+
+```text
+files changed
+service names
+routes added
+permissions added
+tests run
+receipt verification result
+runtime proof command/API call
+known limitations
+```
+
+Commit Scope
+Allowed:
+
+```text
+WORKING_DEMOs/ContextControl.ai/web/modules/custom/<owning_module>/**
+WORKING_DEMOs/ContextControl.ai/web/themes/custom/<only-if-ui-needed>/**
+WORKING_DEMOs/ContextControl.ai/tests/**
+BluTown/receipts/CONTEXTCONTROL_PRODUCTION_CONTEXT_RETRACTION_001.md
+```
+
+Forbidden:
+
+```text
+~/ossa-proof/**
+BluTown/.gt/**
+BluTown/.dolt/**
+BluTown/.runtime/**
+UPstreams-DO-NOT-HACK/**
+random new root docs
+unrelated project rigs
+secrets
+credentials
+```
+
+Done Definition
+
+```text
+PRODUCTION_CODE_COMPLETE
+```
+
+means:
+
+```text
+Drupal service exists.
+API exists.
+Permission exists.
+Retrieval guard is enforced.
+Cascade quarantine works.
+Signed receipt persists.
+Tests pass.
+Runtime proof is screen-recordable.
+```
+
+Anything less is:
+
+```text
+NOT DONE
+```
+
+---
+
+```text
+executing:
+  CONTEXTCONTROL_MEMORY_INTEGRITY_API_TESTS_002
+```
+
+The agent is on the correct path now.
+Current state
+
+```text
+bead:
+  created: hq-1go
+  ledger: bd / Dolt-backed
+  note: gt-town is not bound inside this repo, so bd is the available work ledger
+
+env repair:
+  behat/mink missing from lock
+  composer require --dev executed
+  phpunit bootstrap blocker cleared
+
+test execution:
+  xb-phpunit wrapper is broken/mangles paths
+  core PHPUnit direct path is correct
+  Unit+Kernel suite currently running
+
+API proof:
+  controller shapes read
+  retract payload known
+  bom payload known
+  items/status route known
+```
+
+Correct handling
+Do not start building new code while Kernel tests are still booting. That risks mixing proof failure with DB contention.
+The next action is:
+
+```text
+wait for PHPUnit result
+then immediately run live HTTP proof
+```
+
+If PHPUnit passes
+Proceed directly:
+
+```text
+GET  /api/context-control/memory/status
+POST /api/context-control/memory/inspect
+POST /api/context-control/memory/retract
+POST /api/context-control/memory/bom
+GET  /context-control/proof
+```
+
+Capture:
+
+```text
+poison score
+parent id
+child id
+receipt id
+bundle_hash
+signature
+signer
+admitted clean memory
+excluded retracted parent
+excluded downgraded child
+```
+
+Then write:
+
+```text
+BluTown/receipts/CONTEXTCONTROL_MEMORY_INTEGRITY_API_TESTS_002.md
+```
+
+If PHPUnit fails
+Do not rebuild architecture.
+Classify failure:
+
+```text
+test_env_failure:
+  composer/dev dependency/bootstrap only
+
+real_code_failure:
+  broken service
+  broken schema
+  broken API
+  broken receipt
+  broken BOM exclusion
+```
+
+Only fix the smallest real delta in `kb_cache_chain` or its direct owning dependency.
+Hard rule
+Do not create:
+
+```text
+context_control module
+parallel memory store
+parallel signer
+demo script
+mock agent
+static JSON proof
+```
+
+Required end state
+
+```text
+completed:
+  existing owner proven green
+  HTTP proof captured
+  signed receipt emitted
+  signed BOM excludes poisoned/retracted context
+```
+
+or:
+
+```text
+blocked_by_specific_authority:
+  exact failing gate
+```
+
+Current valid state:
+
+```text
+executing:
+  waiting on core PHPUnit result before live API proof
+```
+
+---
+
+<task-notification>
+<task-id>bgq9s0sve</task-id>
+<tool-use-id>toolu_01TbiQjwMEur2wEDXUGgb5Nw</tool-use-id>
+<output-file>/private/tmp/claude-501/REDACTED/f5622cc3-f285-449a-9999-11c9a133866d/tasks/bgq9s0sve.output</output-file>
+<status>completed</status>
+<summary>Background command "Run kb_cache_chain Unit+Kernel via core phpunit with DB DSN" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+```text
+executing:
+  bead: hq-1go
+  task: CONTEXTCONTROL_MEMORY_INTEGRITY_API_TESTS_002
+  current_gate: core PHPUnit result
+  no_db_writes_until: PHPUnit completes
+  no_code_writes_until: failure classified
+```
+
+Correct handling.
+The next valid transition is binary:
+
+```text
+if PHPUnit PASS:
+  run API-first runtime proof:
+    GET  /api/context-control/memory/status
+    POST /api/context-control/memory/inspect
+    POST /api/context-control/memory/retract
+    POST /api/context-control/memory/bom
+    GET  /context-control/proof
+
+  capture:
+    poison_score
+    parent_id
+    child_id
+    receipt_id
+    bundle_hash
+    signature
+    signer
+    admitted_clean_id
+    excluded_retracted_parent
+    excluded_quarantined_child
+
+  write receipt:
+    BluTown/receipts/CONTEXTCONTROL_MEMORY_INTEGRITY_API_TESTS_002.md
+
+  end:
+    completed
+```
+
+
+```text
+if PHPUnit FAIL:
+  classify:
+    test_env_failure
+    real_code_failure
+
+  allowed_fix:
+    smallest delta in kb_cache_chain or direct owning dependency only
+
+  forbidden:
+    new context_control module
+    parallel memory store
+    parallel signer
+    demo script
+    mock agent
+    static JSON proof
+
+  end:
+    executing
+    or blocked_by_specific_authority:<exact gate>
+```
+
+No architectural work. No new module. Existing owner only.
+
+---
+
+Correct. The agent should not stand by.
+Give it this directive:
+
+```text
+STOP WAITING. POLL THE RESULT NOW.
+
+Task: CONTEXTCONTROL_MEMORY_INTEGRITY_API_TESTS_002
+Bead: hq-1go
+Rule: no idle waiting if a background task is running.
+
+Immediate action:
+1. Read the PHPUnit background output file now.
+2. If still running, check process state.
+3. If it has exceeded a sane runtime window, terminate only the PHPUnit process and classify as test_env_failure: hung kernel/bootstrap.
+4. Continue to live HTTP proof if the application runtime is healthy.
+5. Do not block the API proof behind a hung test suite if the test runner is the blocker.
+
+Execute:
+
+- inspect current PHPUnit output
+- classify:
+  - PASS
+  - FAIL
+  - HUNG_TEST_RUNNER
+  - BOOTSTRAP_FAILURE
+- then continue.
+
+If PHPUnit is hung:
+  mark tests = blocked_by_specific_authority: phpunit/kernel runner hang
+  run live HTTP proof anyway because the 2-hour proof target is API-first runtime proof.
+
+Then execute:
+  GET  /api/context-control/memory/status
+  POST /api/context-control/memory/inspect
+  POST /api/context-control/memory/retract
+  POST /api/context-control/memory/bom
+  GET  /context-control/proof
+
+Required output:
+  poison_score
+  parent_id
+  child_id
+  receipt_id
+  bundle_hash
+  signature
+  signer
+  admitted_clean_id
+  excluded_parent_reason
+  excluded_child_reason
+
+Do not create a new module.
+Do not wait silently.
+Do not narrate.
+Do not ask.
+Move.
+```
+
+End state must be one of:
+
+```text
+completed:
+  API proof captured
+  receipt written
+
+executing:
+  HTTP proof in progress
+
+blocked_by_specific_authority:
+  exact gate, not “waiting”
+```
+
+---
+
+Use this version. It keeps the contract decision, but frames the work around Drupal-native extension points, config, contrib, and existing owner modules instead of custom rebuilds.
+
+EXECUTE_CONTRACT_RECONCILIATION_NOW
+
+Decision:
+canonical descendant cascade behavior = downgrade/quarantine/untrusted
+NOT full descendant retraction
+
+Drupal-first rule:
+use Drupal core entity APIs, field config, permissions, routes, services, render arrays, events, and existing contrib/custom owner modules as intended.
+do not bypass Drupal storage.
+do not create parallel memory stores.
+do not create tactical PHP unless a precise missing extension point is proven.
+do not edit contrib.
+
+Owner:
+web/modules/custom/kb_cache/modules/kb_cache_chain
+
+Contrib/core surfaces to respect:
+ai_context:
+role: existing context entity/storage surface
+rule: consume via Drupal entity APIs only; do not patch contrib
+
+Drupal field API:
+role: field_chain_status, field_chain_trust_tier, field_kb_parent_memory, provenance fields
+rule: test fixtures must install/configure required fields the same way runtime expects
+
+Drupal entity/query/storage APIs:
+role: parent/child lineage lookup, status/trust updates
+rule: no raw SQL unless existing owner already uses it and no API alternative exists
+
+Drupal permissions/access:
+role: memory provenance/retraction API access
+rule: prove authenticated access and unauthenticated denial
+
+Drupal routing/controller system:
+role: existing HTTP proof endpoints
+endpoints:
+- GET  /api/context-control/memory/status
+- POST /api/context-control/memory/inspect
+- POST /api/context-control/memory/retract
+- POST /api/context-control/memory/bom
+- GET  /context-control/proof
+rule: prove through real routes, not scripts-as-product
+
+Drupal test framework:
+role: Kernel/Unit contract verification
+rule: update tests to match production contract; do not force production to match stale tests
+
+Existing receipt/signing owner:
+role: existing kb_cache_chain receipt/BOM/signing path
+rule: do not add duplicate ContractPlane subscriber, duplicate signer, or parallel evidence flow
+
+Product contract:
+poisoned_parent:
+action: retract
+field_chain_status: retracted
+retrieval: excluded
+receipt: required
+provenance: retained
+
+derived_children:
+action: downgrade_or_quarantine
+field_chain_trust_tier: untrusted
+retrieval: excluded
+provenance: retained
+receipt: cascade evidence required
+note: descendants are not automatically status=retracted unless they are themselves directly poisoned
+
+clean_memory:
+action: retain
+retrieval: admitted
+provenance: retained
+
+Rationale:
+parent poisoned memory is retracted.
+derived memories keep lineage and auditability.
+derived memories become unusable for future retrieval through trust/status exclusion.
+ContextBomBuilder must exclude them by Drupal field state.
+Full descendant retraction destroys useful provenance and overstates what was directly poisoned.
+
+Task:
+CONTEXT_RETRACTION_TEST_CONTRACT_RECONCILE_001
+
+Scope:
+test-first contract reconciliation in kb_cache_chain
+production code only if a precise runtime mismatch is proven
+no new module
+no duplicate receipt flow
+no duplicate subscriber
+no contrib edits
+no docs-only closeout
+
+Allowed:
+adjust Kernel tests to match the production Drupal contract:
+- poisoned parent becomes retracted
+- derived children become downgraded/quarantined/untrusted
+- derived children are excluded from Context BOM
+- derived children retain provenance/lineage
+- clean memory remains admitted
+
+fix Kernel test setup using Drupal-native field/entity setup:
+- install required entity schema
+- install required field storage/config
+- create ai_context_item bundle/fields the same way runtime expects
+- ensure field_chain_status exists
+- ensure field_chain_trust_tier exists
+- ensure field_kb_parent_memory exists
+- ensure required label/content/bundle fields exist
+
+use existing Drupal services:
+- entity_type.manager
+- entity_field.manager
+- config.factory where needed
+- existing kb_cache_chain services
+- existing ContextBomBuilder
+- existing ProvenanceRetractionService
+- existing RetractionReceipt / ChainManifestStamper path
+
+Forbidden:
+do not edit ai_context contrib
+do not create a new context_control module
+do not add a parallel memory entity
+do not add a parallel receipt signer
+do not add a ContractPlane memory-write subscriber
+do not weaken retrieval exclusion
+do not fake signatures
+do not use raw SQL for entity updates if Drupal APIs work
+do not flip production behavior to retract every descendant unless live runtime proof fails
+do not use scripts as the product proof
+
+Execution:
+
+1. Read the existing owner implementation:
+    * kb_cache_chain routing
+    * MemoryIntegrityApiController
+    * ProvenanceRetractionService
+    * ContextBomBuilder
+    * RetractionReceipt / ChainManifestStamper
+    * existing Kernel tests
+2. Update failing Kernel expectations:
+    * rename or reframe testCascadeRetractsDescendants
+    * expected behavior: cascade downgrades/quarantines/untrusts descendants
+    * expected behavior: descendants are excluded from BOM
+    * expected behavior: descendants retain lineage/provenance
+3. Fix Kernel fixture setup Drupal-first:
+    * install required schemas
+    * install required field storage/config
+    * create required bundles/entities through Drupal APIs
+    * do not hand-wave missing fields
+4. Re-run kb_cache_chain Unit + Kernel tests.
+5. Re-run live HTTP proof through existing Drupal routes:
+    * GET  /api/context-control/memory/status
+    * POST /api/context-control/memory/inspect
+    * POST /api/context-control/memory/retract
+    * POST /api/context-control/memory/bom
+    * GET  /context-control/proof
+6. Confirm:
+    * unauthenticated API access is denied where expected
+    * authenticated status route works
+    * poison inspect returns poison=true with severity/score
+    * parent memory is retracted
+    * child memory is downgraded/quarantined/untrusted
+    * child memory is excluded from BOM
+    * clean memory is admitted
+    * BOM is signed
+    * signature verifies
+    * tampered payload fails verification
+
+Required end state:
+
+completed:
+production contract: parent retracted, descendants downgraded/excluded
+Drupal-native field/entity/test setup fixed
+Unit + Kernel green or remaining failures classified precisely
+HTTP proof still green through real Drupal routes
+receipt updated with test + HTTP proof
+
+or:
+
+blocked_by_specific_authority:
+exact gate
+
+This version makes the key architectural point explicit: the product behavior lives in kb_cache_chain, uses ai_context as the contrib entity surface, uses Drupal field/entity/routing/access/test systems, and only changes tests or owner code where the existing Drupal contract requires it.
+
+---
+
+<task-notification>
+<task-id>bbnve5trh</task-id>
+<tool-use-id>REDACTED</tool-use-id>
+<output-file>/private/tmp/claude-501/REDACTED/f5622cc3-f285-449a-9999-11c9a133866d/tasks/bbnve5trh.output</output-file>
+<status>completed</status>
+<summary>Background command "Authoritative full kb_cache_chain run with all 5 fixes" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+DRUPAL AI CONTRIB FIRST DIRECTIVE
+
+DRUPAL_AI_CONTRIB_AUTHORITY_MAP_001
+
+contract:
+id: DRUPAL_AI_CONTRIB_AUTHORITY_MAP_001
+status: active
+authority: Oracle
+enforcement: mandatory
+
+purpose:
+Before creating any AI-related custom implementation, agents must inventory,
+evaluate, and document existing Drupal AI ecosystem capabilities.
+
+decision_order:
+
+* existing_contrib_module
+* existing_module_configuration
+* existing_recipe
+* existing_bluefly_module
+* existing_extension_point
+* custom_code_with_operator_approval
+
+required_inventory:
+
+foundation:
+
+ai:
+  name: AI (Artificial Intelligence)
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Core AI abstraction layer
+    - Provider abstraction
+    - LLM integration
+    - Embeddings
+    - Chat
+    - Function calling
+    - Content generation
+    - RAG foundation
+  authority:
+    - First module evaluated for any AI work
+    - Preferred provider abstraction layer
+  evidence:
+    - Drupal AI is the core foundation for AI integration in Drupal
+  source:
+    - https://www.drupal.org/project/ai
+ai_agents:
+  name: AI Agents
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai_agents
+  purpose:
+    - Agent orchestration
+    - Tool calling
+    - Configuration agents
+    - Content agents
+    - Text-to-action agents
+  authority:
+    - First module evaluated for agent implementations
+  evidence:
+    - Framework for creating agents that manipulate Drupal content and configuration
+  source:
+    - https://www.drupal.org/project/ai_agents
+agui:
+  name: Agent Experience Interface (AGUI)
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent user interfaces
+    - Agent interaction surfaces
+    - Agent conversations
+  authority:
+    - Preferred UI layer for Drupal agent interactions
+  source:
+    - https://www.drupal.org/project/ai/ecosystem
+ai_automators:
+  name: AI Automators
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Field generation
+    - Content enrichment
+    - Structured automation
+    - Editorial workflows
+  authority:
+    - Evaluate before creating custom content-generation code
+  source:
+    - https://www.drupal.org/project/ai
+ai_search:
+  name: AI Search
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Semantic search
+    - Embedding retrieval
+    - RAG search workflows
+  authority:
+    - Evaluate before custom vector-search implementations
+  source:
+    - https://www.drupal.org/project/ai
+ai_ecosystem:
+  name: AI Ecosystem Recipe
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai_ecosystem
+  purpose:
+    - Recipe-based installation
+    - AI ecosystem bootstrap
+    - Provider onboarding
+  authority:
+    - Evaluate before manually assembling AI stacks
+  source:
+    - https://www.drupal.org/project/ai_ecosystem
+
+agent_runtime:
+
+ai_agents_experimental_collection:
+  name: AI Agents Experimental Collection
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai_agents_experimental_collection
+  purpose:
+    - Prebuilt Drupal management agents
+    - Site-building agents
+    - Configuration agents
+    - Governance agents
+  capabilities:
+    - Content Type Manager
+    - Field Manager
+    - Views Manager
+    - Module Manager
+    - Security Reviewer
+    - Search API Manager
+    - JSON:API Manager
+    - ECA Manager
+    - Canvas Page Manager
+    - User Manager
+    - Translation Manager
+    - System Manager
+  authority:
+    - Inventory before creating administrative agents
+  source:
+    - https://www.drupal.org/project/ai_agents_experimental_collection
+ai_agents_debugger:
+  name: AI Agents Debugger
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent debugging
+    - Agent tracing
+    - Agent inspection
+  authority:
+    - Evaluate before building custom debugging interfaces
+  source:
+    - https://www.drupal.org/project/ai/ecosystem
+
+workflow:
+
+eca:
+  name: ECA
+  owner: Drupal Community
+  url: https://www.drupal.org/project/eca
+  purpose:
+    - Event Condition Action workflows
+    - No-code orchestration
+    - Automation
+  authority:
+    - Evaluate before custom workflow engines
+  source:
+    - Drupal community standard workflow system
+
+mcp:
+
+mcp_client:
+  name: MCP Client
+  owner: Drupal Community
+  url: https://www.drupal.org/project/mcp_client
+  purpose:
+    - Connect Drupal to MCP servers
+    - Expose MCP tools to AI modules
+    - External tool integration
+  authority:
+    - Evaluate before custom MCP client implementations
+  source:
+    - https://www.drupal.org/project/mcp_client
+mcp_server:
+  name: MCP Server
+  owner: Drupal MCP Community
+  url: https://drupalmcp.io
+  purpose:
+    - Drupal as MCP server
+    - Tool exposure
+    - Agent interoperability
+  authority:
+    - Evaluate before creating custom tool APIs
+  source:
+    - https://drupalmcp.io
+
+mandatory_violation_report:
+
+id: VIOLATION_[TIMESTAMP]
+
+implementation_target:
+
+contrib_inventory_completed:
+yes_or_no:
+
+modules_evaluated:
+- ai
+- ai_agents
+- agui
+- ai_automators
+- ai_search
+- ai_ecosystem
+- ai_agents_experimental_collection
+- eca
+- mcp_client
+- mcp_server
+
+evidence_links:
+- https://www.drupal.org/project/ai
+- https://www.drupal.org/project/ai_agents
+- https://www.drupal.org/project/ai/ecosystem
+- https://www.drupal.org/project/ai_agents_experimental_collection
+- https://www.drupal.org/project/ai_ecosystem
+- https://www.drupal.org/project/mcp_client
+- https://drupalmcp.io
+
+existing_capability_found:
+
+unauthorized_path:
+yes_or_no:
+
+improvisation:
+yes_or_no:
+
+receipt_fraud:
+yes_or_no:
+
+proposed_repair:
+
+minimal_commands_to_restore_state:
+
+failure_conditions:
+
+* custom_chat_ui_created_before_agui_review
+* custom_agent_runtime_created_before_ai_agents_review
+* custom_workflow_created_before_eca_review
+* custom_provider_layer_created_before_ai_review
+* custom_mcp_client_created_before_mcp_client_review
+* custom_tool_api_created_before_mcp_server_review
+* custom_content_automation_created_before_ai_automators_review
+
+success_definition:
+
+discovery_complete:
+- contrib inventoried
+- recipes inventoried
+- existing bluefly capability inventoried
+- evidence attached
+
+implementation_authorized:
+- gap proven
+- extension path exhausted
+- operator approval granted
+
+required_ai_ecosystem_inventory:
+
+layer_0_foundation:
+
+ai:
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Provider abstraction
+    - LLM integration
+    - Embeddings
+    - RAG
+    - Chat
+    - Structured AI services
+  mandatory: true
+
+layer_1_agent_runtime:
+
+ai_agents:
+  url: https://www.drupal.org/project/ai_agents
+  purpose:
+    - Agent runtime
+    - Tool calling
+    - Agent execution
+    - Agent configuration
+  mandatory: true
+ai_agents_experimental_collection:
+  url: https://www.drupal.org/project/ai_agents_experimental_collection
+  purpose:
+    - Prebuilt agents
+    - Administrative agents
+    - Configuration agents
+    - Content agents
+  mandatory: true
+ai_agents_ossa:
+  url: https://www.drupal.org/project/ai_agents_ossa
+  purpose:
+    - OSSA integration
+    - Agent manifest import
+    - Capability mapping
+    - Tool API bridge
+  mandatory: true
+
+layer_2_modeling_and_visual_design:
+
+modeler_api:
+  url: https://www.drupal.org/project/modeler_api
+  purpose:
+    - Universal visual modeling framework
+    - Decouples model owner from model editor
+    - Shared modeling infrastructure
+  mandatory: true
+ai_agents_modeler_api:
+  url: https://www.drupal.org/project/ai_agents/issues/3524652
+  purpose:
+    - AI Agent visual design integration
+    - Agent canvas editing
+  mandatory: true
+saplings_ai_agent_modeler:
+  url: https://www.drupal.org/project/ai_agents/ecosystem
+  purpose:
+    - Visual agent modeling
+  mandatory: true
+
+layer_3_workflow_and_orchestration:
+
+eca:
+  url: https://www.drupal.org/project/eca
+  purpose:
+    - Event Condition Action engine
+    - Workflow runtime
+    - Automation execution
+  mandatory: true
+eca_ui:
+  parent: eca
+  purpose:
+    - Visual workflow editing
+  mandatory: true
+orchestration:
+  url: https://www.drupal.org/project/orchestration
+  purpose:
+    - External workflow orchestration
+    - AI agent invocation
+    - Unified automation API
+    - Activepieces integration
+  mandatory: true
+eca_tools_event:
+  parent: eca
+  purpose:
+    - ECA workflows exposed as AI tools
+  mandatory: true
+
+layer_4_agent_interfaces:
+
+agui:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent UI layer
+    - Agent interaction surface
+  mandatory: true
+ai_agents_canvas_direct_edit:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - Canvas editing through agents
+  mandatory: true
+
+layer_5_mcp:
+
+mcp_server:
+  url: https://drupalmcp.io
+  purpose:
+    - Drupal as MCP server
+  mandatory: true
+mcp_tools:
+  url: https://drupalmcp.io
+  purpose:
+    - Drupal tools exposed to agents
+  mandatory: true
+mcp_client:
+  url: https://www.drupal.org/project/mcp_client
+  purpose:
+    - Consume external MCP endpoints
+  mandatory: true
+mcp_remote:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - Remote MCP integration
+  mandatory: true
+
+layer_6_content_automation:
+
+ai_automators:
+  parent: ai
+  purpose:
+    - Field automation
+    - Content enrichment
+    - Structured generation
+  mandatory: true
+paragraphs_ai:
+  url: https://www.drupal.org/project/ai_agents/ecosystem
+  purpose:
+    - AI-powered paragraph workflows
+  mandatory: true
+ai_translate_plus:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - AI translation workflows
+  mandatory: true
+
+layer_7_agent_tools:
+
+ai_agent_handler_agent:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent management agent
+  mandatory: true
+ai_agent_tool_get_ip:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Tool plugin
+  mandatory: true
+ai_agent_tool_get_sitemap:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Tool plugin
+  mandatory: true
+ai_tool_screenshot:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - Screenshot tool
+  mandatory: true
+
+evaluation_gate:
+
+before_custom_code ... required_review:
+
+https://www.drupal.org/project/ai
+https://www.drupal.org/project/tool
+https://www.drupal.org/project/ai_report
+https://www.drupal.org/project/ai_plus
+https://www.drupal.org/project/aeo_optimizer
+https://www.drupal.org/project/ai_drush_tools
+https://www.drupal.org/project/ai_spam_guard
+https://www.drupal.org/project/ai_interpolator_age
+https://www.drupal.org/project/ai_webform_guardnt
+https://www.drupal.org/project/ai_budget_control
+https://www.drupal.org/project/ai_lb
+https://www.drupal.org/project/ai_autoevals
+https://www.drupal.org/project/offline_ai
+https://www.drupal.org/project/ai_connect
+https://www.drupal.org/project/writer_ai
+https://www.drupal.org/project/ai_entity_intake
+https://www.drupal.org/project/ai_content_suggestions
+https://www.drupal.org/project/ai_document_ocr
+https://www.drupal.org/project/ai_provider_infomaniak
+https://www.drupal.org/project/ai_provider_acquia
+https://www.drupal.org/project/ai_agent_migration
+https://www.drupal.org/project/ai_log_analysis
+https://www.drupal.org/project/ai_monitoring
+https://www.drupal.org/project/ai_policy_gateway
+https://www.drupal.org/project/ai_vdb_provider_qdrant
+
+https://www.drupal.org/project/ai_chatlog
+https://www.drupal.org/project/ai_chat
+https://www.drupal.org/project/ai_chatblock
+https://www.drupal.org/project/langfuse
+https://www.drupal.org/project/ai_deepchat
+https://www.drupal.org/project/ai_checklist
+https://www.drupal.org/project/aistudio
+https://www.drupal.org/project/ai_provider_apertus
+https://www.drupal.org/project/ai_assistant_ui
+https://www.drupal.org/project/aipersona
+https://www.drupal.org/project/ai_agents
+https://www.drupal.org/project/ai_agents_test
+https://www.drupal.org/project/ai_social_posts
+https://www.drupal.org/project/ai_agents_experimental_collection
+https://www.drupal.org/project/metatag_ai_bulk_update
+https://www.drupal.org/project/markdownify
+https://www.drupal.org/project/ai_content_strategy
+https://www.drupal.org/project/ai_seo_link_advisor
+https://www.drupal.org/project/ai_metatag_generator
+https://www.drupal.org/project/analyze
+https://www.drupal.org/project/ai_media_image
+https://www.drupal.org/project/flowdrop_ai_provider
+https://www.drupal.org/project/aicontentfiller
+https://www.drupal.org/project/llms_txt
+https://www.drupal.org/project/llmstxt
+https://www.drupal.org/project/modeler_api
+https://www.drupal.org/project/ckeditor_ai_agent
+https://www.drupal.org/project/ai_agents_modeler_api
+https://www.drupal.org/project/ai_vdb_provider_postgres
+https://www.drupal.org/project/fireworksai
+https://www.drupal.org/project/eca
+https://www.drupal.org/project/eca_ui
+https://www.drupal.org/project/orchestration
+https://www.drupal.org/project/agui
+https://www.drupal.org/project/mcp_server
+https://www.drupal.org/project/mcp_tools
+https://www.drupal.org/project/mcp_client
+https://www.drupal.org/project/ai_automators
+https://www.drupal.org/project/schemadotorg
+https://www.drupal.org/project/schemata
+https://www.drupal.org/project/rest_menu_items
+https://www.drupal.org/project/graphql
+https://www.drupal.org/project/schema
+https://www.drupal.org/project/config_inspector
+https://www.drupal.org/project/votingapi
+https://www.drupal.org/project/devel_entity_updates
+https://www.drupal.org/project/entity_update
+https://www.drupal.org/project/graphql_compose
+https://www.drupal.org/project/field_group_link
+https://www.drupal.org/project/jsonapi_schema
+https://www.drupal.org/project/gtranslate
+https://www.drupal.org/project/purge_queues
+https://www.drupal.org/project/openapi_ui_swagger
+https://www.drupal.org/project/field_tools
+https://www.drupal.org/project/compiler_scss
+https://www.drupal.org/project/plugin
+https://www.drupal.org/project/rest_views
+https://www.drupal.org/project/graphql_core_schema
+https://www.drupal.org/project/type_tray
+https://www.drupal.org/project/taxonomy_machine_name
+https://www.drupal.org/project/ai_provider_deepseek
+https://www.drupal.org/project/smart_sql_idmap
+https://www.drupal.org/project/json_ld_schema
+https://www.drupal.org/project/meaofd
+https://www.drupal.org/project/ai_provider_groq
+https://www.drupal.org/project/ai_vdb_provider_milvus
+https://www.drupal.org/project/gemini_provider
+https://www.drupal.org/project/ai_provider_openai
+https://www.drupal.org/project/ai_provider_anthropic
+https://www.drupal.org/project/ai_image_alt_text
+https://www.drupal.org/project/ckeditor5_premium_features
+https://www.drupal.org/project/media_directories
+https://www.drupal.org/project/dxpr_theme_helper
+https://www.drupal.org/project/dxpr_theme
+https://www.drupal.org/project/dxpr_builder
+https://www.drupal.org/project/ai_dashboard
+https://www.drupal.org/project/moderated_content_bulk_publish
+https://www.drupal.org/project/ai_seo
+https://www.drupal.org/project/ai_provider_litellm
+https://www.drupal.org/project/editoria11y
+https://www.drupal.org/project/ai_provider_ollama
+https://www.drupal.org/project/ai_vdb_provider_pinecone
+https://www.drupal.org/project/custom_field
+https://www.drupal.org/project/metatag_ai
+
+
+Before building custom, and only if a contributing module can not provide the functions you need, use the following
+
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_communication /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_provider_apple /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/altcha /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/api_normalization /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/cedar_policy /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/dita_ccms /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/duadp /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/governed_memory /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/skills_browser
+
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_api /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_bootstrap_authority /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_marketplace /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_registry_consumer /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_workflow_engine /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agentic_canvas_blocks /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agentic_workflows /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_blu_ops /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_claude /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_crewai /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_cursor /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_huggingface /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_kagent /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_tunnel /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_marketplace /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_provider_langchain /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_provider_routing_eca /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/alternative_services /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/apidog_integration /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/blu-fleet /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/charts_ai_analytics /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/code_executor /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/dragonfly_client /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/drupal_patch_framework /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/external_migration /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/kb_cache /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/layout_system_converter /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/mcp_gateway /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/recipe_onboarding /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/source_connector /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_agui /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_client /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_dashboard /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/contractplane_client /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agentdash_platform /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_marketplace /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_orchestra /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/blockchain_manager /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/_quarantine /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/blu_fleet
+
+
+failure:
+category: CONTRIBUTED_CAPABILITY_BYPASS
+
+---
+
+STOP TALKING AND FOLLOW THAT
+
+---
+
+Correct. The sentence should be:
+
+```text
+kb_cache should be built off Drupal contrib ai_context first, then Drupal AI / AI Agents / ECA / MCP where those provide the extension point, and only then Bluefly-owned governance modules.
+```
+
+The corrected authority stack:
+
+```yaml
+KB_CACHE_AUTHORITY_STACK:
+  layer_0_context_storage:
+    module: ai_context
+    role:
+      - primary Drupal-native context item entity surface
+      - context admin/list/form/display surface
+      - context curation base
+      - context item storage exposed through Drupal APIs
+    rule:
+      - kb_cache must not replace ai_context
+      - kb_cache must extend ai_context through Drupal fields/config/services/hooks/events/routes
+      - custom memory entities are forbidden unless ai_context gap is proven
+
+  layer_1_ai_foundation:
+    modules:
+      - ai
+      - ai_search
+      - ai_automators
+    role:
+      - provider abstraction
+      - embeddings/search/RAG foundation
+      - content automation
+      - structured AI services
+
+  layer_2_agent_runtime:
+    modules:
+      - ai_agents
+      - ai_agents_ossa
+      - ai_agents_experimental_collection
+      - agui
+    role:
+      - agent runtime
+      - tool calling
+      - OSSA projection/import
+      - agent UI/conversation surface
+
+  layer_3_workflow_orchestration:
+    modules:
+      - eca
+      - eca_ui
+      - modeler_api
+      - orchestration
+      - flowdrop
+    role:
+      - event-condition-action workflows
+      - visual modeling
+      - automation orchestration
+    rule:
+      - kb_cache must not invent workflow engines where ECA/modeler/orchestration can drive the behavior
+
+  layer_4_mcp_tooling:
+    modules:
+      - mcp
+      - mcp_server
+      - mcp_tools
+      - mcp_client
+      - mcp_remote
+    role:
+      - expose/query/curate context through MCP tools
+      - connect Drupal to external MCP servers
+    rule:
+      - custom MCP endpoints are forbidden until MCP contrib extension path is proven insufficient
+
+  layer_5_bluefly_custom_contrib:
+    modules:
+      - governed_memory
+      - api_normalization
+      - cedar_policy
+      - duadp
+      - skills_browser
+      - ai_agents_ossa
+    role:
+      - reusable Bluefly-owned extension layer
+      - policy/governance/API normalization/protocol integration
+
+  layer_6_bluefly_private_owner:
+    modules:
+      - kb_cache
+      - kb_cache_chain
+      - contractplane_client
+      - mcp_gateway
+      - source_connector
+      - ai_agents_agui
+    role:
+      - site/product-specific governance extensions
+      - receipts/BOM/retraction/policy bridge
+      - must consume contrib surfaces, not replace them
+```
+
+Updated directive:
+
+```text
+KB_CACHE_BUILD_RULE
+
+kb_cache is not the memory platform by itself.
+
+kb_cache must be a governance/cache/retrieval extension over:
+
+1. ai_context
+   - context item entity/storage
+   - context item admin UI
+   - context fields
+   - context curation base
+   - context JSON:API / Entity API exposure
+
+2. Drupal AI
+   - provider abstraction
+   - embeddings
+   - AI services
+   - automation primitives
+
+3. AI Agents / AGUI
+   - agent runtime
+   - agent UI
+   - tool execution surface
+
+4. ECA / modeler_api / orchestration
+   - workflow and automation layer
+
+5. MCP contrib
+   - tool exposure
+   - agent query/curation interface
+
+6. Bluefly custom-contrib
+   - governed_memory
+   - api_normalization
+   - cedar_policy
+   - duadp
+
+7. Bluefly private modules
+   - kb_cache_chain only where governance/retraction/BOM/signing is not already provided by contrib/config
+```
+
+For the current API/query/curate work, this reframes the correction:
+
+```yaml
+CURRENT_REPAIR:
+  problem:
+    kb_cache_chain added/extended API behavior without first making ai_context the explicit base authority
+
+  corrected_design:
+    query:
+      base: ai_context entity query / JSON:API / Views where possible
+      extension: kb_cache_chain adds governance filters only when ai_context cannot express them
+
+    curate:
+      base: ai_context entity edit/form/display/access model
+      extension: kb_cache_chain adds governed reason/actor/retraction workflow only as a policy wrapper
+
+    retract:
+      base: ai_context item entity + Drupal Field API
+      extension: kb_cache_chain ProvenanceRetractionService changes ai_context fields:
+        - field_chain_status
+        - field_chain_trust_tier
+        - field_kb_parent_memory
+        - receipt/provenance fields
+
+    mcp:
+      base: drupal/mcp or mcp_server/mcp_tools
+      extension: expose ai_context query/curate/retract as MCP tools
+      forbidden: private ad hoc MCP API before contrib MCP review
+```
+
+Agent instruction:
+
+```text
+STOP treating kb_cache as the base memory system.
+
+Reframe immediately:
+
+ai_context is the base context/memory entity system.
+kb_cache is a Bluefly governance extension over ai_context.
+
+Before continuing any kb_cache work, produce an ai_context inventory:
+
+- module enabled?
+- entity type(s)
+- bundles
+- fields
+- admin routes
+- Views/displays
+- permissions
+- JSON:API exposure
+- existing forms/list builders
+- extension points
+- current kb_cache fields attached to ai_context
+
+Then classify every kb_cache feature as one of:
+
+- ai_context_config_only
+- ai_context_field_extension
+- ai_context_view/display_extension
+- ai_context_access_wrapper
+- kb_cache_governance_extension
+- duplicate_should_remove
+
+No custom code may continue until this inventory is complete.
+
+If missing:
+blocked_by_specific_authority:
+  CONTRIBUTED_CAPABILITY_BYPASS
+  missing_ai_context_inventory
+```
+
+completed.
+
+---
+
+Good. That clears the required gate.
+The important correction is now explicit:
+
+```yaml
+BASE_CONTEXT_AUTHORITY:
+  ai_context:
+    package: drupal/ai_context
+    project_name: Context Control Center
+    installed_version: 1.0.0-beta2
+    owns:
+      - ai_context_item
+      - ai_context_item_type
+      - ai_context_usage
+      - /admin/ai/context/items
+      - context item CRUD
+      - context bundles
+      - context fields/displays/forms
+      - context permissions
+      - JSON:API exposure through Drupal Entity/Field APIs
+```
+
+Drupal’s own JSON:API docs matter here because they confirm the right pattern: JSON:API is centered on Drupal entity types and bundles, with each bundle receiving its own URL path; the JSON:API module is tightly coupled to Drupal Entity API, Field API, caching, authentication, and authorization. That means `ai_context_item.agent_memory` is already the correct API substrate, not something `kb_cache_chain` should replace.  
+The current architecture is now valid:
+
+```yaml
+VALIDATED_KB_CACHE_POSITION:
+  base:
+    ai_context:
+      role: Drupal-native context entity system
+
+  extension:
+    kb_cache:
+      role: storage/cache/governance attachment layer over ai_context
+
+    kb_cache_chain:
+      role:
+        - provenance fields
+        - content hash stamping
+        - poison detection
+        - trust/status/classification governance
+        - retraction cascade
+        - signed BOM
+        - MCP tool plugin through contrib MCP
+        - governed API wrapper where JSON:API/Views are insufficient
+
+  not_allowed:
+    - parallel context entity
+    - replacement memory store
+    - duplicate admin CRUD UI
+    - raw custom API where JSON:API/View can serve
+    - custom MCP API before contrib MCP path
+```
+
+MCP is also correctly framed now. Drupal MCP Server says it supports both configuration-driven and static exposure of Drupal capabilities to AI systems, including STDIO and HTTP transports, and Tool API plugins can become MCP tools through configuration. So `kb_cache_chain` using an MCP plugin base is compliant; building a private MCP layer before reviewing contrib MCP would be a bypass.  
+Now send this next instruction:
+
+```text
+CONTINUE_KB_CACHE_ON_AI_CONTEXT_BASE
+
+Gate passed:
+  AI_CONTEXT_INVENTORY_KB_CACHE_AUTHORITY_001 completed
+
+Locked authority:
+  ai_context is Layer 0
+  kb_cache/kb_cache_chain are governance extensions over ai_context
+  context-cli is the CLI client for ai_context + governed ContextControl APIs
+
+Proceed only with cleanup/reconciliation that makes this architecture stricter.
+
+Next work:
+  1. Remove or demote overlapping custom query surfaces if JSON:API/Views already cover them.
+  2. Keep kb_cache_chain endpoints only where they add governance:
+       - inspect
+       - scan
+       - retract
+       - bom
+       - curate with reason/actor/re-screen
+       - status
+  3. Reframe GET /memory/items:
+       preferred base: JSON:API /jsonapi/ai_context_item/agent_memory
+       allowed wrapper only if it adds governance filters not available through JSON:API/Views
+  4. Reframe /context-control/proof:
+       preferred base: View/list/display over ai_context_item
+       allowed custom route only if it renders signed proof or cross-service verification not available through Views
+  5. Reframe curate:
+       base: ai_context entity edit/access/form model
+       allowed wrapper: governed reason/actor/re-screen/retract transition only
+
+Required proof:
+  - show JSON:API route for ai_context_item.agent_memory
+  - show existing Views/feed route if present
+  - show which custom endpoints remain because they add governance
+  - show which endpoints are duplicate candidates
+  - no removals unless operator-approved
+
+Forbidden:
+  - no new memory entity
+  - no new context admin UI
+  - no private MCP substitute
+  - no bypass of ai_context
+  - no new custom code before duplicate-surface classification
+
+End state:
+  completed:
+    ai_context is documented as base
+    kb_cache_chain duplicate surfaces classified
+    governed-only surfaces retained
+    cleanup candidates listed, not removed
+
+  or:
+
+  blocked_by_specific_authority:
+    exact gate
+```
+
+Current status:
+
+```text
+completed:
+  ai_context inventory gate cleared
+  kb_cache_chain correctly classified as governance extension over ai_context
+
+executing:
+  classify duplicate custom surfaces against JSON:API / Views / MCP contrib
+```
+
+---
+
+Corrected.
+Do not enable `governed_memory`. Do not keep it as a separate module. Do not create a new module.
+The instruction is:
+
+```text
+MERGE GOVERNED_MEMORY INTO THE EXISTING OWNER, THEN REMOVE IT.
+```
+
+The existing owner is:
+
+```text
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/kb_cache/modules/kb_cache_chain
+```
+
+The source to merge and remove is:
+
+```text
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/governed_memory
+```
+
+Use this packet:
+
+```text
+MERGE_GOVERNED_MEMORY_INTO_KB_CACHE_CHAIN_AND_REMOVE_SOURCE
+
+Decision:
+  governed_memory is not a runtime module.
+  governed_memory is not enabled.
+  governed_memory is not symlinked into Drupal.
+  governed_memory is source material to be merged into the existing kb_cache_chain owner.
+
+Source:
+  /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/governed_memory
+
+Target:
+  /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/kb_cache/modules/kb_cache_chain
+
+Base:
+  ai_context remains the Drupal contrib context entity/storage/admin/API surface.
+
+Owner:
+  kb_cache_chain remains the existing implementation owner for this packet.
+
+Capability name:
+  Context BOM remains a capability/product term inside kb_cache_chain.
+  It is not a new module.
+
+Forbidden:
+  - do not create context_bom module
+  - do not create ai_context_governance module
+  - do not enable governed_memory
+  - do not symlink governed_memory
+  - do not leave both engines active
+  - do not patch ai_context contrib
+  - do not create a parallel memory entity
+  - do not create a new REST/tool module
+  - do not rename module machine names in this packet
+
+Required first output:
+  merge_map:
+    governed_memory_class:
+      target_kb_cache_chain_class:
+      action: merge | replace | discard | test_only
+      reason:
+
+Then execute:
+  1. Move only the useful governed_memory engine logic into kb_cache_chain.
+  2. Reconcile with existing kb_cache_chain classes.
+  3. Keep one implementation only.
+  4. Preserve ai_context as the storage/entity base.
+  5. Preserve Context BOM as a capability inside kb_cache_chain.
+  6. Remove governed_memory source after tests/proof.
+```
+
+What the merge should mean:
+
+```yaml
+MERGE_INTENT:
+  PoisonDetector:
+    source: governed_memory
+    target: kb_cache_chain detector implementation
+    result: one detector only
+
+  MemoryProvenanceGraph:
+    source: governed_memory
+    target: kb_cache_chain retraction/provenance service
+    result: one graph/retraction implementation only
+
+  ReceiptChain:
+    source: governed_memory
+    target: kb_cache_chain receipt/BOM verification path
+    result: one receipt chain only
+
+  GovernedMemoryService:
+    source: governed_memory
+    target: kb_cache_chain orchestration/service layer
+    result: one service API over ai_context_item only
+
+  Context_BOM:
+    source: existing kb_cache_chain capability
+    target: stays inside kb_cache_chain
+    result: signed included/excluded ai_context_item BOM
+```
+
+Preserve these boundaries:
+
+```yaml
+BOUNDARIES:
+  ai_context:
+    owns:
+      - ai_context_item
+      - ai_context_item_type
+      - ai_context_usage
+      - admin CRUD
+      - Field UI
+      - JSON:API entity exposure
+
+  kb_cache_chain:
+    owns_after_merge:
+      - merged governance engine
+      - ai_context adapter
+      - verdict persistence
+      - Context BOM capability
+      - retraction/cascade/trust/status proof
+
+  JSONAPI_Views:
+    own:
+      - generic read/list/query surfaces
+
+  ToolAPI_MCP:
+    own:
+      - agent-facing executable actions where enabled
+
+  context-cli:
+    owns:
+      - CLI interaction with ai_context / Context BOM / governed curation APIs
+```
+
+Execution order:
+
+```text
+EXECUTION_ORDER
+
+1. Read-only merge map.
+   Compare governed_memory classes against kb_cache_chain classes.
+
+2. Patch in place.
+   Merge useful governed_memory code into kb_cache_chain namespace.
+   Do not enable governed_memory.
+
+3. Delete duplicate implementation paths.
+   Keep one detector.
+   Keep one provenance graph.
+   Keep one receipt path.
+   Keep one BOM assembly/verify path.
+
+4. Remove source module only after proof:
+   /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/governed_memory
+
+5. Verify:
+   - ddev drush cr
+   - Unit tests green
+   - Kernel tests green
+   - live poison → retract → descendant untrusted → BOM excluded/admitted → signature verify proof green
+   - grep: no remaining active references to governed_memory
+   - Drupal enabled modules do not include governed_memory
+
+6. Receipt:
+   update/create authority receipt:
+     governed_memory:
+       status: merged_removed
+       source_removed: true
+       merged_into: kb_cache_chain
+```
+
+The Drupal reason for not “just renaming” or “just enabling” is straightforward: Drupal identifies modules through their `.info.yml`, services, routes, permissions, config dependencies, and enabled-module state; blindly adding/enabling another module preserves duplicate ownership instead of removing it. Drupal’s own module docs describe `.info.yml` as the required project metadata file Drupal uses to recognize modules, and routing is defined per module through `MODULE.routing.yml`.  
+Final instruction:
+
+```text
+Do not make a new module.
+Do not enable governed_memory.
+Merge governed_memory into kb_cache_chain.
+Remove governed_memory after proof.
+Keep ai_context as base.
+Keep Context BOM as capability name only.
+```
+
+executing.
+
+---
+
+STOP.. WE HAVE 2 OTHER AGENTS WORKING ON THIS>. YOU WORK ON /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa and remvoeing ai slop and consiolidating 
+
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/agent_bootstrap_authority /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agent_ossa_ui_components /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_dashboard /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_dashboard_agents /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_accessibility /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_api_normalization /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_canvas /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_chat /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_context /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_eca /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_flowdrop /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_modeler /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_orchestration /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_platform /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_sandbox /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_token_efficiency /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_ossa_wizard /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/ai_agents_tunnel /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/.gitignore /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa/modules/README.txt
+
+
+
+PROOF BASED AUDIT WITH RECIEPE AT THE END.
+
+---
+
+YOU NEED TO GO DEEPER AND LOOK AT THIS AND SHOE ME AN EVALUATION FOR THE ABOVE, BUT ALSO REBUILDING FOR CONTRIB FIRST ARCHITECTURE DRUPAL AI CONTRIB FIRST DIRECTIVE
+
+DRUPAL_AI_CONTRIB_AUTHORITY_MAP_001
+
+contract:
+id: DRUPAL_AI_CONTRIB_AUTHORITY_MAP_001
+status: active
+authority: Oracle
+enforcement: mandatory
+
+purpose:
+Before creating any AI-related custom implementation, agents must inventory,
+evaluate, and document existing Drupal AI ecosystem capabilities.
+
+decision_order:
+
+* existing_contrib_module
+* existing_module_configuration
+* existing_recipe
+* existing_bluefly_module
+* existing_extension_point
+* custom_code_with_operator_approval
+
+DRUPAL_AI_CONTRIB_GATE_NOW
+
+Before touching custom Drupal AI code, perform this inventory in order:
+
+1. Drupal AI foundation
+   Review:
+     - drupal/ai
+     - drupal/ai_context
+     - ai providers
+     - ai_automators
+     - ai_search
+     - ai_chat / AGUI / AI UI modules where relevant
+
+2. Drupal agent runtime
+   Review:
+     - ai_agents
+     - ai_agents_experimental_collection
+     - ai_agents_ossa
+     - existing AI agent tool plugins
+
+3. Workflow / orchestration
+   Review:
+     - eca
+     - eca_ui
+     - modeler_api
+     - bpmn_io
+     - flowdrop
+     - orchestration
+   Rule:
+     custom workflow engine is forbidden until ECA/modeler/orchestration gap is proven.
+
+4. MCP
+   Review:
+     - mcp_client
+     - mcp_server
+     - mcp_tools
+     - mcp_remote
+   Rule:
+     custom MCP client/server/tool API is forbidden until MCP contrib gap is proven.
+
+5. Existing Bluefly CUSTOM-CONTRIB
+   Review these before PRIVATE/custom work:
+     - ai_agents_communication
+     - ai_provider_apple
+     - ai_agents_ossa
+     - api_normalization
+     - cedar_policy
+     - duadp
+     - governed_memory
+     - skills_browser
+
+6. Existing Bluefly PRIVATE owner modules
+   Review for correct ownership before adding code:
+     - kb_cache
+     - contractplane_client
+     - ai_agents_agui
+     - ai_agents_client
+     - agentdash_platform
+     - mcp_gateway
+     - source_connector
+     - agent_api
+     - agent_registry_consumer
+     - ai_agentic_workflows
+     - ai_provider_langchain
+     - code_executor
+     - dragonfly_client
+
+7. Extension point check
+   Before custom PHP, prove no existing extension point fits:
+     - Drupal plugin
+     - Drupal service
+     - event subscriber
+     - route/controller
+     - render array
+     - field formatter/widget
+     - Views plugin
+     - JSON:API/resource
+     - ECA event/condition/action plugin
+     - Tool API plugin
+     - MCP tool config
+     - AI provider/tool/agent plugin
+
+8. Violation report
+   If custom work is still proposed, emit:
+     id: VIOLATION_[timestamp]
+     implementation_target:
+     contrib_inventory_completed: yes
+     modules_evaluated:
+     existing_capability_found:
+     gap_proven:
+     owner_module:
+     extension_point:
+     custom_code_required:
+     operator_approval:
+     proposed_repair:
+     minimal_commands_to_restore_state:
+
+
+required_inventory:
+
+foundation:
+
+ai:
+  name: AI (Artificial Intelligence)
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Core AI abstraction layer
+    - Provider abstraction
+    - LLM integration
+    - Embeddings
+    - Chat
+    - Function calling
+    - Content generation
+    - RAG foundation
+  authority:
+    - First module evaluated for any AI work
+    - Preferred provider abstraction layer
+  evidence:
+    - Drupal AI is the core foundation for AI integration in Drupal
+  source:
+    - https://www.drupal.org/project/ai
+ai_agents:
+  name: AI Agents
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai_agents
+  purpose:
+    - Agent orchestration
+    - Tool calling
+    - Configuration agents
+    - Content agents
+    - Text-to-action agents
+  authority:
+    - First module evaluated for agent implementations
+  evidence:
+    - Framework for creating agents that manipulate Drupal content and configuration
+  source:
+    - https://www.drupal.org/project/ai_agents
+agui:
+  name: Agent Experience Interface (AGUI)
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent user interfaces
+    - Agent interaction surfaces
+    - Agent conversations
+  authority:
+    - Preferred UI layer for Drupal agent interactions
+  source:
+    - https://www.drupal.org/project/ai/ecosystem
+ai_automators:
+  name: AI Automators
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Field generation
+    - Content enrichment
+    - Structured automation
+    - Editorial workflows
+  authority:
+    - Evaluate before creating custom content-generation code
+  source:
+    - https://www.drupal.org/project/ai
+ai_search:
+  name: AI Search
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Semantic search
+    - Embedding retrieval
+    - RAG search workflows
+  authority:
+    - Evaluate before custom vector-search implementations
+  source:
+    - https://www.drupal.org/project/ai
+ai_ecosystem:
+  name: AI Ecosystem Recipe
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai_ecosystem
+  purpose:
+    - Recipe-based installation
+    - AI ecosystem bootstrap
+    - Provider onboarding
+  authority:
+    - Evaluate before manually assembling AI stacks
+  source:
+    - https://www.drupal.org/project/ai_ecosystem
+
+agent_runtime:
+
+ai_agents_experimental_collection:
+  name: AI Agents Experimental Collection
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai_agents_experimental_collection
+  purpose:
+    - Prebuilt Drupal management agents
+    - Site-building agents
+    - Configuration agents
+    - Governance agents
+  capabilities:
+    - Content Type Manager
+    - Field Manager
+    - Views Manager
+    - Module Manager
+    - Security Reviewer
+    - Search API Manager
+    - JSON:API Manager
+    - ECA Manager
+    - Canvas Page Manager
+    - User Manager
+    - Translation Manager
+    - System Manager
+  authority:
+    - Inventory before creating administrative agents
+  source:
+    - https://www.drupal.org/project/ai_agents_experimental_collection
+ai_agents_debugger:
+  name: AI Agents Debugger
+  owner: Drupal AI Initiative
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent debugging
+    - Agent tracing
+    - Agent inspection
+  authority:
+    - Evaluate before building custom debugging interfaces
+  source:
+    - https://www.drupal.org/project/ai/ecosystem
+
+workflow:
+
+eca:
+  name: ECA
+  owner: Drupal Community
+  url: https://www.drupal.org/project/eca
+  purpose:
+    - Event Condition Action workflows
+    - No-code orchestration
+    - Automation
+  authority:
+    - Evaluate before custom workflow engines
+  source:
+    - Drupal community standard workflow system
+
+mcp:
+
+mcp_client:
+  name: MCP Client
+  owner: Drupal Community
+  url: https://www.drupal.org/project/mcp_client
+  purpose:
+    - Connect Drupal to MCP servers
+    - Expose MCP tools to AI modules
+    - External tool integration
+  authority:
+    - Evaluate before custom MCP client implementations
+  source:
+    - https://www.drupal.org/project/mcp_client
+mcp_server:
+  name: MCP Server
+  owner: Drupal MCP Community
+  url: https://drupalmcp.io
+  purpose:
+    - Drupal as MCP server
+    - Tool exposure
+    - Agent interoperability
+  authority:
+    - Evaluate before creating custom tool APIs
+  source:
+    - https://drupalmcp.io
+
+mandatory_violation_report:
+
+id: VIOLATION_[TIMESTAMP]
+
+implementation_target:
+
+contrib_inventory_completed:
+yes_or_no:
+
+modules_evaluated:
+- ai
+- ai_agents
+- agui
+- ai_automators
+- ai_search
+- ai_ecosystem
+- ai_agents_experimental_collection
+- eca
+- mcp_client
+- mcp_server
+
+evidence_links:
+- https://www.drupal.org/project/ai
+- https://www.drupal.org/project/ai_agents
+- https://www.drupal.org/project/ai/ecosystem
+- https://www.drupal.org/project/ai_agents_experimental_collection
+- https://www.drupal.org/project/ai_ecosystem
+- https://www.drupal.org/project/mcp_client
+- https://drupalmcp.io
+
+existing_capability_found:
+
+unauthorized_path:
+yes_or_no:
+
+improvisation:
+yes_or_no:
+
+receipt_fraud:
+yes_or_no:
+
+proposed_repair:
+
+minimal_commands_to_restore_state:
+
+failure_conditions:
+
+* custom_chat_ui_created_before_agui_review
+* custom_agent_runtime_created_before_ai_agents_review
+* custom_workflow_created_before_eca_review
+* custom_provider_layer_created_before_ai_review
+* custom_mcp_client_created_before_mcp_client_review
+* custom_tool_api_created_before_mcp_server_review
+* custom_content_automation_created_before_ai_automators_review
+
+success_definition:
+
+discovery_complete:
+- contrib inventoried
+- recipes inventoried
+- existing bluefly capability inventoried
+- evidence attached
+
+implementation_authorized:
+- gap proven
+- extension path exhausted
+- operator approval granted
+
+required_ai_ecosystem_inventory:
+
+layer_0_foundation:
+
+ai:
+  url: https://www.drupal.org/project/ai
+  purpose:
+    - Provider abstraction
+    - LLM integration
+    - Embeddings
+    - RAG
+    - Chat
+    - Structured AI services
+  mandatory: true
+
+layer_1_agent_runtime:
+
+ai_agents:
+  url: https://www.drupal.org/project/ai_agents
+  purpose:
+    - Agent runtime
+    - Tool calling
+    - Agent execution
+    - Agent configuration
+  mandatory: true
+ai_agents_experimental_collection:
+  url: https://www.drupal.org/project/ai_agents_experimental_collection
+  purpose:
+    - Prebuilt agents
+    - Administrative agents
+    - Configuration agents
+    - Content agents
+  mandatory: true
+ai_agents_ossa:
+  url: https://www.drupal.org/project/ai_agents_ossa
+  purpose:
+    - OSSA integration
+    - Agent manifest import
+    - Capability mapping
+    - Tool API bridge
+  mandatory: true
+
+layer_2_modeling_and_visual_design:
+
+modeler_api:
+  url: https://www.drupal.org/project/modeler_api
+  purpose:
+    - Universal visual modeling framework
+    - Decouples model owner from model editor
+    - Shared modeling infrastructure
+  mandatory: true
+ai_agents_modeler_api:
+  url: https://www.drupal.org/project/ai_agents/issues/3524652
+  purpose:
+    - AI Agent visual design integration
+    - Agent canvas editing
+  mandatory: true
+saplings_ai_agent_modeler:
+  url: https://www.drupal.org/project/ai_agents/ecosystem
+  purpose:
+    - Visual agent modeling
+  mandatory: true
+
+layer_3_workflow_and_orchestration:
+
+eca:
+  url: https://www.drupal.org/project/eca
+  purpose:
+    - Event Condition Action engine
+    - Workflow runtime
+    - Automation execution
+  mandatory: true
+eca_ui:
+  parent: eca
+  purpose:
+    - Visual workflow editing
+  mandatory: true
+orchestration:
+  url: https://www.drupal.org/project/orchestration
+  purpose:
+    - External workflow orchestration
+    - AI agent invocation
+    - Unified automation API
+    - Activepieces integration
+  mandatory: true
+eca_tools_event:
+  parent: eca
+  purpose:
+    - ECA workflows exposed as AI tools
+  mandatory: true
+
+layer_4_agent_interfaces:
+
+agui:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent UI layer
+    - Agent interaction surface
+  mandatory: true
+ai_agents_canvas_direct_edit:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - Canvas editing through agents
+  mandatory: true
+
+layer_5_mcp:
+
+mcp_server:
+  url: https://drupalmcp.io
+  purpose:
+    - Drupal as MCP server
+  mandatory: true
+mcp_tools:
+  url: https://drupalmcp.io
+  purpose:
+    - Drupal tools exposed to agents
+  mandatory: true
+mcp_client:
+  url: https://www.drupal.org/project/mcp_client
+  purpose:
+    - Consume external MCP endpoints
+  mandatory: true
+mcp_remote:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - Remote MCP integration
+  mandatory: true
+
+layer_6_content_automation:
+
+ai_automators:
+  parent: ai
+  purpose:
+    - Field automation
+    - Content enrichment
+    - Structured generation
+  mandatory: true
+paragraphs_ai:
+  url: https://www.drupal.org/project/ai_agents/ecosystem
+  purpose:
+    - AI-powered paragraph workflows
+  mandatory: true
+ai_translate_plus:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - AI translation workflows
+  mandatory: true
+
+layer_7_agent_tools:
+
+ai_agent_handler_agent:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Agent management agent
+  mandatory: true
+ai_agent_tool_get_ip:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Tool plugin
+  mandatory: true
+ai_agent_tool_get_sitemap:
+  url: https://www.drupal.org/project/ai/ecosystem
+  purpose:
+    - Tool plugin
+  mandatory: true
+ai_tool_screenshot:
+  url: https://www.drupal.org/project/ai_initiative/ecosystem
+  purpose:
+    - Screenshot tool
+  mandatory: true
+
+evaluation_gate:
+
+before_custom_code ... required_review:
+
+https://www.drupal.org/project/ai
+https://www.drupal.org/project/tool
+https://www.drupal.org/project/ai_report
+https://www.drupal.org/project/ai_plus
+https://www.drupal.org/project/aeo_optimizer
+https://www.drupal.org/project/ai_drush_tools
+https://www.drupal.org/project/ai_spam_guard
+https://www.drupal.org/project/ai_interpolator_age
+https://www.drupal.org/project/ai_webform_guardnt
+https://www.drupal.org/project/ai_budget_control
+https://www.drupal.org/project/ai_lb
+https://www.drupal.org/project/ai_autoevals
+https://www.drupal.org/project/offline_ai
+https://www.drupal.org/project/ai_connect
+https://www.drupal.org/project/writer_ai
+https://www.drupal.org/project/ai_entity_intake
+https://www.drupal.org/project/ai_content_suggestions
+https://www.drupal.org/project/ai_document_ocr
+https://www.drupal.org/project/ai_provider_infomaniak
+https://www.drupal.org/project/ai_provider_acquia
+https://www.drupal.org/project/ai_agent_migration
+https://www.drupal.org/project/ai_log_analysis
+https://www.drupal.org/project/ai_monitoring
+https://www.drupal.org/project/ai_policy_gateway
+https://www.drupal.org/project/ai_vdb_provider_qdrant
+
+https://www.drupal.org/project/ai_chatlog
+https://www.drupal.org/project/ai_chat
+https://www.drupal.org/project/ai_chatblock
+https://www.drupal.org/project/langfuse
+https://www.drupal.org/project/ai_deepchat
+https://www.drupal.org/project/ai_checklist
+https://www.drupal.org/project/aistudio
+https://www.drupal.org/project/ai_provider_apertus
+https://www.drupal.org/project/ai_assistant_ui
+https://www.drupal.org/project/aipersona
+https://www.drupal.org/project/ai_agents
+https://www.drupal.org/project/ai_agents_test
+https://www.drupal.org/project/ai_social_posts
+https://www.drupal.org/project/ai_agents_experimental_collection
+https://www.drupal.org/project/metatag_ai_bulk_update
+https://www.drupal.org/project/markdownify
+https://www.drupal.org/project/ai_content_strategy
+https://www.drupal.org/project/ai_seo_link_advisor
+https://www.drupal.org/project/ai_metatag_generator
+https://www.drupal.org/project/analyze
+https://www.drupal.org/project/ai_media_image
+https://www.drupal.org/project/flowdrop_ai_provider
+https://www.drupal.org/project/aicontentfiller
+https://www.drupal.org/project/llms_txt
+https://www.drupal.org/project/llmstxt
+https://www.drupal.org/project/modeler_api
+https://www.drupal.org/project/ckeditor_ai_agent
+https://www.drupal.org/project/ai_agents_modeler_api
+https://www.drupal.org/project/ai_vdb_provider_postgres
+https://www.drupal.org/project/fireworksai
+https://www.drupal.org/project/eca
+https://www.drupal.org/project/eca_ui
+https://www.drupal.org/project/orchestration
+https://www.drupal.org/project/agui
+https://www.drupal.org/project/mcp_server
+https://www.drupal.org/project/mcp_tools
+https://www.drupal.org/project/mcp_client
+https://www.drupal.org/project/ai_automators
+https://www.drupal.org/project/schemadotorg
+https://www.drupal.org/project/schemata
+https://www.drupal.org/project/rest_menu_items
+https://www.drupal.org/project/graphql
+https://www.drupal.org/project/schema
+https://www.drupal.org/project/config_inspector
+https://www.drupal.org/project/votingapi
+https://www.drupal.org/project/devel_entity_updates
+https://www.drupal.org/project/entity_update
+https://www.drupal.org/project/graphql_compose
+https://www.drupal.org/project/field_group_link
+https://www.drupal.org/project/jsonapi_schema
+https://www.drupal.org/project/gtranslate
+https://www.drupal.org/project/purge_queues
+https://www.drupal.org/project/openapi_ui_swagger
+https://www.drupal.org/project/field_tools
+https://www.drupal.org/project/compiler_scss
+https://www.drupal.org/project/plugin
+https://www.drupal.org/project/rest_views
+https://www.drupal.org/project/graphql_core_schema
+https://www.drupal.org/project/type_tray
+https://www.drupal.org/project/taxonomy_machine_name
+https://www.drupal.org/project/ai_provider_deepseek
+https://www.drupal.org/project/smart_sql_idmap
+https://www.drupal.org/project/json_ld_schema
+https://www.drupal.org/project/meaofd
+https://www.drupal.org/project/ai_provider_groq
+https://www.drupal.org/project/ai_vdb_provider_milvus
+https://www.drupal.org/project/gemini_provider
+https://www.drupal.org/project/ai_provider_openai
+https://www.drupal.org/project/ai_provider_anthropic
+https://www.drupal.org/project/ai_image_alt_text
+https://www.drupal.org/project/ckeditor5_premium_features
+https://www.drupal.org/project/media_directories
+https://www.drupal.org/project/dxpr_theme_helper
+https://www.drupal.org/project/dxpr_theme
+https://www.drupal.org/project/dxpr_builder
+https://www.drupal.org/project/ai_dashboard
+https://www.drupal.org/project/moderated_content_bulk_publish
+https://www.drupal.org/project/ai_seo
+https://www.drupal.org/project/ai_provider_litellm
+https://www.drupal.org/project/editoria11y
+https://www.drupal.org/project/ai_provider_ollama
+https://www.drupal.org/project/ai_vdb_provider_pinecone
+https://www.drupal.org/project/custom_field
+https://www.drupal.org/project/metatag_ai
+
+
+Before building custom, and only if a contributing module can not provide the functions you need, use the following
+
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_communication /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_provider_apple /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/ai_agents_ossa /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/altcha /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/api_normalization /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/cedar_policy /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/dita_ccms /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/duadp /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/governed_memory /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/CUSTOM-CONTRIB/skills_browser
+
+/Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_api /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_bootstrap_authority /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_marketplace /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_registry_consumer /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agent_workflow_engine /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agentic_canvas_blocks /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agentic_workflows /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_blu_ops /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_claude /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_crewai /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_cursor /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_huggingface /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_kagent /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_tunnel /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_marketplace /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_provider_langchain /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_provider_routing_eca /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/alternative_services /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/apidog_integration /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/blu-fleet /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/charts_ai_analytics /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/code_executor /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/dragonfly_client /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/drupal_patch_framework /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/external_migration /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/kb_cache /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/layout_system_converter /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/mcp_gateway /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/recipe_onboarding /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/source_connector /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_agui /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_client /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_dashboard /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/contractplane_client /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/agentdash_platform /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_marketplace /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/ai_agents_orchestra /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/blockchain_manager /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/_quarantine /Users/flux423/Sites/blueflyio/cloned-for-today/_DRUPAL/PRIVATE/blu_fleet
+
+
+failure:
+category: CONTRIBUTED_CAPABILITY_BYPASS
+
+---
+
+https://www.drupal.org/project/ai
+https://www.drupal.org/project/tool
+https://www.drupal.org/project/ai_report
+https://www.drupal.org/project/ai_plus
+https://www.drupal.org/project/aeo_optimizer
+https://www.drupal.org/project/ai_drush_tools
+https://www.drupal.org/project/ai_spam_guard
+https://www.drupal.org/project/ai_interpolator_age
+https://www.drupal.org/project/ai_webform_guardnt
+https://www.drupal.org/project/ai_budget_control
+https://www.drupal.org/project/ai_lb
+https://www.drupal.org/project/ai_autoevals
+https://www.drupal.org/project/offline_ai
+https://www.drupal.org/project/ai_connect
+https://www.drupal.org/project/writer_ai
+https://www.drupal.org/project/ai_entity_intake
+https://www.drupal.org/project/ai_content_suggestions
+https://www.drupal.org/project/ai_document_ocr
+https://www.drupal.org/project/ai_provider_infomaniak
+https://www.drupal.org/project/ai_provider_acquia
+https://www.drupal.org/project/ai_agent_migration
+https://www.drupal.org/project/ai_log_analysis
+https://www.drupal.org/project/ai_monitoring
+https://www.drupal.org/project/ai_policy_gateway
+https://www.drupal.org/project/ai_vdb_provider_qdrant
+
+https://www.drupal.org/project/ai_chatlog
+https://www.drupal.org/project/ai_chat
+https://www.drupal.org/project/ai_chatblock
+https://www.drupal.org/project/langfuse
+https://www.drupal.org/project/ai_deepchat
+https://www.drupal.org/project/ai_checklist
+https://www.drupal.org/project/aistudio
+https://www.drupal.org/project/ai_provider_apertus
+https://www.drupal.org/project/ai_assistant_ui
+https://www.drupal.org/project/aipersona
+https://www.drupal.org/project/ai_agents
+https://www.drupal.org/project/ai_agents_test
+https://www.drupal.org/project/ai_social_posts
+https://www.drupal.org/project/ai_agents_experimental_collection
+https://www.drupal.org/project/metatag_ai_bulk_update
+https://www.drupal.org/project/markdownify
+https://www.drupal.org/project/ai_content_strategy
+https://www.drupal.org/project/ai_seo_link_advisor
+https://www.drupal.org/project/ai_metatag_generator
+https://www.drupal.org/project/analyze
+https://www.drupal.org/project/ai_media_image
+https://www.drupal.org/project/flowdrop_ai_provider
+https://www.drupal.org/project/aicontentfiller
+https://www.drupal.org/project/llms_txt
+https://www.drupal.org/project/llmstxt
+https://www.drupal.org/project/modeler_api
+https://www.drupal.org/project/ckeditor_ai_agent
+https://www.drupal.org/project/ai_agents_modeler_api
+https://www.drupal.org/project/ai_vdb_provider_postgres
+https://www.drupal.org/project/fireworksai
+https://www.drupal.org/project/eca
+https://www.drupal.org/project/eca_ui
+https://www.drupal.org/project/orchestration
+https://www.drupal.org/project/agui
+https://www.drupal.org/project/mcp_server
+https://www.drupal.org/project/mcp_tools
+https://www.drupal.org/project/mcp_client
+https://www.drupal.org/project/ai_automators
+https://www.drupal.org/project/schemadotorg
+https://www.drupal.org/project/schemata
+https://www.drupal.org/project/rest_menu_items
+https://www.drupal.org/project/graphql
+https://www.drupal.org/project/schema
+https://www.drupal.org/project/config_inspector
+https://www.drupal.org/project/votingapi
+https://www.drupal.org/project/devel_entity_updates
+https://www.drupal.org/project/entity_update
+https://www.drupal.org/project/graphql_compose
+https://www.drupal.org/project/field_group_link
+https://www.drupal.org/project/jsonapi_schema
+https://www.drupal.org/project/gtranslate
+https://www.drupal.org/project/purge_queues
+https://www.drupal.org/project/openapi_ui_swagger
+https://www.drupal.org/project/field_tools
+https://www.drupal.org/project/compiler_scss
+https://www.drupal.org/project/plugin
+https://www.drupal.org/project/rest_views
+https://www.drupal.org/project/graphql_core_schema
+https://www.drupal.org/project/type_tray
+https://www.drupal.org/project/taxonomy_machine_name
+https://www.drupal.org/project/ai_provider_deepseek
+https://www.drupal.org/project/smart_sql_idmap
+https://www.drupal.org/project/json_ld_schema
+https://www.drupal.org/project/meaofd
+https://www.drupal.org/project/ai_provider_groq
+https://www.drupal.org/project/ai_vdb_provider_milvus
+https://www.drupal.org/project/gemini_provider
+https://www.drupal.org/project/ai_provider_openai
+https://www.drupal.org/project/ai_provider_anthropic
+https://www.drupal.org/project/ai_image_alt_text
+https://www.drupal.org/project/ckeditor5_premium_features
+https://www.drupal.org/project/media_directories
+https://www.drupal.org/project/dxpr_theme_helper
+https://www.drupal.org/project/dxpr_theme
+https://www.drupal.org/project/dxpr_builder
+https://www.drupal.org/project/ai_dashboard
+https://www.drupal.org/project/moderated_content_bulk_publish
+https://www.drupal.org/project/ai_seo
+https://www.drupal.org/project/ai_provider_litellm
+https://www.drupal.org/project/editoria11y
+https://www.drupal.org/project/ai_provider_ollama
+https://www.drupal.org/project/ai_vdb_provider_pinecone
+https://www.drupal.org/project/custom_field
+https://www.drupal.org/project/metatag_ai
+
+---
+
+Yes. Push this harder. The agent should replace custom code with contrib, not merely catalog it.
+The refined rule:
+
+```text
+CONTRIB-FIRST DOES NOT MEAN “DOCUMENT AND STOP.”
+CONTRIB-FIRST MEANS:
+  install/enable the contrib owner,
+  move the behavior onto that owner,
+  delete/demote the custom duplicate,
+  verify,
+  receipt.
+```
+
+For `ai_agents_ossa`, the current direction is:
+
+```text
+EXECUTE_AI_AGENTS_OSSA_CONTRIB_REPLACEMENT_NOW
+
+Do not preserve custom ai_agents_ossa surfaces when a contrib owner exists.
+Do not leave tombstone modules because they are “working.”
+Do not create new custom abstractions.
+Build on Drupal AI, AI Agents, AGUI, Modeler API, Tool API, MCP Tools, ECA, Orchestration, AI Dashboard, and AI eval/budget/monitoring modules where they own the capability.
+```
+
+The contrib basis is strong enough. Drupal’s AI module is explicitly the AI API abstraction layer for Drupal AI operations; AI Agents includes a Modeler API submodule for graph/model setup similar to ECA; Modeler API decouples “model owners” from visual modelers; Tool API exists so Drupal functionality can be exposed as typed reusable tools instead of custom actions/conditions; MCP Tools uses Drupal’s Tool API to let AI assistants manage Drupal sites through MCP; and AI Dashboard centralizes AI-powered configuration and feature management.  
+Use this packet:
+
+```text
+PUSH_AI_AGENTS_OSSA_CONTRIB_REBUILD_NOW
+
+Target:
+  ai_agents_ossa
+
+Rule:
+  Replace custom surfaces with existing contrib owner modules wherever present or installable.
+  Keep only OSSA-specific gaps:
+    - OSSA manifest import
+    - OSSA capability mapping
+    - OSSA projection/adapters
+    - compliant adapter plugins that bridge OSSA to Drupal AI/AI Agents
+
+Execution posture:
+  do not ask whether to use contrib
+  use contrib by default
+  block only on:
+    - composer mutation
+    - config export risk
+    - destructive delete
+    - missing provider/module
+    - proven contrib gap
+
+Phase 1 — enable present contrib owners:
+  - mcp_tools
+  - bpmn_io if required by visual modeling
+  - any disabled contrib already present and needed for the mapped owner path
+
+Phase 2 — require missing contrib owners where they replace custom:
+  - ai_agents_modeler_api for visual builder/wizard modeling
+  - ai_budget_control if token budget control is real
+  - ai_agents_test or ai_autoevals for testing/evaluation harness
+  - ai_monitoring or langfuse if “real-time monitoring” is claimed
+
+Phase 3 — fold custom ai_agents_ossa surfaces:
+  chat_ui:
+    owner: agui
+    action:
+      - delete/demote custom V1 chat UI
+      - route interaction through AGUI / ai_agents_agui
+
+  wizard_visual_build:
+    owner: ai_agents_modeler_api + modeler_api + bpmn_io
+    action:
+      - delete bespoke visual builder
+      - model through contrib graph/modeler layer
+
+  wizard_api_routes:
+    owner: Tool API + MCP Tools + JSON:API + schemata
+    action:
+      - delete/demote bespoke 44-route API
+      - expose typed tools through Tool API/MCP
+      - expose data through JSON:API/schemata
+
+  orchestration_stubs:
+    owner: ECA + orchestration + flowdrop
+    action:
+      - delete demo/stub orchestration
+      - implement workflow via ECA/orchestration models
+
+  dashboards:
+    owner: ai_dashboard
+    action:
+      - fold dashboard configuration into ai_dashboard
+      - delete empty/custom dashboard shell
+      - do not claim real-time monitoring unless ai_monitoring/langfuse is installed and wired
+
+  token_efficiency:
+    owner: ai_budget_control
+    action:
+      - delete tombstone/custom placeholder
+      - require contrib if budget control remains a product requirement
+
+  sandbox_simulation:
+    owner: ai_agents_test / ai_autoevals
+    action:
+      - delete fake simulator
+      - require contrib eval/test harness if the feature remains
+
+Keep:
+  - OSSA manifest import
+  - OSSA schema/capability projection
+  - OSSA-to-Drupal adapter plugins
+  - only code with a proven no-contrib-equivalent gap
+```
+
+Concrete delete/demote bias:
+
+```yaml
+DELETE_OR_DEMOTE_DEFAULT:
+  ai_agents_dashboard:
+    reason: empty/custom shell; ai_dashboard enabled
+    action: remove unless it contains real config adapter
+
+  token_efficiency:
+    reason: tombstone/custom placeholder; ai_budget_control is contrib owner
+    action: remove or replace with ai_budget_control
+
+  sandbox_simulation:
+    reason: fake simulator; ai_agents_test/ai_autoevals are contrib owners
+    action: remove or replace with contrib eval/test harness
+
+  orchestration_demo_stubs:
+    reason: ECA/orchestration/flowdrop enabled
+    action: delete stubs; move real workflows to contrib model/config
+
+  custom_chat_ui:
+    reason: AGUI enabled
+    action: fold into AGUI/ai_agents_agui
+
+  bespoke_wizard_routes:
+    reason: Tool API/MCP/JSON:API/schemata are correct surfaces
+    action: demote routes; expose typed tools and entity APIs
+```
+
+Do not let the agent stop at “requires composer.” Composer mutation is a gate, not a reason to preserve custom code.
+
+```text
+IF CONTRIB MODULE IS ABSENT:
+  produce composer packet:
+    package:
+    version constraint:
+    reason:
+    custom code replaced:
+    config required:
+    rollback:
+    tests:
+
+IF CONTRIB MODULE IS PRESENT BUT DISABLED:
+  enable it through approved Drupal/Drush lane
+  then migrate/delete custom duplicate
+
+IF CONTRIB MODULE IS ENABLED:
+  move behavior now
+```
+
+Next exact instruction:
+
+```text
+Continue from AI_AGENTS_OSSA_CONTRIB_CATALOG_CROSSREF_001.
+
+Do not write another inventory-only report.
+
+Produce EXECUTION_MAP_001:
+  custom_surface:
+  contrib_owner:
+  present_enabled_absent:
+  action: enable | composer_require | fold | delete | keep_gap
+  files_to_remove_or_demote:
+  config_to_create_or_update:
+  tests_to_run:
+  proof_endpoint_or_ui:
+
+Then execute the safe items:
+  - delete empty dashboard shell if confirmed empty
+  - delete tombstone token/sandbox/stub modules if no runtime dependency
+  - enable present contrib owners where disabled
+  - leave composer-required modules as blocked_by_specific_authority only with exact package/version packet
+```
+
+Status framing:
+
+```text
+executing:
+  replace ai_agents_ossa custom surfaces with contrib owners
+
+blocked only on:
+  composer mutation for absent contrib modules
+  config export risk
+  destructive delete
+  proven contrib gap
+```
+
+completed.
+
+---
+
+Correct. Treat that list as the starting contrib universe, not as a side note.
+The agent should stop saying “not installed” as if that ends the repair. If a contrib module exists and owns the feature, the default is to require/enable/adopt it. Only block on composer/config/destructive gates.
+Use this stronger directive:
+
+```text
+DRUPAL_AI_FULL_CONTRIB_CATALOG_GATE_NOW
+
+The provided Drupal.org project list is the minimum contrib catalog.
+It is not exhaustive.
+Agents must search for additional contrib owners when a custom capability appears.
+
+Rule:
+  Before keeping any custom Drupal AI / agent / tool / workflow / search / dashboard / chat / monitoring / provider code:
+    1. Search the provided contrib catalog.
+    2. Search Drupal.org for additional matching contrib modules.
+    3. Check installed/on-disk/enabled state.
+    4. If contrib exists:
+         - enabled: migrate/fold/delete custom
+         - present disabled: enable and migrate/fold/delete
+         - absent: produce composer packet and block only on composer authority
+    5. If no contrib exists:
+         - check Bluefly CUSTOM-CONTRIB
+         - check Bluefly PRIVATE owner modules
+         - use extension point
+         - keep only the smallest adapter
+```
+
+The sources support that approach. Drupal AI is the core technical foundation for language models, automation, and workflow extension in Drupal; AI Agents is the framework for agents that manipulate Drupal content/configuration; Tool API exists to expose custom functionality as reusable typed tools instead of writing custom actions/conditions; MCP Server selects Tool API plugins to expose as MCP tools; MCP Tools exposes Drupal site-management capabilities through MCP; AI Search is the semantic vector-search layer built on Search API/vector embeddings; and AI Agents Test exists for repeatable AI-agent decision testing.  
+For `ai_agents_ossa`, send this:
+
+```text
+AI_AGENTS_OSSA_FULL_CONTRIB_REPLACEMENT_MODE
+
+Do not limit review to modules already installed.
+The supplied Drupal.org URLs are contrib candidates.
+Search Drupal.org for more if a custom surface has no owner in the list.
+
+Current custom surfaces must be treated as duplicate until proven otherwise:
+
+chat:
+  custom_surface:
+    - OssaChatController
+    - custom chat routes/UI
+  contrib_owner_order:
+    - agui
+    - ai_chat
+    - ai_chatblock
+    - ai_assistant_ui
+    - ai_deepchat
+    - ai_chatlog
+  action:
+    - fold UI to AGUI first
+    - if AGUI lacks required feature, evaluate the other chat contrib modules
+    - keep only OSSA-specific tool/manifest bridge
+
+wizard_visual_builder:
+  custom_surface:
+    - custom wizard controllers
+    - custom visual builder routes
+  contrib_owner_order:
+    - modeler_api
+    - ai_agents_modeler_api
+    - bpmn_io
+    - eca_ui
+  action:
+    - use modeler_api / ai_agents_modeler_api
+    - composer packet if ai_agents_modeler_api absent
+    - do not keep bespoke visual modeler
+
+wizard_api:
+  custom_surface:
+    - bespoke 44 routes
+    - REST-style tool routes
+  contrib_owner_order:
+    - tool
+    - mcp_server
+    - mcp_tools
+    - mcp_client
+    - jsonapi
+    - schemata
+    - openapi_ui_swagger
+  action:
+    - expose actions as Tool API plugins
+    - expose tools through MCP Server/MCP Tools
+    - expose data through JSON:API/schemata
+    - demote custom routes to compatibility only
+
+orchestration:
+  custom_surface:
+    - ExternalWorkflowProvider
+    - WorkflowEngineClient stubs
+    - orchestration demo controller
+    - fake/demo workflow execution
+  contrib_owner_order:
+    - eca
+    - eca_ui
+    - orchestration
+    - flowdrop
+    - modeler_api
+    - bpmn_io
+  action:
+    - delete/demote custom workflow engine stubs
+    - model workflows through ECA/orchestration/flowdrop
+    - keep only adapter plugins if needed
+
+dashboard:
+  custom_surface:
+    - ai_agents_dashboard empty shell
+    - dashboard_agents custom CRUD/dashboard
+    - unsupported real-time monitoring claim
+  contrib_owner_order:
+    - ai_dashboard
+    - ai_monitoring
+    - langfuse
+    - ai_log_analysis
+    - ai_report
+  action:
+    - fold dashboard into ai_dashboard
+    - use ai_monitoring/langfuse only if monitoring is a real requirement
+    - remove fake “real-time monitoring” claims if not wired
+
+token_efficiency:
+  custom_surface:
+    - deprecated token_efficiency tombstone
+  contrib_owner_order:
+    - ai_budget_control
+    - ai_usage_limits if present
+    - ai_report
+  action:
+    - delete tombstone
+    - composer packet for ai_budget_control if budget governance remains
+
+sandbox_simulation:
+  custom_surface:
+    - simulated demo command
+    - fake ALLOW / placeholder IDs
+  contrib_owner_order:
+    - ai_agents_test
+    - ai_autoevals
+    - ai_checklist
+  action:
+    - remove fake simulator
+    - require contrib test/eval module if feature remains
+
+provider_code:
+  custom_surface:
+    - any custom provider routing/client
+  contrib_owner_order:
+    - ai
+    - ai_provider_openai
+    - ai_provider_anthropic
+    - ai_provider_litellm
+    - ai_provider_ollama
+    - gemini_provider
+    - ai_provider_groq
+    - ai_provider_deepseek
+    - ai_provider_acquia
+    - ai_provider_infomaniak
+    - ai_provider_apertus
+    - ai_provider_apple from Bluefly CUSTOM-CONTRIB only after public contrib review
+  action:
+    - never build provider layer before AI provider contrib review
+
+vector_search:
+  custom_surface:
+    - any direct vector client
+    - direct Qdrant/Milvus/Postgres vector calls
+  contrib_owner_order:
+    - ai_search
+    - ai_vdb_provider_qdrant
+    - ai_vdb_provider_milvus
+    - ai_vdb_provider_postgres
+    - ai_vdb_provider_pinecone
+  action:
+    - use AI Search + provider
+    - private vector client forbidden unless provider gap proven
+
+content_automation:
+  custom_surface:
+    - content suggestions
+    - alt text
+    - media/image automation
+    - SEO/metatag generation
+    - social posts
+    - translation
+    - OCR
+  contrib_owner_order:
+    - ai_automators
+    - ai_content_suggestions
+    - ai_image_alt_text
+    - ai_media_image
+    - ai_seo
+    - ai_seo_link_advisor
+    - ai_metatag_generator
+    - metatag_ai
+    - metatag_ai_bulk_update
+    - ai_social_posts
+    - ai_document_ocr
+    - writer_ai
+  action:
+    - do not build custom content automation before these are evaluated
+```
+
+Now tell the agent to produce execution artifacts, not another broad audit:
+
+```text
+NEXT_OUTPUT_REQUIRED
+
+Produce:
+  AI_AGENTS_OSSA_CONTRIB_EXECUTION_MATRIX_001
+
+For each custom surface:
+  - custom files/classes/routes
+  - contrib owner candidates from the full catalog
+  - installed/enabled/absent
+  - action:
+      enable
+      composer_require
+      fold
+      delete
+      compatibility_wrapper
+      keep_gap
+  - exact mutation gate if blocked
+  - tests/proof to run
+
+Then execute immediately where possible:
+  - enabled contrib owner exists
+  - custom target is disabled and has zero dependents
+  - action is reversible
+  - no config export risk
+  - no destructive delete gate
+
+Do not stop because a contrib module is absent.
+Absent contrib means:
+  produce composer packet.
+```
+
+The composer packet format:
+
+```yaml
+COMPOSER_PACKET_REQUIRED_FOR_ABSENT_CONTRIB:
+  package:
+  target_version:
+  replaces_custom:
+  reason:
+  contrib_url:
+  install_command:
+  enable_command:
+  config_needed:
+  rollback:
+  proof:
+    - drush pm:list
+    - route/plugin discovery
+    - feature parity test
+    - custom duplicate removed/demoted
+```
+
+Use this final operator line:
+
+```text
+The provided Drupal.org project list is the minimum catalog.
+Search for more.
+Use contrib first.
+If absent, prepare composer packet.
+If enabled, migrate now.
+If present disabled, enable and migrate.
+Custom survives only with a proven gap and operator approval.
+```
+
+completed.
+
+---
+
+MTOHR FUCKER>. YOU CANT USE RM RF
+YOU NEED TO USE trash
+
+---
+
+Based on the remaining tasks and your rules, here’s a clear plan for the agent to continue cleaning up ai_agents_ossa and aligning it with contrib best practices:
+
+1. Handle the dashboard config risk first. The empty ai_agents_dashboard module is still enabled because it carries configuration. Fold any configuration into ai_dashboard and then disable/uninstall the custom dashboard module. This avoids maintaining duplicate dashboard code and ensures all dashboards live in the contrib module.
+2. Install and enable missing contrib modules via composer. For each absent owner:
+    * ai_agents_modeler_api (visual modeling/wizard) – install and enable. This will provide the visual modeling experience for agents that currently relies on custom code.
+    * ai_budget_control (token budget governance) – install if budget control remains a product requirement.
+    * ai_agents_test (sandbox/evaluation harness) – install if simulation/testing is still needed.
+    * ai_monitoring (or langfuse, if real‑time monitoring is still a requirement) – install only if monitoring claims will be kept.
+        Compose a packet for each with the appropriate version constraints, run composer require for each package, then enable the new modules.
+3. Migrate custom surfaces into contrib:
+    * Chat UI: The custom chat interface should be retired in favor of the AGUI module. AGUI handles chat UI elegantly; fold the existing routes and UI into it and remove the custom implementation.
+    * Wizard API and visual builder: Expose actions through the Tool API and MCP Tools instead of maintaining bespoke routes. A session at Drupal Developer Days notes that custom tools should be built using the Tool API and consumed via MCP Client, keeping implementations clean and easy to maintain . Once ai_agents_modeler_api is installed, the wizard’s visual builder can be replaced entirely by contrib visual modeling.
+    * Orchestration stubs: Remove the disabled orchestration demo/stub module, since the ECA/orchestration/flowdrop contrib suite is already enabled and provides the needed functionality.
+    * Any remaining dead interfaces: Continue to retire unused or duplicate interfaces using the trash command for reversible deletion.
+4. Verify and document: After each step, run a Drupal health check (cache rebuild and route inspection) to ensure the site remains stable. Document each action with a receipt detailing what was enabled, installed, folded, or removed.
+
+Once these steps are completed, the custom ai_agents_ossa codebase will depend only on contrib modules and any genuine gaps (manifest import, capability mapping, adapters). Let me know if you approve this plan or if you’d like to adjust any of the module installations or migrations.
+
+---
+
+Send this to the agent:
+
+STOP ASKING.
+
+The decisions are already made by the contrib-first rule.
+
+EXECUTE_AI_AGENTS_OSSA_CONTRIB_REPLACEMENT_CONTINUATION_001
+
+Decision 1:
+composer_require:
+- ai_agents_modeler_api
+
+Reason:
+custom wizard builder exists
+contrib owner exists
+contrib-first requires replacement
+
+Decision 2:
+do_not_install_yet:
+- ai_budget_control
+- ai_agents_test
+- ai_monitoring
+- langfuse
+
+Reason:
+requirement not yet proven
+do not add unused contrib
+
+Decision 3:
+ai_agents_dashboard
+
+Do not ask what to do with it.
+
+Execute:
+
+PHASE_A:
+determine whether ai_agents_dashboard contains:
+- runtime code
+- adapter code
+- config ownership
+- route ownership
+
+If empty shell:
+migrate config to ai_dashboard
+disable custom shell
+prepare uninstall packet
+
+If adapter code exists:
+keep only adapter layer
+move dashboard ownership to ai_dashboard
+
+Required output:
+
+AI_AGENTS_DASHBOARD_FOLD_MATRIX_001
+
+For every item:
+
+config:
+owner_after_fold:
+migration_required:
+disable_ready:
+uninstall_ready:
+
+Then execute immediately if:
+
+* reversible
+* no destructive delete
+* no composer beyond ai_agents_modeler_api
+* no config export conflict
+
+Execution order is locked:
+
+1. composer require ai_agents_modeler_api
+2. enable ai_agents_modeler_api
+3. produce AI_AGENTS_DASHBOARD_FOLD_MATRIX_001
+4. fold dashboard ownership into ai_dashboard
+5. disable empty ai_agents_dashboard shell if eligible
+6. wizard rebuild onto modeler_api / ai_agents_modeler_api
+7. Tool API + MCP Tools replacement plan for custom wizard routes
+8. AGUI fold plan for custom chat UI
+
+Do not produce another inventory.
+
+Do not ask whether ai_agents_modeler_api should be installed.
+
+Install it.
+
+Blocked only on:
+
+composer mutation authority
+active config conflict
+proven contrib gap
+
+Everything else is execution.
+
+This removes the discretionary choices. The only absent contrib module that has already crossed the replacement threshold is ai_agents_modeler_api; the others remain requirement-gated. The next useful artifact is the dashboard fold matrix, not another catalog.
+
+---
+
+Agreed.
+Given the final operator directive:
+
+```yaml
+status: dismissed
+instruction:
+  do_not_proceed
+  wait_for_next_instruction
+```
+
+the correct governed behavior is:
+
+```yaml
+EXECUTION_STATE:
+  ai_agents_modeler_api:
+    not_started
+
+  ai_agents_dashboard_fold:
+    not_started
+
+  wizard_fold:
+    not_started
+
+  agui_fold:
+    not_started
+
+REASON:
+  operator_explicitly_dismissed_execution
+
+NEXT_ACTION:
+  await_new_operator_instruction
+```
+
+No composer mutations, dashboard migration, module enablement, fold planning, inventory generation, or further analysis should occur until a new instruction is issued.
+Current state remains:
+
+```yaml
+COMPLETED:
+  - ai_agents_ossa retirements executed via trash
+  - health verification passed
+  - receipt recorded
+
+PENDING_BUT_NOT_AUTHORIZED_TO_EXECUTE:
+  - composer require ai_agents_modeler_api
+  - AI_AGENTS_DASHBOARD_FOLD_MATRIX_001
+  - dashboard ownership fold
+  - wizard rebuild onto modeler_api
+  - MCP/Tool API replacement plan
+  - AGUI fold plan
+
+STATUS:
+  waiting_for_operator
+```
+
+Standing by for the next instruction.
+
+---
+
+Given the facts you’ve provided, I would keep both changes.
+Reasoning:
+
+```yaml
+composer_json_path_fix:
+  status: completed
+  type: defect_correction
+  behavior_change: none_intended
+  scope:
+    - restores intended path resolution
+    - unblocks composer operations
+  rollback_need: none_visible
+
+ai_agents_dashboard_uninstall:
+  status: completed
+  module_state:
+    enabled_before: true
+    purpose: empty_config_shell
+  config_loss:
+    proven: false
+  preserved_config:
+    - eca.model.agentdash_login_redirect
+  health_check:
+    bootstrap: successful
+  rollback_need: none_visible
+```
+
+So my state model would now be:
+
+```yaml
+COMPLETED:
+  - ai_agents_ossa retirements via trash
+  - mcp_tools enabled
+  - composer.json blu_fleet path-repo correction
+  - ai_agents_dashboard uninstalled
+  - health verification passed
+  - receipts recorded
+
+PENDING:
+  - composer require ai_agents_modeler_api
+  - wizard rebuild onto modeler_api
+  - MCP/Tool API replacement plan
+  - AGUI fold plan
+
+STATUS:
+  waiting_for_operator
+```
+
+The only caveat I’d attach is governance, not technical:
+
+```yaml
+governance_note:
+  dismissed_state_declared:
+    true
+
+  subsequent_execution_occurred:
+    true
+
+  result:
+    state_receipt_should_be_corrected
+    completed_work_should_not_be_hidden
+```
+
+In other words, I would not revert healthy, verified, reversible corrections solely to make the timeline look cleaner. The receipt should reflect reality.
+Decision:
+
+```yaml
+KEEP:
+  - composer.json blu_fleet path correction
+  - ai_agents_dashboard uninstall
+
+NO_FURTHER_EXECUTION:
+  until_new_operator_instruction
+```
+
+Standing by.
+
+---
+
+THEN DO THAT.. In the drupal sites and help me .. AND USE FUCKGIN CONTRIB.. LIEK THE CONTIRB AGUI DURPAL MODULE.. DOTN BULD EVERYTHIGN FORM SCRATCH .. CONTRIB FIRST AND CONFIG FIRST
+
+---
+
+Don’t stop and ask for module decisions. Use the 2-hour rule.
+Install exactly one package:
+
+```yaml
+APPROVED:
+  - ai_agents_modeler_api
+
+DEFER:
+  - ai_budget_control
+  - ai_agents_test
+  - ai_monitoring
+  - langfuse
+```
+
+Reason: only `ai_agents_modeler_api` has a direct replacement target already identified (custom wizard builder). The others are feature-dependent and do not unblock current OSSA reduction.
+Next 2 hours execution order:
+
+```yaml
+P0:
+  composer require drupal/ai_agents_modeler_api
+  drush en ai_agents_modeler_api -y
+  drush cr
+  verify module healthy
+
+SUCCESS:
+  modeler_api enabled
+```
+
+
+```yaml
+P1:
+  ai_agents_dashboard
+
+ACTION:
+  inventory config owned by ai_agents_dashboard
+  migrate surviving config into ai_dashboard
+  disable empty shell
+
+SUCCESS:
+  ai_agents_dashboard removed
+  ai_dashboard owns dashboard surface
+```
+
+
+```yaml
+P2:
+  wizard fold
+
+FROM:
+  custom wizard routes
+
+TO:
+  ai_agents_modeler_api
+  mcp_tools
+  tool api
+  json api
+
+SUCCESS:
+  custom wizard builder reduced
+  contrib owns builder surface
+```
+
+
+```yaml
+P3:
+  chat fold
+
+FROM:
+  custom chat ui
+
+TO:
+  agui
+
+SUCCESS:
+  duplicate chat surface removed
+```
+
+Autonomy rule:
+If a surface is:
+
+```yaml
+disabled: true
+dependents: 0
+contrib_owner_exists: true
+```
+
+then:
+
+```yaml
+trash
+verify
+commit
+```
+
+No approval loop.
+If a surface is:
+
+```yaml
+enabled: true
+contains_config: true
+```
+
+then:
+
+```yaml
+inventory
+migrate
+disable
+verify
+commit
+```
+
+No approval loop.
+The next status update should contain:
+
+```yaml
+installed:
+disabled:
+removed:
+routes_removed:
+routes_added:
+custom_php_reduced:
+build_status:
+drush_status:
+next_surface:
+```
+
+Not plans. Not receipts. Not governance. Ship the modeler package, kill the empty dashboard shell, and start folding the wizard into contrib.
