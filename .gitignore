@@ -169,3 +169,16 @@ CLAUDE.local.md
 
 # Beads issue tracker
 .beads/
+
+# Agent session checkpoint artifacts (raw transcripts, prompts, content
+# hashes) — accidentally committed under hash-prefixed root dirs by a
+# checkpoint/backup tool. Never belongs in tracked source. Pattern proven
+# against 99/7f5e5ddecb/, e4/0bdff736c5/, fb/f1448249bd/ (2026-08).
+/[0-9a-f][0-9a-f]/[0-9a-f]*/full.jsonl
+/[0-9a-f][0-9a-f]/[0-9a-f]*/content_hash.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/prompt.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/metadata.json
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/full.jsonl
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/content_hash.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/prompt.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/metadata.json
