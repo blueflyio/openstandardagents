@@ -185,6 +185,7 @@ Other shipped manifests live under `spec/reference/reference-agents/` and `examp
 | [context-cli](https://gitlab.com/blueflyio/contextcontrol.ai/context-cli) | ContextControl/knowledge workflow CLI |
 | [gitlab_components](https://gitlab.com/blueflyio/gitlab_components) | Reusable CI/CD pipeline components |
 | [ossa-studio](https://gitlab.com/blueflyio/ossa/lab/ossa-studio) | Visual/modeling surface for OSSA authoring |
+| [ossa-deploy](https://gitlab.com/blueflyio/ossa/lab/ossa-deploy) | Agent lifecycle management, curation, and deployment registry for OSSA resources |
 
 ## Relationship to DUADP
 
