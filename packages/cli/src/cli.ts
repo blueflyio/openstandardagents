@@ -4,7 +4,7 @@ import { fetchWellKnown, loadWellKnownFromRepo } from '@bluefly/ossa-discovery';
 import { resolveDid } from '@bluefly/ossa-identity';
 import { validateManifestFile } from '@bluefly/ossa-validator';
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +24,21 @@ function findRepoRoot(startDir: string): string {
 
 const repoRoot = findRepoRoot(dirname(fileURLToPath(import.meta.url)));
 
+// Single version authority: the published @bluefly/openstandardagents root
+// package.json, not a second hardcoded literal here or in packages/cli's own
+// (private, unpublished) package.json.
+function resolveCliVersion(): string {
+  try {
+    const raw = readFileSync(join(repoRoot, 'package.json'), 'utf8');
+    const parsed = JSON.parse(raw) as { version?: string };
+    return parsed.version ?? '0.0.0-unknown';
+  } catch {
+    return '0.0.0-unknown';
+  }
+}
+
 const program = new Command();
-program.name('ossa').description('OSSA v0.5 standards CLI').version('0.5.2');
+program.name('ossa').description('OSSA v0.5 standards CLI').version(resolveCliVersion());
 
 type ValidateBatchRow = {
   path: string;
