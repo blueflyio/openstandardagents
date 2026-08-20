@@ -5,9 +5,11 @@ import { resolveDid } from '@bluefly/ossa-identity';
 import { validateManifestFile } from '@bluefly/ossa-validator';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { glob, writeFile } from 'node:fs/promises';
+import { glob, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
+import { OpenClawConverter, type OssaAgentManifest } from './openclaw-converter.js';
 
 function findRepoRoot(startDir: string): string {
   let dir = startDir;
@@ -112,6 +114,46 @@ program
       process.stdout.write('valid\n');
     },
   );
+
+const SUPPORTED_EXPORT_PLATFORMS = ['openclaw'] as const;
+
+program
+  .command('export')
+  .argument('<manifest>', 'Path to .ossa.yaml manifest')
+  .description('Export an OSSA manifest to a target platform projection')
+  .requiredOption(
+    '--platform <name>',
+    `Target platform (supported: ${SUPPORTED_EXPORT_PLATFORMS.join(', ')})`,
+  )
+  .option('-o, --output <path>', 'Write projection JSON to this path instead of stdout')
+  .action(async (manifest: string, opts: { platform: string; output?: string }) => {
+    if (!SUPPORTED_EXPORT_PLATFORMS.includes(opts.platform as (typeof SUPPORTED_EXPORT_PLATFORMS)[number])) {
+      program.error(
+        `unsupported platform "${opts.platform}" (supported: ${SUPPORTED_EXPORT_PLATFORMS.join(', ')})`,
+      );
+    }
+
+    const result = await validateManifestFile(manifest);
+    if (!result.valid) {
+      for (const err of result.errors) {
+        process.stderr.write(`${err.path}: ${err.message}\n`);
+      }
+      program.error('manifest failed validation - export refused (fail closed)');
+    }
+
+    const raw = await readFile(manifest, 'utf8');
+    const parsed = parseYaml(raw) as OssaAgentManifest;
+
+    const converter = new OpenClawConverter();
+    const json = converter.generateJSON(parsed);
+
+    if (opts.output) {
+      await writeFile(opts.output, `${json}\n`, 'utf8');
+      process.stdout.write(`wrote ${opts.output}\n`);
+    } else {
+      process.stdout.write(`${json}\n`);
+    }
+  });
 
 program
   .command('validate-spec')

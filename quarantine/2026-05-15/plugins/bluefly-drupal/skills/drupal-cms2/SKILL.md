@@ -168,18 +168,18 @@ Stores brand voice, color palette, tone, and style preferences. AI page generati
 ```bash
 # 1. Create SDC component in module worktree or demo site
 # Worktree (preferred): worktrees/<module>/<branch>/components/agent_card/
-# Demo site: WORKING_DEMOs/Drupal_AgentDash/web/modules/custom/<module>/components/agent_card/
+# Demo site: Applications/Drupal_AgentDash/web/modules/custom/<module>/components/agent_card/
 
 # 2. Define component schema + template
 # (see SDC structure above)
 
 # 3. Clear cache — Canvas discovers new components automatically
-cd WORKING_DEMOs/Drupal_AgentDash && ddev drush cr
+cd Applications/Drupal_AgentDash && ddev drush cr
 
 # 4. Component appears in Canvas sidebar for drag-and-drop use
 ```
 
-**Critical**: Custom code lives in individual git repos under `__BARE_REPOS/agent-platform/drupal/`. Use git worktrees for development (`worktrees/<project>/<branch>/`). Demo sites in `WORKING_DEMOs/` are for testing/reference.
+**Critical**: Custom code lives in individual git repos under `__BARE_REPOS/agent-platform/drupal/`. Use git worktrees for development (`worktrees/<project>/<branch>/`). Demo sites in `Applications/` are for testing/reference.
 
 ---
 
@@ -382,7 +382,7 @@ External AI Tool (Claude Desktop, Cursor, etc.)
     "drupal": {
       "command": "ddev",
       "args": ["drush", "mcp:server"],
-      "cwd": "/path/to/WORKING_DEMOs/Drupal_AgentDash"
+      "cwd": "/path/to/Applications/Drupal_AgentDash"
     }
   }
 }
@@ -677,7 +677,7 @@ Developer in Claude Desktop / Cursor
 ${env:WORKSPACE_ROOT}/
   __BARE_REPOS/agent-platform/drupal/   → 33 custom module repos (source of truth)
   worktrees/<project>/<branch>/          → Active development (ephemeral)
-  WORKING_DEMOs/
+  Applications/
     Drupal_AgentDash/                    → 30 custom + 140 contrib modules
     Drupal_AgentMarketplace/             → 32 custom + 129 contrib modules
     Drupal_Fleet_Manager/                → 16 custom + 82 contrib modules
@@ -696,9 +696,9 @@ ${env:WORKSPACE_ROOT}/
 ```bash
 # Source repos: __BARE_REPOS/agent-platform/drupal/<module>.git
 # Worktrees: worktrees/<module>/<branch>/
-# Demo sites: WORKING_DEMOs/Drupal_AgentDash/ (30 custom + 140 contrib)
-#             WORKING_DEMOs/Drupal_AgentMarketplace/ (32 custom + 129 contrib)
-#             WORKING_DEMOs/Drupal_Fleet_Manager/ (16 custom + 82 contrib)
+# Demo sites: Applications/Drupal_AgentDash/ (30 custom + 140 contrib)
+#             Applications/Drupal_AgentMarketplace/ (32 custom + 129 contrib)
+#             Applications/Drupal_Fleet_Manager/ (16 custom + 82 contrib)
 
 # 1. Create worktree from bare repo
 git --git-dir=__BARE_REPOS/agent-platform/drupal/<module>.git \
@@ -711,7 +711,7 @@ cd worktrees/<module>/<branch>/
 buildkit drupal sync
 
 # 4. Test in DDEV
-cd WORKING_DEMOs/Drupal_AgentDash && ddev drush cr
+cd Applications/Drupal_AgentDash && ddev drush cr
 
 # 5. Config export (ECA models, FlowDrop workflows)
 ddev drush cex → config entities exported and managed via config_split
@@ -734,7 +734,7 @@ The platform's MCP servers can connect to Drupal's MCP Server endpoint, enabling
 ## DDEV Commands
 
 ```bash
-cd WORKING_DEMOs/Drupal_AgentDash/   # or Drupal_AgentMarketplace, Drupal_Fleet_Manager
+cd Applications/Drupal_AgentDash/   # or Drupal_AgentMarketplace, Drupal_Fleet_Manager
 
 # Start/stop
 ddev start

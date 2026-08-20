@@ -7,6 +7,28 @@ settings:
 importers:
 
   .:
+    dependencies:
+      ajv:
+        specifier: ^8.17.1
+        version: 8.20.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1(ajv@8.20.0)
+      commander:
+        specifier: ^13.1.0
+        version: 13.1.0
+      did-resolver:
+        specifier: ^4.1.0
+        version: 4.1.0
+      web-did-resolver:
+        specifier: ^2.0.30
+        version: 2.0.32
+      yaml:
+        specifier: ^2.7.0
+        version: 2.9.0
+      zod:
+        specifier: ^3.0.0
+        version: 3.25.76
     devDependencies:
       '@stoplight/spectral-cli':
         specifier: ^6.15.0

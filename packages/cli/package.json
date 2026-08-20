@@ -8,7 +8,7 @@
   },
   "main": "./dist/cli.js",
   "scripts": {
-    "build": "tsup src/cli.ts --format esm --dts --clean",
+    "build": "tsup",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

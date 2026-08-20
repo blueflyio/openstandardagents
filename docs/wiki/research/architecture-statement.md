@@ -17,7 +17,7 @@ Define once. Export to Docker, Kubernetes, CrewAI, LangChain, GitLab, npm, Drupa
 
 ### The Five Projects
 
-All five projects live in `WORKING_DEMOs/` and form a pipeline — not a monolith. Each has exactly one job:
+All five projects live in `Applications/` and form a pipeline — not a monolith. Each has exactly one job:
 
 ```
 openstandardagents          CLI + spec + schema + SDK
