@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writePerfectAgentBundle } from './perfect-agent-export.js';
 import { parse as parseYaml } from 'yaml';
 import { OpenClawConverter, type OssaAgentManifest } from './openclaw-converter.js';
 
@@ -166,6 +167,25 @@ program
     } else {
       process.stdout.write(`${json}\n`);
     }
+  });
+
+program
+  .command('export')
+  .argument('<manifest>', 'Path to .ossa.yaml manifest')
+  .description('Export perfect-agent bundle (AGENTS.md, SKILL.md, agent-card.json, MCP stub, evals, governance)')
+  .option('-o, --output <dir>', 'Output directory', 'dist/perfect-agent')
+  .action(async (manifest: string, opts: { output: string }) => {
+    const manifestPath = resolve(manifest);
+    const result = await validateManifestFile(manifestPath);
+    if (!result.valid) {
+      for (const err of result.errors) {
+        process.stderr.write(`${err.path}: ${err.message}\n`);
+      }
+      process.exit(1);
+    }
+    const outputDir = resolve(opts.output);
+    const written = await writePerfectAgentBundle(manifestPath, outputDir);
+    process.stdout.write(`${JSON.stringify({ output: outputDir, files: written }, null, 2)}\n`);
   });
 
 program

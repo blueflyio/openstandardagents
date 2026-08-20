@@ -15,7 +15,8 @@
     "@bluefly/ossa-discovery": "workspace:*",
     "@bluefly/ossa-identity": "workspace:*",
     "@bluefly/ossa-validator": "workspace:*",
-    "commander": "^13.1.0"
+    "commander": "^13.1.0",
+    "yaml": "^2.8.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
