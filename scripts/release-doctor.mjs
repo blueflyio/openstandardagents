@@ -26,7 +26,16 @@ if (branch === 'main') {
   fail('BRANCH_PROMOTION_VIOLATION', 'Do not prepare or publish releases from main.', { branch });
 }
 
-const install = `npm install @bluefly/openstandardagents@${version}`;
+// npm's publish flow rewrites package.json's version (e.g. to a
+// `-dev.N` prerelease suffix) before prepublishOnly runs, so `pkg.version`
+// here can be an ephemeral, auto-incrementing dev version that never
+// matches README's documented stable install command by design -- README
+// intentionally documents the last real STABLE release, not every dev
+// publish. Compare docs against the base version (strip any prerelease
+// suffix) so dev publishes don't require a README edit on every run,
+// while a genuine stable-version/README drift still fails closed.
+const baseVersion = version.split('-')[0];
+const install = `npm install @bluefly/openstandardagents@${baseVersion}`;
 
 if (!readme.includes(install)) {
   fail('RELEASE_DOCS_VERSION_MISMATCH', 'README install command does not match package.json version.', {
@@ -34,7 +43,7 @@ if (!readme.includes(install)) {
   });
 }
 
-const requiredStable = `Current stable release: \`${version}\``;
+const requiredStable = `Current stable release: \`${baseVersion}\``;
 if (!readme.includes(requiredStable)) {
   fail('RELEASE_DOCS_VERSION_MISMATCH', 'README current stable release does not match package.json version.', {
     expected: requiredStable
