@@ -2,7 +2,7 @@
 import { Command } from 'commander';
 import { fetchWellKnown, loadWellKnownFromRepo } from '@bluefly/ossa-discovery';
 import { resolveDid } from '@bluefly/ossa-identity';
-import { validateManifestFile } from '@bluefly/ossa-validator';
+import { validateManifestFile, validateRepo, auditRepo } from '@bluefly/ossa-validator';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { glob, readFile, writeFile } from 'node:fs/promises';
@@ -231,6 +231,117 @@ program
   .action(async (did: string) => {
     const doc = await resolveDid(did);
     process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
+  });
+
+program
+  .command('evaluate-repo')
+  .argument('[repo]', 'Path to the repository root', process.cwd())
+  .description('Evaluates the repository against governance policies')
+  .option('--json', 'Output results in JSON format')
+  .action((repo: string, opts: { json?: boolean }) => {
+    const result = validateRepo(resolve(repo));
+    const audit = auditRepo(resolve(repo));
+
+    if (opts.json) {
+      process.stdout.write(JSON.stringify({
+        metadata: result.metadata,
+        inventory: result.inventory,
+        findings: result.findings,
+        gitState: result.gitState,
+        ledger: result.ledger,
+        auditResult: audit,
+        recommendedAction: result.recommendedAction
+      }, null, 2) + '\n');
+    } else {
+      process.stdout.write('==========================================\n');
+      process.stdout.write('OSSA REPOSITORY EVALUATION REPORT\n');
+      process.stdout.write('==========================================\n\n');
+      
+      process.stdout.write(`Validator:       ${result.metadata.validatorVersion}\n`);
+      process.stdout.write(`Policy:          ${result.metadata.policyIdentity}\n`);
+      process.stdout.write(`Ruleset Hash:    ${result.metadata.rulesetHash}\n\n`);
+
+      process.stdout.write('DIRECTORY INVENTORY:\n');
+      result.inventory.forEach(inv => {
+        process.stdout.write(`  [${inv.classification}] ${inv.name} (${inv.trackedState})\n`);
+      });
+      
+      process.stdout.write('\nFINDINGS:\n');
+      if (result.findings.length === 0) {
+        process.stdout.write('  No violations found. Repository is compliant.\n');
+      } else {
+        result.findings.forEach(f => {
+          const catName = f.category && f.name ? `[${f.category}::${f.name}] ` : '';
+          const repairInfo = `(Repairable: ${f.repairable ? 'Y' : 'N'}, Review: ${f.requiresOwnerReview ? 'Y' : 'N'})`;
+          process.stdout.write(`  [${f.rule}] ${catName}[${f.severity}] ${f.directory ? f.directory + ': ' : ''}${f.message} ${repairInfo}\n`);
+        });
+      }
+
+      process.stdout.write('\nGIT STATE:\n');
+      process.stdout.write(`  Recovery Risk:       ${result.gitState?.recoveryRisk || 'UNKNOWN'}\n`);
+      process.stdout.write(`  Decision Risk:       ${result.gitState?.decisionRisk || 'UNKNOWN'}\n`);
+      if (result.gitState && result.gitState.protectedBranches.length > 0) {
+        process.stdout.write(`  Protected Branches:  ${result.gitState.protectedBranches.join(', ')}\n`);
+      }
+      process.stdout.write(`  Local-only branches: ${result.gitState?.localOnlyBranches || 0}\n`);
+      process.stdout.write(`  Local-only commits:  ${result.gitState?.localOnlyCommits || 0}\n`);
+      process.stdout.write(`  Stashes:             ${result.gitState?.stashes || 0}\n`);
+
+      process.stdout.write('\nAUDIT SCORES:\n');
+      process.stdout.write(`  Repository Score:    ${audit.repositoryScore}\n`);
+      process.stdout.write(`  Contract Compliance: ${audit.contractComplianceScore}\n`);
+      process.stdout.write(`  Slop Risk Score:     ${audit.slopRiskScore}\n`);
+      process.stdout.write(`  Mutation Risk Score: ${audit.mutationRiskScore}\n`);
+      
+      process.stdout.write('\nRECOMMENDED ACTION:\n');
+      process.stdout.write(`  ${result.recommendedAction}\n\n`);
+    }
+    
+    const hasFatals = result.findings.some(f => f.severity === 'FATAL');
+    const hasErrors = result.findings.some(f => f.severity === 'ERROR');
+    const hasCriticals = result.findings.some(f => f.severity === 'CRITICAL');
+    if (hasFatals || hasErrors || hasCriticals) {
+      process.exit(1);
+    }
+  });
+
+program
+  .command('emit-receipt')
+  .argument('[repo]', 'Path to the repository root', process.cwd())
+  .description('Generate an engineering receipt from the evaluated repository ledger')
+  .action(async (repo: string) => {
+    const result = validateRepo(resolve(repo));
+    const audit = auditRepo(resolve(repo));
+    
+    // Receipt logic: Summarize the ledger into a standard receipt artifact
+    const receiptLines = [
+      `# Engineering Receipt: ${resolve(repo)}`,
+      `**Date:** ${new Date().toISOString()}`,
+      `**Engine:** ${result.metadata.validatorVersion}`,
+      `**Ruleset Hash:** ${result.metadata.rulesetHash}`,
+      ``,
+      `## Ledger Summary`,
+      `- **Target:** ${result.ledger.target}`,
+      `- **Total Evidence Nodes:** ${result.ledger.evidence.length}`,
+      `- **Evaluated At:** ${result.ledger.evaluation_time}`,
+      ``,
+      `## Health & Compliance`,
+      `- **Repository Score:** ${audit.repositoryScore}`,
+      `- **Contract Compliance:** ${audit.contractComplianceScore}`,
+      `- **Mutation Risk:** ${audit.mutationRiskScore}`,
+      ``,
+      `## Findings`
+    ];
+
+    if (result.findings.length === 0) {
+      receiptLines.push('No critical findings detected.');
+    } else {
+      result.findings.forEach(f => {
+        receiptLines.push(`- **[${f.rule}] ${f.severity}:** ${f.message}`);
+      });
+    }
+
+    process.stdout.write(receiptLines.join('\n') + '\n');
   });
 
 program.parseAsync(process.argv).catch((err: unknown) => {

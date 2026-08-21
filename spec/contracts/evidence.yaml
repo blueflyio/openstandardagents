@@ -1,0 +1,8 @@
+# spec/contracts/evidence.yaml
+# Defines the Evidence Quality Model
+
+evidence_quality:
+  DIRECT: Deterministic, raw output from system commands.
+  INFERRED: State derived from structural observation.
+  DECLARED: Human-authored documentation or configuration.
+  CLAIMED: Agent-generated statements, assumptions, or untracked claims.

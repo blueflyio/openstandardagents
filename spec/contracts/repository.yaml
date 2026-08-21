@@ -1,0 +1,40 @@
+# spec/contracts/repository.yaml
+# Defines the global baseline classification for repository directories
+
+source:
+  - src
+  - packages
+  - web
+  - tests
+  - docs
+  - spec
+  - bin
+  - scripts
+  - sdk
+
+contract:
+  - .agents
+  - .github
+  - .gitlab
+  - .ddev
+  - .claude
+
+generated:
+  - vendor
+  - node_modules
+  - coverage
+  - build
+  - dist
+  - .next
+  - .pnp.cjs
+  - .pnp.loader.mjs
+
+runtime:
+  - cache
+  - volumes
+  - .turbo
+
+recovery:
+  - .operator-preserve
+  - patches
+  - snapshots

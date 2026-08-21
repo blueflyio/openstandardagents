@@ -111,3 +111,6 @@ export async function validateManifestFile(
   }
   return validateAgentDocument(doc);
 }
+
+export * from './repo-validator.js';
+export * from './git-governance.js';

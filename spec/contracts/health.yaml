@@ -1,0 +1,9 @@
+# spec/contracts/health.yaml
+# Defines policy-driven health scoring
+
+health_scoring:
+  pristine: 100
+  healthy: 80
+  stale: 60
+  at_risk: 40
+  critical: 20

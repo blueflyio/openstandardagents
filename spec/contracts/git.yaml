@@ -1,0 +1,15 @@
+# spec/contracts/git.yaml
+# Defines Git safety and governance policies
+
+protected_branches:
+  - main
+  - master
+  - development
+  - 'release/*'
+
+rules:
+  allow_local_only_branches: false
+  allow_stashes: false
+  allow_detached_head: false
+  allow_uncommitted_generated: false
+  allow_uncommitted_recovery: false
