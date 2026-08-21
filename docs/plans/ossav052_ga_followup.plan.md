@@ -239,3 +239,79 @@ Actions:
 | Batch validate surfaces hundreds of drift errors | Ship batch as opt-in CLI first; CI optional second phase |
 | `$id` change breaks downstream | Schema metadata phase gated on compatibility announcement |
 | GitLab CI token lacks agents clone permission | Fallback: vendor minimal fixture under `tests/fixtures/agents-sample/` only until access fixed |
+
+---
+
+## Active MR Queue — release/v0.5.x dependency order (2026-06-11)
+
+> Recorded on `chore/governance-docs-mr-dependency-order-20260611`. Active bead: `hq-uk4`.
+
+### MR !841 — `feat(compiler): Five-Window Capability Compiler scaffold`
+
+**Status:** HELD — blocked on external GitLab setting.
+
+**Blocker:** `ossa_validate_recovery` CI job uses `CI_JOB_TOKEN` to clone `blueflyio/agentictools/agents`. That project has not authorized `openstandardagents` in its CI/CD → Settings → Token access allowlist. No code change fixes this; an operator must add the allowlist entry in the GitLab UI.
+
+**Hold conditions:** Do not retry pipeline or merge until:
+1. Operator confirms allowlist updated in `agentictools/agents` GitLab project settings.
+2. Pipeline is green on MR branch.
+3. Explicit phrase `approved: merge MR 841` received from operator.
+
+**Depends on:** nothing upstream (but blocks `ossa compile` wiring in MR !843).
+
+---
+
+### MR !842 — `feat(ontology-integrity): portable ontology integrity verifier scaffold`
+
+**Status:** DRAFT — CI pending; code complete.
+
+**Summary:** New package `packages/ontology-integrity/` with 4-invariant verifier (no cycles, no broken refs, no Projection ancestor of Authority, Authority terminates at null root). 101/101 tests pass locally. pnpm-lock.yaml has importer entry.
+
+**Hold conditions:** Do not merge until:
+1. CI pipeline is green on MR branch.
+2. Explicit phrase `approved: merge MR 842` received.
+
+**Depends on:** nothing (independent of MR !841 and MR !843).
+
+---
+
+### MR !843 — `feat(cli): add export command and perfect-agent bundle writer`
+
+**Status:** DRAFT — CI pending; `ossa export` complete, `ossa compile` deferred.
+
+**Summary:** Adds `packages/cli/src/perfect-agent-export.ts` (pure bundle writer — AGENTS.md, SKILL.md, agent-card.json, mcp.json, evals stub, governance/policy.json) and wires `ossa export <manifest> -o <dir>`. 32/32 tests pass locally. `ossa compile` command is explicitly NOT wired because `@bluefly/ossa-compiler` (from MR !841) is not on `release/v0.5.x`.
+
+**Deferred work:** After MR !841 merges to `release/v0.5.x`, wire `packages/cli/src/capability-export.ts` and the `ossa compile` command in a follow-up MR.
+
+**Hold conditions:** Do not merge until:
+1. CI pipeline is green on MR branch.
+2. Explicit phrase `approved: merge MR 843` received.
+
+**Depends on:** MR !842 (independent at code level; safe to merge before !841).
+
+---
+
+### Safe merge order
+
+```
+!842 (ontology-integrity)  →  !843 (cli export)  →  !841 (compiler, after allowlist fix)
+```
+
+All three require CI green and explicit operator approval phrase before merge. No MR should be merged speculatively.
+
+### Forbidden while holds are active
+
+- Do not retry MR !841 pipeline before allowlist is updated.
+- Do not wire `ossa compile` in MR !843 branch.
+- Do not merge any MR without the explicit `approved: merge MR NNN` phrase.
+- Do not alter ontology invariant internals between MR !842 review and merge.
+- Do not force-push any branch.
+
+### Follow-up work after MR queue clears
+
+| Work | Trigger |
+|------|---------|
+| Wire `ossa compile` command | MR !841 merged to `release/v0.5.x` |
+| Stale branch cleanup (5 candidates) | After !842 + !843 merge |
+| `REPO_AUTHORITY_METADATA_001` | Low priority; after main queue clears |
+| npm publish `@bluefly/openstandardagents` | After pipeline fully green on `release/v0.5.x` |
