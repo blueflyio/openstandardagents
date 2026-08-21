@@ -1,0 +1,14 @@
+# spec/contracts/receipts.yaml
+# Defines required engineering receipts and their categories
+
+required_categories:
+  - deployment
+  - verification
+  - migration
+  - audit
+  - release
+  - incident
+
+rules:
+  immutable: true
+  allow_policy_definitions: false

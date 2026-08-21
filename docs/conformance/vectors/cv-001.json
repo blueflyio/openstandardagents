@@ -1,0 +1,47 @@
+{
+  "vector_id": "cv-001",
+  "title": "Minimal capability: empty postconditions, empty requirements, default governance",
+  "description": "Baseline for the full capability hash pipeline. All cross-language implementations MUST produce this hash for this input. Uses a stable test outcome_id ('ossa.test.minimal') so the vector is clearly test-scoped and will not collide with production capability hashes.",
+  "status": "AUTHORED",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §7 cv-001",
+  "input": {
+    "capability_schema_version": "ossa.v1.0",
+    "outcome": {
+      "outcome_id": "ossa.test.minimal",
+      "outcome_version": "0.0.0",
+      "outcome_postconditions": []
+    },
+    "requirements": {
+      "skill_ids": [],
+      "tool_ids": [],
+      "policy_ids": []
+    },
+    "governance": {
+      "approval_required": false
+    }
+  },
+  "expected": {
+    "capability_definition_hash": "bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq"
+  },
+  "assertions": [
+    {
+      "assert": "eq",
+      "field": "capability_definition_hash",
+      "expected": "bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq",
+      "reason": "Canonical hash for this input — all implementations must match exactly."
+    },
+    {
+      "assert": "length",
+      "field": "capability_definition_hash",
+      "expected": 56,
+      "reason": "multibase(base32(multihash(sha256))): 1 multibase prefix + 55 base32 chars (ceil(272 / 5)) = 56 total."
+    },
+    {
+      "assert": "prefix",
+      "field": "capability_definition_hash",
+      "expected": "b",
+      "reason": "Multibase prefix 'b' = base32 lowercase (RFC 4648)."
+    }
+  ]
+}

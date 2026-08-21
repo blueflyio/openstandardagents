@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contractplane/trace/envelope/trace-event.schema.json",
+  "title": "ContractPlane Trace Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "eventType",
+    "eventId",
+    "occurredAt",
+    "providerId",
+    "workflowId",
+    "subject",
+    "trace",
+    "payload"
+  ],
+  "properties": {
+    "specVersion": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "eventType": {
+      "$ref": "#/$defs/eventType"
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "providerId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "workflowId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "contract",
+            "release",
+            "provider",
+            "policy-decision",
+            "registration",
+            "trust-posture",
+            "attestation"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "trace": {
+      "$ref": "contractplane/trace/envelope/trace-context.schema.json"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "hash",
+        "contentType"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contentType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string"
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "attestationRef": {
+          "type": "string"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny",
+            "warn",
+            "accepted",
+            "rejected",
+            "approved",
+            "completed"
+          ]
+        },
+        "policyPack": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "contract.publish",
+        "compatibility.check",
+        "policy.decision",
+        "did.resolve",
+        "attestation.verify",
+        "registration.accepted",
+        "registration.rejected",
+        "release.promotion.requested",
+        "release.promotion.approved",
+        "release.promotion.completed",
+        "trust.posture.updated"
+      ]
+    }
+  }
+}

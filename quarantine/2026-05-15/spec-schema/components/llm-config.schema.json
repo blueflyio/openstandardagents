@@ -1,0 +1,132 @@
+{
+  "$id": "https://ossa.dev/schema/components/llm-config.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OSSA LLM Configuration Component",
+  "description": "Reusable LLM configuration for OSSA agents",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": ["openai", "anthropic", "google", "azure", "bedrock", "ollama", "custom"],
+      "description": "LLM provider"
+    },
+    "model": {
+      "type": "string",
+      "description": "Model identifier"
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2,
+      "description": "Sampling temperature"
+    },
+    "maxTokens": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum tokens in response"
+    },
+    "topP": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Top-p (nucleus) sampling"
+    },
+    "frequencyPenalty": {
+      "type": "number",
+      "minimum": -2,
+      "maximum": 2,
+      "description": "Frequency penalty for repetition"
+    },
+    "presencePenalty": {
+      "type": "number",
+      "minimum": -2,
+      "maximum": 2,
+      "description": "Presence penalty for topic diversity"
+    },
+    "stopSequences": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Stop sequences to end generation"
+    },
+    "responseFormat": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["text", "json_object", "json_schema"]
+        },
+        "schema": {
+          "type": "object",
+          "description": "JSON Schema for structured output"
+        }
+      }
+    },
+    "fallback_models": {
+      "type": "array",
+      "description": "Ordered fallback LLM configs when the primary is unavailable (resilience). Distinct from advisor_pattern.",
+      "items": {
+        "type": "object",
+        "required": ["provider", "model"],
+        "properties": {
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+          "max_tokens": { "type": "integer", "minimum": 1 },
+          "maxTokens": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "advisor_pattern": {
+      "type": "object",
+      "description": "Two-model advisor escalation (primary handles most work; advisor on trigger). Distinct from token_efficiency routing cascade.",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "primary_capability_tier": {
+          "type": "string",
+          "enum": ["efficiency", "balanced", "frontier"]
+        },
+        "advisor": {
+          "type": "object",
+          "properties": {
+            "provider": { "type": "string" },
+            "model": { "type": "string" },
+            "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "maxTokens": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": true
+        },
+        "escalation_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ambiguous_error",
+              "low_confidence",
+              "repeated_tool_failure",
+              "repeated_reasoning_failure",
+              "architecture_decision",
+              "security_sensitive",
+              "max_primary_iterations",
+              "stuck_or_looping",
+              "user_request",
+              "custom"
+            ]
+          }
+        },
+        "max_advisor_calls_per_turn": { "type": "integer", "minimum": 0, "default": 1 },
+        "max_advisor_calls_per_session": { "type": "integer", "minimum": 0 },
+        "handoff": {
+          "type": "string",
+          "enum": ["guidance_to_primary", "substitute_response", "append_review"],
+          "default": "guidance_to_primary"
+        },
+        "custom_trigger_expression": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "required": ["provider", "model"],
+  "additionalProperties": false
+}

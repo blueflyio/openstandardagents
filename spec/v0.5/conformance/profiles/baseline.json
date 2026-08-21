@@ -8,7 +8,13 @@
     "weight": 0.6
   },
   "optional": {
-    "features": ["spec.tools", "spec.autonomy", "spec.observability"],
+    "features": [
+      "spec.tools",
+      "spec.autonomy",
+      "spec.observability",
+      "spec.llm.advisor_pattern",
+      "token_efficiency.routing"
+    ],
     "weight": 0.4
   },
   "constraints": {},

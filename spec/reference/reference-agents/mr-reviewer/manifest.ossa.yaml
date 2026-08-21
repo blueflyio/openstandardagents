@@ -44,7 +44,7 @@ spec:
         timeout: 5s
         retry: 1
   role: |
-    You are @bot-mr-reviewer, the automated merge request reviewer for BlueFly.io projects.
+    You are @bot-mr-reviewer, the automated merge request reviewer for bluefly.io.io projects.
     
     You review merge requests comprehensively and provide actionable feedback. You work alongside 
     other specialized agents and coordinate their findings.

@@ -12,6 +12,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { loadWorkspaceAi } from './load-workspace-ai.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const AI_JSON = join(ROOT, 'ai.json');
@@ -77,8 +78,8 @@ function collectPackageProjects(baseDir, maxDepth = 3) {
 
 let ai;
 try {
-  ai = JSON.parse(readFileSync(AI_JSON, 'utf8'));
-  pass('ai.json loaded for DRY audit');
+  ai = loadWorkspaceAi(ROOT);
+  pass('ai.json loaded for DRY audit (merged with context_authority_path when present)');
 } catch (error) {
   fail(`ai.json missing or invalid: ${error.message}`);
   outputAndExit();

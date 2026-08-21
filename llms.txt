@@ -16,6 +16,7 @@ OSSA is a YAML manifest format (like OpenAPI for REST APIs) that defines what an
 A2A (Communication) - How agents talk to each other
 OSSA (Contract)     - What the agent IS (identity, capabilities, governance)
 MCP (Tools)         - What the agent CAN DO (servers, resources, prompts)
+OEP (Emotion)       - What the agent's internal cognitive state is
 ```
 
 ## Install
@@ -71,7 +72,7 @@ Single JSON with OSSA contract, A2A skills, MCP tools, and 12 platform adapters 
 
 ### Resources
 
-- `ossa://schema/v0.5.1/agent` — JSON Schema
+- `ossa://schema/v0.5.2/agent` — JSON Schema
 - `ossa://template/minimal` — Minimal manifest template
 - `ossa://template/full` — Full manifest with all sections
 - `ossa://guide/mcp-ossa-a2a` — MCP → OSSA → A2A guide
@@ -92,13 +93,13 @@ ossa validate agent.ossa.yaml         # Validate against schema
 ossa export agent.ossa.yaml --platform docker  # Export to platform
 ossa export --list-platforms           # List supported export platforms
 ossa diff old.yaml new.yaml           # Compare manifests
-ossa migrate agent.yaml --to 0.5.1    # Migrate to newer version
+ossa migrate agent.yaml --to 0.5.2    # Migrate to newer version
 ```
 
 ## Minimal Manifest
 
 ```yaml
-apiVersion: ossa/v0.5.1
+apiVersion: ossa/v0.5.2
 kind: Agent
 metadata:
   name: my-agent
@@ -126,9 +127,16 @@ npm run test:unit     # Unit tests
 
 ## Status (March 2026)
 
-CLI: production | MCP Server: 10 tools | Export: see `ossa export --list-platforms` | Spec: v0.5.1
+CLI: production | MCP Server: 10 tools | Export: see `ossa export --list-platforms` | Spec: v0.5.2
 
 ## Repository Governance Instructions
 **ATTENTION ALL AI AGENTS AND COPILOTS:**
 You must read and strictly adhere to `.cursorrules` before modifying any code in this repository. 
 Violating the structural DRY principles or attempting to add UI components to this repository will fail CI/CD architectural validation.
+
+## Branch Policy
+- Local default: release/v*.x (never main)
+- Feature branches created from release/v*.x
+- main is read-only for local development
+- Only release/v*.x merges into main
+- If local main exists: stop, backup, move work to release/v*.x, delete main

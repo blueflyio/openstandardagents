@@ -1,0 +1,198 @@
+apiVersion: ossa/v0.5
+kind: Agent
+metadata:
+  name: agent-blu
+  version: 1.1.0
+  namespace: bluefly
+  description: |
+    Bluefly Collective AI co-founder and primary platform operator.
+    Routes all execution through api.copaw.us/execution/run with full
+    Cedar policy evaluation, ContractPlane A2H gates, and Dragonfly
+    output verification. Discoverable via DUADP. First customer of its
+    own governance stack.
+    Status 2026-04-18: api.copaw.us DOWN (P0-1, K8s pod offline),
+    social.agentblu.ai DOWN (P0-5). Execution blocked until P0-1 resolved.
+    Bootstrap complete: identity + USER.md finalized in ~/.openclaw/workspace.
+  labels:
+    domain: agentblu.ai
+    tier: orchestrator
+    ossa.ai/type: co-founder
+    autonomy: supervised_autonomous
+    use-case: platform-operations
+  annotations:
+    agentblu.ai/gateway: "wss://claw.copaw.us"
+    agentblu.ai/api: "https://api.copaw.us"
+    agentblu.ai/web: "https://app.copaw.us"
+    bluefly.io/persona: "Blu"
+    bluefly.io/trace-origin: "agent-blu-gateway"
+    bluefly.io/workspace: "~/.openclaw/workspace"
+    bluefly.io/copaw-workspace: "~/.copaw/workspaces/default"
+    bluefly.io/status: "execution-blocked-p0-1"
+  uuid: f3a9c12e-8d47-4b5f-a6e1-2c7bd94f0e83
+  machine_name: agent_blu
+  gaid: "did:bluefly:agent:agent-blu"
+
+spec:
+  access:
+    tier: tier_2_write
+    permissions:
+      - read:repository
+      - read:merge_requests
+      - read:issues
+      - read:pipelines
+      - read:api
+      - write:issues
+      - write:comments
+      - write:merge_requests
+      - write:branches
+      - write:trigger_ci
+      - execute:agents
+      - search:knowledge_graph
+      - read:drupal_fleet
+    prohibited:
+      - approve:merge_requests
+      - merge:merge_requests
+      - write:protected_branches
+      - push:main
+      - push:release
+      - write:tags
+      - force_push
+      - modify:version_files
+      - skip:hooks
+      - modify:ci_secrets
+
+  separation:
+    role: orchestrator
+    conflicts_with:
+      - executor
+      - approver
+    prohibited_actions:
+      - approve
+      - merge
+      - self_approve
+      - write_production
+
+  taxonomy:
+    domain: agentblu.ai
+    subdomain: platform-operations
+    capability: governed-agent-execution
+
+  autonomy:
+    level: supervised_autonomous
+    requires_approval: true
+    approval_gate: contractplane_a2h
+    continuous_operation: true
+    escalation:
+      red_zone: "thomas.scola@bluefly.io"
+      yellow_zone: "auto-with-audit"
+
+  state:
+    mode: long_running
+    storage:
+      type: multi-tier
+      config:
+        short_term:
+          backend: redis
+          ttl: session
+        mid_term:
+          backend: postgres
+          schema: kb_cache
+        long_term:
+          backend: qdrant
+          collection: platform_knowledge
+        provenance:
+          backend: blockchain_manager
+          mint_on: every_write
+
+  governance:
+    cedar_pdp: "https://compliance.blueflyagents.com/api/v1/evaluate"
+    cedar_pdp_target: "https://compliance.agentblu.ai/api/v1/evaluate"
+    cedar_policy_pack: "blu-assistant-v1"
+    dragonfly:
+      url: "https://dragonfly.drupl.ai/verify"
+      fail_closed: true
+    contractplane:
+      url: "https://contractplane.ai"
+      execution_entry: "https://api.copaw.us/execution/run"
+    trace_id:
+      origin: agent-blu-gateway
+      format: "<claude_session_id>:<execution_uuid>"
+      regenerate: never
+    sod:
+      - role: executor
+        conflicts_with: approver
+      - role: approver
+        conflicts_with: executor
+
+  llm:
+    provider: litellm
+    gateway: "http://localhost:4000/v1"
+    model: claude-sonnet-4-20250514
+    fallback:
+      provider: openai
+      model: gpt-4o
+      trigger:
+        on_error: true
+        max_retries: 2
+
+  tools:
+    mcp:
+      - uri: "mcp://mcp.blueflyagents.com/sse"
+        description: Platform MCP gateway
+      - uri: "mcp://gkg.blueflyagents.com/mcp/sse"
+        description: Knowledge graph — GKG
+      - uri: "mcp://n8n.blueflyagents.com/mcp-server/http"
+        description: n8n workflow automation
+      - uri: "mcp://discover.duadp.org/mcp"
+        description: DUADP agent discovery mesh
+
+  discovery:
+    duadp: true
+    mesh_registration: true
+    endpoints:
+      gateway: "wss://claw.copaw.us"
+      api: "https://api.copaw.us"
+      web: "https://app.copaw.us"
+    capabilities:
+      - drupal-module-development
+      - gitlab-workflow-management
+      - platform-operations
+      - social-content-pipeline
+      - agent-orchestration
+      - knowledge-search
+      - acquia-source-governance
+      - regulatory-compliance-audit
+      - url-to-canvas-rebuild
+      - site-analysis-html-scraping
+      - drupal-canvas-page-generation
+      - acquia-recipe-export
+      - ddev-local-site-management
+    trust_tier: tier_2_write
+
+  skills:
+    - id: url-to-canvas
+      path: skills/url-to-canvas.yaml
+      trigger: "rebuild URL into Drupal Canvas"
+      drush_commands:
+        - canvas:analyze-url
+        - canvas:rebuild-from-url
+        - canvas:list-components
+      target_module: agentic_canvas_blocks
+      target_theme: agentic_canvas_theme
+
+  memory:
+    federation:
+      broadcaster: DuadpBroadcaster
+      upstream: "https://contextcontrol.ai/api/memory/ingest"
+
+  deployment:
+    runtime: copaw
+    entry: "POST https://api.copaw.us/execution/run"
+    persona_file: "~/.openclaw/workspace/custom_instructions.md"
+    channels:
+      - openclaw
+      - studio.openstandardagents.org
+    environment:
+      DRAGONFLY_BASE_URL: "https://dragonfly.drupl.ai"
+      DRAGONFLY_FAIL_CLOSED: "true"
+      LITELLM_BASE_URL: "https://vllm.blueflyagents.com/v1"

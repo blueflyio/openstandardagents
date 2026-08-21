@@ -1,0 +1,99 @@
+# OSSA v0.5 Example Manifest: Governed Memory Agent
+# Demonstrates memory.required, provider/contextcontrol, governed mode,
+# scopes, retention, sovereignty, compaction, provenance, Cedar policy binding.
+apiVersion: "ossa/v0.5"
+kind: Agent
+metadata:
+  name: accessibility-reviewer
+  namespace: bluefly
+  version: "1.0.0"
+  description: >-
+    Reviews code and designs for WCAG 2.1 AA compliance. Uses governed memory
+    to retain past audit findings, known exceptions, and project-specific
+    accessibility context across sessions.
+  identity:
+    agent_id: accessibility-reviewer
+    namespace: bluefly/agents
+    version: "1.0.0"
+    publisher:
+      name: bluefly.io
+      website: https://bluefly.io
+  labels:
+    domain: accessibility
+    tier: governed
+  agentType: claude
+  agentKind: reviewer
+spec:
+  description: >-
+    Audits UI components, HTML, and design artifacts for WCAG 2.1 AA
+    compliance. Governed memory stores past findings, known exceptions,
+    and project accessibility baselines for consistent longitudinal review.
+  autonomy:
+    level: 2
+    approval_required:
+      - destructive
+      - cross-repo
+  model:
+    provider: anthropic
+    name: claude-sonnet-4-20250514
+  skills:
+    - name: wcag-audit
+      description: "Run WCAG 2.1 AA compliance checks against UI components."
+    - name: color-contrast
+      description: "Validate color contrast ratios against WCAG thresholds."
+    - name: aria-review
+      description: "Audit ARIA labels, roles, and keyboard navigation."
+  tools:
+    - name: lighthouse
+      type: mcp
+      description: "Run Lighthouse accessibility audits."
+    - name: axe-core
+      type: mcp
+      description: "Run axe-core accessibility scans."
+security:
+  tier: tier_1_read
+  data_classification: internal
+  capabilities:
+    required:
+      - filesystem-read
+    optional:
+      - network-outbound
+      - browser
+  sandboxing:
+    required: false
+  audit:
+    log_inputs: false
+    log_outputs: true
+    log_tool_calls: true
+    retention_days: 90
+governance:
+  cedar_policy_set: "policies/accessibility-memory.cedar"
+  pre_execution_check: true
+  conformance_level: silver
+extensions:
+  memory:
+    required: true
+    provider: contextcontrol
+    mode: governed
+    scopes:
+      - "bluefly:a11y-findings"
+      - "bluefly:a11y-exceptions"
+      - "bluefly:a11y-baselines"
+    retention:
+      ttl_days: 365
+      compact_after_days: 30
+      delete_on_revocation: true
+    sovereignty:
+      allowed_regions:
+        - us-east-1
+        - us-west-2
+      allow_cloud_embedding: false
+    compaction:
+      enabled: true
+      strategy: evidence_preserving_summary
+      max_tokens: 4096
+    provenance:
+      required: true
+      cite_memory_fragments: true
+    policy:
+      cedar_policy: "policies/accessibility-memory.cedar"

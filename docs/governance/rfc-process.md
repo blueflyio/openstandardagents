@@ -1,13 +1,13 @@
 # Open Standard Agents (OSSA) RFC Process
 
 ## 1. Introduction
-The OSSA Request for Comments (RFC) process is the primary mechanism for proposing major new features, specifications, and protocol changes to the Open Standard Agents ecosystem (including UADP and manifest schemas).
+The OSSA Request for Comments (RFC) process is the primary mechanism for proposing major new features, specifications, and protocol changes to the Open Standard Agents ecosystem (including DUADP and manifest schemas).
 
 Our governance model is designed to be **neutral, decentralized, and community-driven**, inspired by the IETF, Rust RFCs, and W3C mechanisms.
 
 ## 2. When is an RFC necessary?
 You need to follow the RFC process if you intend to make "substantial" changes to the Open Standard Agents specifications or its reference implementations. What constitutes a "substantial" change is evolving, but may include:
-- A new feature that creates new API surface area for UADP.
+- A new feature that creates new API surface area for DUADP.
 - The removal of features that already shipped as part of a stable manifest schema (`v0.5.0` and above).
 - The introduction of new cryptographic trust tiers or signature requirements.
 
@@ -31,10 +31,10 @@ One paragraph explanation of the feature.
 Why are we doing this? What use cases does it support? What is the expected outcome?
 
 ### Detailed Design
-This is the bulk of the RFC. Explain the design in enough detail that somebody familiar with OSSA and UADP could understand it.
+This is the bulk of the RFC. Explain the design in enough detail that somebody familiar with OSSA and DUADP could understand it.
 
 ### Decentralization & Trust Impact
-How does this change affect the decentralization of the UADP registry model? Does it alter how identity or trust is resolved?
+How does this change affect the decentralization of the DUADP registry model? Does it alter how identity or trust is resolved?
 
 ### Drawbacks
 Why should we *not* do this?

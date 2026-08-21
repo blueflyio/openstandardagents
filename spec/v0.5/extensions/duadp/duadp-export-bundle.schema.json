@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/v0.5/extensions/duadp/duadp-export-bundle.schema.json",
+  "title": "DUADP export bundle",
+  "description": "Envelope returned by a host export endpoint (e.g. Drupal service ai_agents_ossa.duadp_export) when projecting an OSSA manifest into DUADP-facing documents.",
+  "type": "object",
+  "required": [
+    "format"
+  ],
+  "properties": {
+    "format": {
+      "type": "string",
+      "enum": [
+        "ossa-yaml",
+        "ossa-json",
+        "agents-json",
+        "a2a-agent-card",
+        "duadp-slice"
+      ],
+      "description": "Serialization profile; aligns with protocols.duadp.export.profile on the source manifest."
+    },
+    "document": {
+      "description": "Primary payload: parsed OSSA object or discovery slice.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "embedded_skills": {
+      "type": "array",
+      "description": "Optional inlined skill manifests when include_skills is true.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^(sha256|sha512):[a-f0-9]+$",
+      "description": "Optional digest of the serialized document for integrity."
+    }
+  },
+  "additionalProperties": true
+}

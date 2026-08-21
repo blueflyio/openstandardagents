@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/extensions/emotion.schema.json",
+  "title": "OSSA Emotion Extension",
+  "description": "Declares agent affective state signaling, tone calibration, and empathic alignment capabilities",
+  "type": "object",
+  "properties": {
+    "tone": {
+      "type": "string",
+      "enum": ["neutral", "professional", "empathic", "assertive", "encouraging"],
+      "default": "neutral",
+      "description": "Default conversational tone this agent adopts"
+    },
+    "adaptiveTone": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the agent dynamically adjusts tone based on user context signals"
+    },
+    "stateSignaling": {
+      "type": "object",
+      "description": "Configuration for how the agent signals its affective state",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the agent emits affective state signals"
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["uncertain", "confident", "frustrated", "engaged", "cautious"]
+          },
+          "description": "Affective states this agent may signal"
+        }
+      },
+      "additionalProperties": false
+    },
+    "empathyLevel": {
+      "type": "string",
+      "enum": ["off", "low", "medium", "high"],
+      "default": "low",
+      "description": "Level of empathic response calibration applied to agent outputs"
+    }
+  },
+  "additionalProperties": false
+}

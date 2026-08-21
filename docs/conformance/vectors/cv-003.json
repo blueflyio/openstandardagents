@@ -1,0 +1,62 @@
+{
+  "vector_id": "cv-003",
+  "title": "SET normalization: duplicate and out-of-order skill_ids MUST produce same hash",
+  "description": "RequirementGraph arrays (skill_ids, tool_ids, policy_ids) are SET-classified (LOCKED). Implementations MUST apply [...new Set(arr)].sort() (lexicographic) before canonicalization. A declaration with disordered or duplicated skill_ids MUST produce the same hash as the deduplicated, sorted (canonical) form.",
+  "status": "AUTHORED",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §3.3, §5 Step 1, §7 cv-003",
+  "normalization_rule": "[...new Set(arr)].sort() — lexicographic sort after Set deduplication",
+  "inputs": {
+    "a": {
+      "description": "Disordered + duplicate: z-skill first, z-skill repeated",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.set-normalization",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": []
+      },
+      "requirements": {
+        "skill_ids": ["z-skill", "a-skill", "z-skill"],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    },
+    "b": {
+      "description": "Canonical: deduplicated and sorted",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.set-normalization",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": []
+      },
+      "requirements": {
+        "skill_ids": ["a-skill", "z-skill"],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    }
+  },
+  "expected": {
+    "a": {
+      "capability_definition_hash": "bciqm7tjjuojrbrogae3eh74ej5ubimxbnw7u5y2j7v7gt5ybrmzshfy",
+      "normalized_skill_ids": ["a-skill", "z-skill"]
+    },
+    "b": {
+      "capability_definition_hash": "bciqm7tjjuojrbrogae3eh74ej5ubimxbnw7u5y2j7v7gt5ybrmzshfy",
+      "normalized_skill_ids": ["a-skill", "z-skill"]
+    }
+  },
+  "assertions": [
+    {
+      "assert": "eq",
+      "operands": ["a", "b"],
+      "reason": "SET semantics on RequirementGraph arrays: both inputs normalize to ['a-skill', 'z-skill'] before canonicalization."
+    }
+  ]
+}

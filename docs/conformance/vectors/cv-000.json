@@ -1,0 +1,43 @@
+{
+  "vector_id": "cv-000",
+  "title": "Representation bootstrap: sha256('') wire encoding",
+  "description": "Tests the wire encoding pipeline (base32 + multihash + multibase) independently of the capability hash pipeline. Every implementation MUST produce this exact string. This vector validates the encoding algorithm alone, without depending on any CapabilityDefinitionHashInput field classification.",
+  "status": "CONFIRMED",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §6; blu-cli/tests/representation.test.ts",
+  "input": {
+    "type": "raw_sha256",
+    "description": "sha256 of the empty byte string",
+    "sha256_input": "",
+    "sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "encoding_steps": {
+    "1_multihash_prefix": "0x12 0x20",
+    "2_multihash_bytes": "0x12 0x20 + 32 sha256 digest bytes = 34 bytes total",
+    "3_base32": "RFC 4648 lowercase, no padding, over 34 multihash bytes",
+    "4_multibase": "prepend 'b' (base32 lowercase multibase prefix)"
+  },
+  "expected": {
+    "wire": "bciqohmgeikmpyhautl57jsezn64sij5oihsgjg4tjssjlgi3pbjlqvi"
+  },
+  "assertions": [
+    {
+      "assert": "eq",
+      "field": "wire",
+      "expected": "bciqohmgeikmpyhautl57jsezn64sij5oihsgjg4tjssjlgi3pbjlqvi",
+      "reason": "Permanent representation bootstrap — validates base32+multihash+multibase pipeline in isolation."
+    },
+    {
+      "assert": "length",
+      "field": "wire",
+      "expected": 56,
+      "reason": "1 multibase prefix + 55 base32 chars (ceil(34 * 8 / 5) = ceil(272 / 5) = 55) = 56 total."
+    },
+    {
+      "assert": "prefix",
+      "field": "wire",
+      "expected": "b",
+      "reason": "Multibase prefix 'b' = base32 lowercase (RFC 4648)."
+    }
+  ]
+}

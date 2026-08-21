@@ -1,0 +1,109 @@
+apiVersion: contractplane/v0.1
+kind: WorkflowEventMap
+metadata:
+  name: contractplane-workflow-events
+  version: 0.1.0
+workflows:
+  - id: contract-publish
+    name: Contract Publish
+    provider: contractplane-core
+    description: Publish or update a contract artifact and record evidence.
+    interfaces:
+      - bin/ossa
+      - src/services/registry/registry.service.ts
+    emits:
+      required:
+        - contract.publish
+      optional:
+        - compatibility.check
+
+  - id: compatibility-check
+    name: Compatibility Check
+    provider: contractplane-core
+    description: Evaluate whether a deployment profile and provider set are promotable.
+    interfaces:
+      - contractplane/compatibility/matrix.yaml
+      - src/data/platform-matrix.ts
+    emits:
+      required:
+        - compatibility.check
+      optional: []
+
+  - id: policy-decision
+    name: Policy Decision
+    provider: compliance-engine
+    description: Evaluate policy and record an allow, deny, or warn decision.
+    interfaces:
+      - src/services/governance-client.service.ts
+      - src/services/governance/cedar-validator.service.ts
+    emits:
+      required:
+        - policy.decision
+      optional: []
+
+  - id: did-resolution
+    name: DID Resolution
+    provider: agent-protocol
+    description: Resolve identity documents for trust and registration workflows.
+    interfaces:
+      - src/cli/commands/verify.ts
+      - src/services/trust/trust.service.ts
+    emits:
+      required:
+        - did.resolve
+      optional: []
+
+  - id: attestation-verify
+    name: Attestation Verify
+    provider: compliance-engine
+    description: Verify signed provenance or release attestation material.
+    interfaces:
+      - src/services/trust/trust.service.ts
+      - contractplane/trace/envelope/trace-event.schema.json
+    emits:
+      required:
+        - attestation.verify
+      optional: []
+
+  - id: registration-decision
+    name: Registration Decision
+    provider: agent-protocol
+    description: Accept or reject a registration request after policy and identity checks.
+    interfaces:
+      - src/cli/commands/register.ts
+      - src/cli/commands/discover.ts
+    emits:
+      required:
+        - policy.decision
+      optional:
+        - registration.accepted
+        - registration.rejected
+
+  - id: release-promotion
+    name: Release Promotion
+    provider: contractplane-core
+    description: Promote a release candidate after compatibility, policy, and evidence gates pass.
+    interfaces:
+      - contractplane/release/policy.md
+      - .gitlab/release-automation
+    emits:
+      required:
+        - release.promotion.requested
+        - release.promotion.approved
+        - release.promotion.completed
+      optional:
+        - compatibility.check
+        - policy.decision
+        - attestation.verify
+
+  - id: trust-posture-update
+    name: Trust Posture Update
+    provider: agent-tracer
+    description: Record changes to the trust posture of a contract, provider, or deployment.
+    interfaces:
+      - src/services/trust/trust.service.ts
+      - src/observability/index.ts
+    emits:
+      required:
+        - trust.posture.updated
+      optional: []

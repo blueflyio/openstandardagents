@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/v0.5/registry.schema.json",
+  "title": "OSSA v0.5 Agent Registry Index",
+  "description": "Well-known and project-local agent registry document shape.",
+  "type": "object",
+  "required": ["version", "agents"],
+  "properties": {
+    "version": { "type": "string", "const": "0.5" },
+    "spec": {
+      "type": "string",
+      "format": "uri",
+      "description": "URI to OSSA spec bundle (e.g. /.well-known/ossa.json)"
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "manifest"],
+        "properties": {
+          "name": { "type": "string" },
+          "manifest": { "type": "string" },
+          "did": { "type": "string" },
+          "gaid": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

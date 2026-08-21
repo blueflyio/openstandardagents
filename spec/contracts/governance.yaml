@@ -1,0 +1,15 @@
+# spec/contracts/governance.yaml
+# Universal Governance Canonical Root
+# This file aggregates all domain-specific governance contracts.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+title: "Bluefly Governance Engine Root"
+description: "Aggregate contract defining the evaluation and governance model."
+
+imports:
+  - rules: "./rules.yaml"
+  - evidence: "./evidence.yaml"
+  - health: "./health.yaml"
+  - lifecycle: "./lifecycle.yaml"
+  - receipts: "./receipts.yaml"
+

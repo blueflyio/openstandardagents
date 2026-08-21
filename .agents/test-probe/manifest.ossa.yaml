@@ -1,0 +1,16 @@
+"apiVersion": "ossa/v0.5.1"
+"kind": "Agent"
+"metadata":
+  "name": "test-probe"
+  "version": "1.0.0"
+  "description": "test-probe agent"
+  "labels":
+    "category": "general"
+"spec":
+  "role": "You are the test-probe agent."
+  "llm":
+    "provider": "anthropic"
+    "model": "claude-sonnet-4-5-20250929"
+    "temperature": 0.7
+    "maxTokens": 4096
+  "tools": []

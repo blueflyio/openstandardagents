@@ -1,5 +1,5 @@
 {
-  "uri": "uadp://default/code-assistant",
+  "uri": "duadp://code-assistant",
   "name": "code-assistant",
   "version": "1.0.0",
   "ossaVersion": "ossa/v0.4",

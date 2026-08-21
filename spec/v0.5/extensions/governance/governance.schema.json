@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/v0.5/extensions/governance.schema.json",
+  "title": "OSSA Governance Extension",
+  "description": "Implementation-agnostic governance configuration for agent authorization, quality gates, and compliance. Any governance provider (Cedar, OPA, custom) can consume this configuration.",
+  "type": "object",
+  "properties": {
+    "authorization": {
+      "type": "object",
+      "description": "Authorization requirements for this agent",
+      "properties": {
+        "clearance_level": {
+          "type": "integer",
+          "description": "Required clearance level (0=public, 1=junior, 2=standard, 3=senior, 4=principal, 5=system)",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 1
+        },
+        "tool_permissions": {
+          "type": "array",
+          "description": "Required tool access permissions",
+          "items": {
+            "type": "object",
+            "required": ["tool", "risk_level"],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "description": "Tool identifier (e.g. gitlab_api, llm_inference)"
+              },
+              "risk_level": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "critical"],
+                "description": "low=read-only, medium=write/reversible, high=destructive, critical=system-level"
+              },
+              "requires_approval": {
+                "type": "boolean",
+                "default": false,
+                "description": "Requires human approval before execution"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "policy_references": {
+          "type": "array",
+          "description": "External policy IDs (implementation-specific)",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-_]+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "quality_requirements": {
+      "type": "object",
+      "description": "Quality metrics and thresholds for deployment gates",
+      "properties": {
+        "confidence_threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 70,
+          "description": "Minimum confidence score required (%). Production: 90-95, Staging: 70-85, Dev: 50-70"
+        },
+        "test_coverage_threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 60,
+          "description": "Minimum test coverage percentage"
+        },
+        "security_score_threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 70,
+          "description": "Minimum security scan score"
+        },
+        "max_vulnerability_count": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Maximum allowed vulnerabilities (production should be 0)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "compliance": {
+      "type": "object",
+      "description": "Compliance and regulatory requirements",
+      "properties": {
+        "frameworks": {
+          "type": "array",
+          "description": "Required compliance frameworks",
+          "items": {
+            "type": "string",
+            "enum": ["SOC2", "HIPAA", "GDPR", "PCI-DSS"]
+          }
+        },
+        "data_classification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted"],
+          "default": "internal",
+          "description": "public=open, internal=company, confidential=sensitive, restricted=PII/PHI/PCI"
+        },
+        "audit_logging_required": {
+          "type": "boolean",
+          "default": false,
+          "description": "Requires audit logging for all actions"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

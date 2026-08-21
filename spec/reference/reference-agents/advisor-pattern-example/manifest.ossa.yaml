@@ -1,0 +1,57 @@
+apiVersion: ossa/v0.5
+kind: Agent
+
+metadata:
+  name: advisor-pattern-example
+  version: 1.0.0
+  namespace: blueflyio
+  description: |
+    Example manifest showing spec.llm.advisor_pattern (primary model + advisor on escalation).
+    Maps to IDE flows where a faster model runs by default and a frontier model is consulted
+    when triggers fire. Distinct from token_efficiency.routing cascade (complexity tiers).
+
+spec:
+  role: |
+    You are an example agent. Use the primary model for normal work. The runtime may
+    consult the advisor model when escalation triggers match.
+
+  llm:
+    provider: ${LLM_PROVIDER:-anthropic}
+    model: ${LLM_MODEL:-claude-sonnet-4-20250514}
+    temperature: 0.2
+    max_tokens: 8192
+    fallback_models:
+      - provider: openai
+        model: gpt-4o
+        max_tokens: 4096
+    advisor_pattern:
+      enabled: true
+      primary_capability_tier: balanced
+      advisor:
+        provider: ${LLM_ADVISOR_PROVIDER:-anthropic}
+        model: ${LLM_ADVISOR_MODEL:-claude-opus-4-20250514}
+        temperature: 0.1
+        max_tokens: 8192
+      escalation_triggers:
+        - ambiguous_error
+        - stuck_or_looping
+        - architecture_decision
+        - security_sensitive
+      max_advisor_calls_per_turn: 1
+      max_advisor_calls_per_session: 20
+      handoff: guidance_to_primary
+
+  autonomy:
+    level: assisted
+    requires_approval: false
+
+token_efficiency:
+  routing:
+    strategy: cost_optimized
+    cascade:
+      - haiku
+      - sonnet
+      - opus
+    complexity_threshold:
+      - 0.3
+      - 0.7

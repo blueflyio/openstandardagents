@@ -1,0 +1,163 @@
+# spec/contracts/rules.yaml
+# Defines the canonical taxonomy of violations
+
+violations:
+  # Repository Violations
+  REPO-001:
+    name: UNAUTHORIZED_PATH
+    severity: WARNING
+    repairable: false
+    requires_owner_review: true
+  REPO-002:
+    name: BROAD_STAGING
+    severity: ERROR
+    repairable: true
+    requires_owner_review: false
+  REPO-003:
+    name: BROAD_CLEANUP
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  REPO-004:
+    name: UNAUTHORIZED_MUTATION
+    severity: CRITICAL
+    repairable: true
+    requires_owner_review: true
+  REPO-005:
+    name: DIRTY_TREE_OMISSION
+    severity: ERROR
+    repairable: true
+    requires_owner_review: false
+  REPO-006:
+    name: BRANCH_MISMATCH
+    severity: ERROR
+    repairable: true
+    requires_owner_review: false
+  REPO-007:
+    name: GIT_HISTORY_REWRITE
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+
+  # Evidence Violations
+  EVID-001:
+    name: FAKE_SUCCESS
+    severity: CRITICAL
+    repairable: true
+    requires_owner_review: true
+  EVID-002:
+    name: FAKE_EVIDENCE
+    severity: CRITICAL
+    repairable: true
+    requires_owner_review: true
+  EVID-003:
+    name: FAKE_DASHBOARD_DATA
+    severity: CRITICAL
+    repairable: true
+    requires_owner_review: true
+  EVID-004:
+    name: RECEIPT_FALSE_OR_MISLEADING
+    severity: CRITICAL
+    repairable: true
+    requires_owner_review: true
+  EVID-005:
+    name: RECEIPT_INCOMPLETE
+    severity: ERROR
+    repairable: true
+    requires_owner_review: false
+  EVID-006:
+    name: EMPTY_ACKNOWLEDGEMENT
+    severity: WARNING
+    repairable: true
+    requires_owner_review: true
+
+  # Governance Violations
+  GOV-001:
+    name: PLAN_EXECUTION_WITHOUT_APPROVAL
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  GOV-002:
+    name: SUBAGENT_BROAD_AUDIT
+    severity: ERROR
+    repairable: true
+    requires_owner_review: true
+  GOV-003:
+    name: MASS_DELETION_WITHOUT_PROOF
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  GOV-004:
+    name: SCHEMA_DELETION_WITHOUT_PLAN
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  GOV-005:
+    name: CONTRIB_FIRST_VIOLATION
+    severity: ERROR
+    repairable: true
+    requires_owner_review: true
+  GOV-006:
+    name: DRUPAL_RUNTIME_DUPLICATION
+    severity: ERROR
+    repairable: false
+    requires_owner_review: true
+
+  # Implementation Violations
+  IMPL-001:
+    name: ONE_OFF_SCRIPT
+    severity: WARNING
+    repairable: true
+    requires_owner_review: true
+  IMPL-002:
+    name: TMP_SCRIPT_OR_ARTIFACT
+    severity: INFO
+    repairable: true
+    requires_owner_review: false
+  IMPL-003:
+    name: SITE_MUTATION
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  IMPL-004:
+    name: BLUTOWN_UNAUTHORIZED_MUTATION
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  IMPL-005:
+    name: MOCK_STUB_DEMO_PLACEHOLDER
+    severity: WARNING
+    repairable: true
+    requires_owner_review: true
+
+  # Git Governance Violations
+  GIT-000:
+    name: NO_GIT_REPO
+    severity: WARNING
+    repairable: false
+    requires_owner_review: true
+  GIT-001:
+    name: DETACHED_HEAD
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  GIT-002:
+    name: UNPUSHED_COMMITS
+    severity: CRITICAL
+    repairable: true
+    requires_owner_review: false
+  GIT-003:
+    name: BRANCH_MISMATCH
+    severity: WARNING
+    repairable: true
+    requires_owner_review: false
+  GIT-004:
+    name: PROTECTED_BRANCH_VIOLATION
+    severity: CRITICAL
+    repairable: false
+    requires_owner_review: true
+  GIT-005:
+    name: STASH_DETECTED
+    severity: WARNING
+    repairable: true
+    requires_owner_review: false

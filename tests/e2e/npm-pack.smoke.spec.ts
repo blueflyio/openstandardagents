@@ -14,6 +14,7 @@
 import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import { execSync } from 'child_process';
 import { existsSync, mkdirSync, rmSync, readFileSync, statSync } from 'fs';
+import { rm } from 'node:fs/promises';
 import { join } from 'path';
 import { z } from 'zod';
 import { API_VERSION } from '../../../src/version.js';
@@ -54,30 +55,35 @@ function exec(command: string, cwd: string = projectRoot): string {
 }
 
 /**
- * DRY Helper: Clean up temp directory
+ * DRY Helper: Clean up temp directory (async rm avoids macOS ENOTEMPTY races on deep trees).
  */
-function cleanupTempDir() {
-  if (existsSync(tempDir)) {
-    rmSync(tempDir, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-      retryDelay: 100,
-    });
+async function cleanupTempDir(): Promise<void> {
+  if (!existsSync(tempDir)) {
+    return;
   }
+  const delays = [100, 200, 400, 600, 800, 1000];
+  for (let i = 0; i < delays.length; i++) {
+    try {
+      await rm(tempDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 });
+      return;
+    } catch {
+      await new Promise((r) => setTimeout(r, delays[i]));
+    }
+  }
+  rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 describe('Smoke Test: npm pack Installation', () => {
   let tarballPath: string;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     // Ensure build exists
     if (!existsSync(join(projectRoot, 'dist'))) {
       throw new Error('Build not found. Run "npm run build" first.');
     }
 
     // Clean and create temp directory
-    cleanupTempDir();
+    await cleanupTempDir();
     mkdirSync(tempDir, { recursive: true });
 
     // Create tarball
@@ -96,15 +102,18 @@ describe('Smoke Test: npm pack Installation', () => {
     if (!existsSync(tarballPath)) {
       throw new Error(`Tarball not created: ${tarballPath}`);
     }
-  });
+  }, 120_000);
 
-  afterAll(() => {
-    // Cleanup
-    cleanupTempDir();
+  afterAll(async () => {
     if (tarballPath && existsSync(tarballPath)) {
-      rmSync(tarballPath, { force: true });
+      try {
+        rmSync(tarballPath, { force: true });
+      } catch {
+        // best-effort; temp dir cleanup may still remove it
+      }
     }
-  });
+    await cleanupTempDir();
+  }, 90_000);
 
   describe('Package Structure', () => {
     it('package.json has required fields', () => {

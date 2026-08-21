@@ -670,7 +670,7 @@ MIT - Use freely in your projects!
 
 ## Credits
 
-Created by the BlueFly Agents Platform team.
+Created by the bluefly.io Agents Platform team.
 
 Powered by:
 - GitLab Duo Agent Platform

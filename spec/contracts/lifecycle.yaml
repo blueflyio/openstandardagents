@@ -1,0 +1,28 @@
+# spec/contracts/lifecycle.yaml
+# Defines the Universal Governance Lifecycle
+
+lifecycle:
+  - id: 1
+    step: OBSERVE
+    description: Collect raw evidence (e.g., git status, directory structures, rule hashes) without mutation.
+  - id: 2
+    step: CLASSIFY
+    description: Determine the artifact type, ownership, and violation class.
+  - id: 3
+    step: EVALUATE
+    description: Evaluate classified evidence against governance rules to produce findings.
+  - id: 4
+    step: DECIDE
+    description: Apply policy engine rules to evaluation results to determine the required response.
+  - id: 5
+    step: AUTHORIZE
+    description: Request or verify authorization (human or policy) for the determined response.
+  - id: 6
+    step: EXECUTE
+    description: Perform the authorized action or minimum approved repair.
+  - id: 7
+    step: VERIFY
+    description: Demonstrate the action successfully resolved the issue or achieved the desired state.
+  - id: 8
+    step: RECEIPT
+    description: Produce immutable evidence of the state, decisions, and changes.

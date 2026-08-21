@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openstandardagents.org/schemas/v0.5/policy-binding.schema.json",
+  "title": "OSSA v0.5 Policy Binding",
+  "description": "References external policy authority (Cedar packs, compliance-engine) without embedding policy source.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^ossa/v0\\.5(\\.[0-9]+)?$"
+    },
+    "kind": {
+      "type": "string",
+      "const": "PolicyBinding"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "complianceEngineUrl": { "type": "string", "format": "uri" },
+        "cedarPackIds": { "type": "array", "items": { "type": "string" } },
+        "policyReferences": { "type": "array", "items": { "type": "string" } },
+        "requiredLabels": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

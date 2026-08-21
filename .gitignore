@@ -57,6 +57,8 @@ tests/**/*.d.ts.map
 *.bash.old
 **/*.sh
 **/*.bash
+# Exception: MCP stdio launchers copied by `ossa workspace init` into .agents-workspace/mcp/
+!templates/workspace-mcp/*.sh
 
 # OS
 Thumbs.db
@@ -78,8 +80,7 @@ playwright-report/
 playwright/.cache/
 .cache/ms-playwright/
 bots/ossa-discord/dist/
-pnpm-lock.yaml
-pnpm-workspace.yaml
+# pnpm-lock.yaml and pnpm-workspace.yaml are tracked for v0.5.2+ recovery CI.
 
 # IDE personal files (keep commands/ and rules/)
 .cursor/plans/
@@ -91,6 +92,11 @@ pnpm-workspace.yaml
 
 # Agent runtime state (regenerated at runtime)
 .agents-workspace/
+memory/.dreams/
+memory/dreaming/
+
+# AI memory tool state (Cursor dreaming/memory, runtime-only)
+memory/
 
 # Migration state file contains environment-specific absolute paths
 # Should be regenerated at build time rather than committed to version control
@@ -146,3 +152,33 @@ sbom-*.json
 gl-sbom-*.cdx.json
 .gitlab/ci/_archived/
 AGENTS.md
+
+# Generated at build time — do not track
+src/generated/
+json/
+node_modules/
+packages/*/dist/
+
+# Gas Town (added by gt)
+.runtime/
+.logs/
+__pycache__/
+state.json
+CLAUDE.md
+CLAUDE.local.md
+
+# Beads issue tracker
+.beads/
+
+# Agent session checkpoint artifacts (raw transcripts, prompts, content
+# hashes) — accidentally committed under hash-prefixed root dirs by a
+# checkpoint/backup tool. Never belongs in tracked source. Pattern proven
+# against 99/7f5e5ddecb/, e4/0bdff736c5/, fb/f1448249bd/ (2026-08).
+/[0-9a-f][0-9a-f]/[0-9a-f]*/full.jsonl
+/[0-9a-f][0-9a-f]/[0-9a-f]*/content_hash.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/prompt.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/metadata.json
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/full.jsonl
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/content_hash.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/prompt.txt
+/[0-9a-f][0-9a-f]/[0-9a-f]*/*/metadata.json

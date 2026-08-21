@@ -1,0 +1,14 @@
+{
+  "name": "@bluefly/ossa-schema",
+  "version": "0.5.3",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./agent": "../../spec/v0.5/agent.schema.json",
+    "./skill": "../../spec/v0.5/skill.schema.json",
+    "./workflow": "../../spec/v0.5/workflow.schema.json",
+    "./registry": "../../spec/v0.5/registry.schema.json",
+    "./policy-binding": "../../spec/v0.5/policy-binding.schema.json",
+    "./well-known": "../../.well-known/ossa.json"
+  }
+}

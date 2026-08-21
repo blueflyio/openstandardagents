@@ -1,0 +1,32 @@
+domains:
+  api:
+    paths:
+      - "openapi/**"
+      - "src/api/**"
+      - "src/routes/**"
+    source_kind: openapi
+    prefix: REQ-API
+  agents:
+    paths:
+      - ".agents/**"
+      - ".gitlab/duo/**"
+      - "spec/**"
+      - "src/adapters/**"
+      - "src/mcp-server/**"
+    source_kind: ossa
+    prefix: REQ-AGENTS
+  policy:
+    paths:
+      - ".gitlab/**"
+      - "src/interfaces/**"
+      - "src/services/validation/**"
+      - "src/types/security.ts"
+    source_kind: policy
+    prefix: REQ-POLICY
+owners:
+  default_requirement_prefix: REQ-API
+control_plane:
+  project: blueflyio/ossa/openstandardagents
+  docs_project: blueflyio/agent-platform/tools/technical-docs
+  report_slug: requirements-control-plane
+  report_title: Requirements Control Plane

@@ -1,0 +1,52 @@
+apiVersion: contractplane/v0.1
+kind: ReleaseGatePolicy
+metadata:
+  name: trace-coverage
+  version: 0.1.0
+spec:
+  gateId: trace-coverage
+  gateMode: blocking
+  appliesTo:
+    profiles:
+      - cloud-managed-v0.5
+      - sovereign-managed-v0.5
+      - private-self-hosted-v0.5
+    releaseStages:
+      - candidate
+      - production
+  requires:
+    minimumTraceCoverage: 1
+    acceptedEnvelopeSchema: contractplane/trace/envelope/trace-event.schema.json
+    acceptedContextSchema: contractplane/trace/envelope/trace-context.schema.json
+    workflows:
+      - workflowId: contract-publish
+        requiredEvents:
+          - contract.publish
+      - workflowId: compatibility-check
+        requiredEvents:
+          - compatibility.check
+      - workflowId: policy-decision
+        requiredEvents:
+          - policy.decision
+      - workflowId: did-resolution
+        requiredEvents:
+          - did.resolve
+      - workflowId: attestation-verify
+        requiredEvents:
+          - attestation.verify
+      - workflowId: release-promotion
+        requiredEvents:
+          - release.promotion.requested
+          - release.promotion.approved
+          - release.promotion.completed
+      - workflowId: trust-posture-update
+        requiredEvents:
+          - trust.posture.updated
+  exceptions:
+    authority: oracle-production-authority
+    approvalRequirements:
+      minApprovers: 2
+      approverRoles:
+        - release-authority
+        - trust-governance
+      evidenceCommentRequired: true

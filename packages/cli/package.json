@@ -1,0 +1,26 @@
+{
+  "name": "@bluefly/ossa-cli",
+  "version": "0.5.3",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "ossa": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bluefly/ossa-discovery": "workspace:*",
+    "@bluefly/ossa-identity": "workspace:*",
+    "@bluefly/ossa-validator": "workspace:*",
+    "commander": "^13.1.0",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "vector_id": "cv-002",
+  "title": "Governance divergence: approval_required MUST produce different hashes",
+  "description": "Security property test. Same outcome + requirements. approval_required: false vs approval_required: true MUST produce different capability_definition_hash values. Non-repudiation depends on this: replay cannot distinguish a human-approved execution chain from an autonomous one without hash-level divergence.",
+  "status": "AUTHORED",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §3.4, §7 cv-002, §9",
+  "inputs": {
+    "a": {
+      "description": "Autonomous execution chain: approval_required false",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.minimal",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": []
+      },
+      "requirements": {
+        "skill_ids": [],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    },
+    "b": {
+      "description": "Human-approved execution chain: approval_required true",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.minimal",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": []
+      },
+      "requirements": {
+        "skill_ids": [],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": true
+      }
+    }
+  },
+  "expected": {
+    "a": {
+      "capability_definition_hash": "bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq",
+      "approval_required": false
+    },
+    "b": {
+      "capability_definition_hash": "bciqkvm3izxfwm5fuisgd6ldj64ntmqkai36qqf77p5tpeu6ouprt5ly",
+      "approval_required": true
+    }
+  },
+  "assertions": [
+    {
+      "assert": "diverge",
+      "operands": ["a", "b"],
+      "reason": "approval_required is identity-bearing in GovernanceContract (OSSA v1.0 LOCKED). Different authorization models MUST produce different hashes."
+    },
+    {
+      "assert": "eq",
+      "operand": "a",
+      "field": "capability_definition_hash",
+      "expected": "bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq",
+      "reason": "approval_required: false baseline (= cv-001 hash: identical CapabilityDefinitionHashInput)."
+    },
+    {
+      "assert": "eq",
+      "operand": "b",
+      "field": "capability_definition_hash",
+      "expected": "bciqkvm3izxfwm5fuisgd6ldj64ntmqkai36qqf77p5tpeu6ouprt5ly",
+      "reason": "approval_required: true baseline."
+    }
+  ]
+}

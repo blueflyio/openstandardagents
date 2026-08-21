@@ -1,0 +1,75 @@
+{
+  "vector_id": "cv-004",
+  "title": "Schema version: different capability_schema_version MUST produce different hashes",
+  "description": "capability_schema_version participates in CapabilityDefinitionHashInput to provide explicit standards invalidation. Two inputs identical except capability_schema_version MUST produce different hashes. This allows systems to mechanically distinguish hashes derived under different OSSA versions without inspecting individual field values.",
+  "status": "AUTHORED",
+  "ossa_version": "ossa.v1.0",
+  "reference": "ossa-capability-identity-v1.0.md §3.1, §7 cv-004, §9",
+  "inputs": {
+    "a": {
+      "description": "OSSA v1.0 (current standards version)",
+      "capability_schema_version": "ossa.v1.0",
+      "outcome": {
+        "outcome_id": "ossa.test.minimal",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": []
+      },
+      "requirements": {
+        "skill_ids": [],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    },
+    "b": {
+      "description": "Hypothetical OSSA v2.0 — same outcome/requirements/governance, different schema version constant",
+      "capability_schema_version": "ossa.v2.0",
+      "outcome": {
+        "outcome_id": "ossa.test.minimal",
+        "outcome_version": "0.0.0",
+        "outcome_postconditions": []
+      },
+      "requirements": {
+        "skill_ids": [],
+        "tool_ids": [],
+        "policy_ids": []
+      },
+      "governance": {
+        "approval_required": false
+      }
+    }
+  },
+  "expected": {
+    "a": {
+      "capability_definition_hash": "bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq",
+      "capability_schema_version": "ossa.v1.0"
+    },
+    "b": {
+      "capability_definition_hash": "bciqfa4w4bgf4r2oobfspu5f3e2xrixfmwwqjbum2qhxbsce26j3xuqq",
+      "capability_schema_version": "ossa.v2.0"
+    }
+  },
+  "assertions": [
+    {
+      "assert": "diverge",
+      "operands": ["a", "b"],
+      "reason": "capability_schema_version is identity-bearing. A hash under ossa.v1.0 MUST be mechanically distinct from one under any future OSSA version, even with identical outcome, requirements, and governance."
+    },
+    {
+      "assert": "eq",
+      "operand": "a",
+      "field": "capability_definition_hash",
+      "expected": "bciqpuoef2bjjuoq3josu5cdcnt7lgaiizrp2zsobrf43q2liiq6imtq",
+      "reason": "ossa.v1.0 baseline (= cv-001 hash: identical CapabilityDefinitionHashInput)."
+    },
+    {
+      "assert": "eq",
+      "operand": "b",
+      "field": "capability_definition_hash",
+      "expected": "bciqfa4w4bgf4r2oobfspu5f3e2xrixfmwwqjbum2qhxbsce26j3xuqq",
+      "reason": "ossa.v2.0 baseline."
+    }
+  ]
+}

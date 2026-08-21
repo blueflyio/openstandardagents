@@ -1,0 +1,120 @@
+openapi: 3.1.0
+info:
+  title: OSSA Invocation API
+  version: 0.5.2
+  description: |
+    Normative HTTP surface for agent validation, discovery, and DID resolution.
+    Standards-repo contract only; no wizard/export/deploy endpoints.
+  contact:
+    name: Bluefly OSSA maintainers
+    url: https://gitlab.com/blueflyio/ossa/openstandardagents
+servers:
+  - url: https://openstandardagents.org
+    description: Reference server (implementations live in consumer runtimes)
+tags:
+  - name: invocation
+    description: OSSA normative HTTP invocation (validation, discovery, DID resolution under v0.5)
+paths:
+  /v0.5/validate:
+    post:
+      operationId: validateManifest
+      tags:
+        - invocation
+      summary: Validate an OSSA manifest against v0.5 schemas
+      description: |
+        Validates a JSON OSSA manifest body against published v0.5 JSON Schemas with optional conformance profile.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [manifest]
+              properties:
+                manifest:
+                  type: object
+                  additionalProperties: true
+                profile:
+                  type: string
+                  default: baseline
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+        '400':
+          description: Invalid request
+  /v0.5/discover:
+    get:
+      operationId: discoverFromOrigin
+      tags:
+        - invocation
+      summary: Fetch and validate /.well-known/ossa.json from an origin
+      description: |
+        Loads the origin's OSSA `.well-known` discovery document via HTTPS and verifies it conforms to `WellKnownOssa`.
+      parameters:
+        - name: origin
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+      responses:
+        '200':
+          description: Discovery document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WellKnownOssa'
+  /v0.5/resolve-did:
+    get:
+      operationId: resolveDid
+      tags:
+        - invocation
+      summary: Resolve a did:web agent document
+      description: |
+        Resolves a `did:web` identifier per W3C patterns and returns the corresponding agent/host document as JSON for validation.
+      parameters:
+        - name: did
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resolved DID document
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+components:
+  schemas:
+    ValidationResult:
+      type: object
+      required: [valid]
+      properties:
+        valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              path:
+                type: string
+              message:
+                type: string
+    WellKnownOssa:
+      type: object
+      required: [version, schemas]
+      properties:
+        version:
+          type: string
+        schemas:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri

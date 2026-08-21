@@ -33,7 +33,7 @@ export interface UadpDataProvider {
 }
 
 /**
- * Mount UADP protocol endpoints on an Express router.
+ * Mount DUADP protocol endpoints on an Express router.
  *
  * Usage:
  * ```ts
@@ -55,8 +55,8 @@ export function createUadpRouter(config: UadpNodeConfig, provider: UadpDataProvi
   if (provider.listPeers) capabilities.push('federation');
   if (provider.validateManifest) capabilities.push('validation');
 
-  // /.well-known/uadp.json
-  router.get('/.well-known/uadp.json', (_req: Request, res: Response) => {
+  // /.well-known/duadp.json
+  router.get('/.well-known/duadp.json', (_req: Request, res: Response) => {
     const manifest: UadpManifest = {
       protocol_version: '0.1.0',
       node_name: config.nodeName,
