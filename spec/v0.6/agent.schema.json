@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/agent.schema.json",
+  "title": "OSSA v0.6 Agent",
+  "description": "An Agent is a specialized Actor that can reason, plan, and call tools. It extends Actor by COMPOSITION-BY-REFERENCE: it carries its own agent:// identity AND an actor_ref pointing to its actor:// identity (it does NOT inherit the Actor schema via allOf). An Agent OWNS task execution, tool use, and memory proposal. See docs/decisions/0001-ossa-actor-agent-delegation-memory.md.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "identity", "actor_ref", "agent"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^ossa/v0\\.6(\\.[0-9]+(-[a-zA-Z0-9.]+)?)?$",
+      "examples": ["ossa/v0.6", "ossa/v0.6.0"]
+    },
+    "kind": {
+      "const": "Agent"
+    },
+    "identity": {
+      "allOf": [
+        { "$ref": "common/identity.schema.json" },
+        {
+          "properties": {
+            "canonical_identity_key": {
+              "pattern": "^agent://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          }
+        }
+      ],
+      "description": "Agent identity. canonical_identity_key MUST use the agent:// scheme."
+    },
+    "actor_ref": {
+      "type": "string",
+      "description": "Canonical identity key of the Actor this Agent IS. Reference, not inheritance.",
+      "pattern": "^actor://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "agent": {
+      "type": "object",
+      "required": ["reasoning_profile"],
+      "properties": {
+        "reasoning_profile": {
+          "type": "string",
+          "enum": ["tool-using", "planning", "reactive", "deliberative", "reflexive"],
+          "description": "Dominant reasoning mode of the Agent."
+        },
+        "tool_capabilities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tool identifiers this Agent is able to call."
+        },
+        "memory_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["memory.read", "memory.propose", "memory.search"]
+          },
+          "description": "Memory operations this Agent may perform. An Agent reads, searches and PROPOSES memory only. memory.approve is excluded because approval is reserved for a human Actor: memory.schema.json constrains approved_by to actor:// and requires it once status reaches approved or published. memory.publish and memory.revoke are likewise not offered to an Agent here — the ADR does not establish who owns those transitions, and inventing an answer in an enum is how the approve contradiction arose."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

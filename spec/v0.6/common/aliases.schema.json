@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/common/aliases.schema.json",
+  "title": "OSSA v0.6 Aliases",
+  "description": "Human- and platform-friendly handles for an OSSA object. ALIASES ONLY: none of these are identity. They resolve TO a canonical_identity_key and MUST NOT be used as the primary key in any contract, policy, or audit record. They are mutable and may collide across namespaces.",
+  "type": "object",
+  "properties": {
+    "names": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Free-form or display names. Alias only."
+    },
+    "display_names": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Presentation names shown in UIs. Alias only."
+    },
+    "gaids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Global Agent IDs (e.g. did:bluefly:agent:...). Alias only — a GAID resolves to a canonical_identity_key, it is not the key."
+    },
+    "drupal_machine_names": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+      "description": "Drupal machine names. Alias only."
+    },
+    "marketplace_slugs": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "description": "Marketplace listing slugs. Alias only."
+    },
+    "folder_names": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "On-disk folder names. Alias only."
+    }
+  },
+  "additionalProperties": true
+}

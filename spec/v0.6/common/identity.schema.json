@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/common/identity.schema.json",
+  "title": "OSSA v0.6 Identity",
+  "description": "Shared identity block for all v0.6 first-class objects (Actor, Agent, Delegation, Memory). The canonical_identity_key is the single authoritative handle; it is generated from namespace + uuid. All names, GAIDs, machine names, and slugs are aliases only (see aliases.schema.json). Each consuming schema narrows canonical_identity_key to its own scheme (actor:// agent:// delegation:// memory://).",
+  "type": "object",
+  "required": ["namespace", "uuid", "canonical_identity_key"],
+  "properties": {
+    "namespace": {
+      "type": "string",
+      "description": "Authority namespace that scopes the uuid (e.g. an org, tenant, or platform domain).",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "RFC 4122 UUID, unique within the namespace.",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "canonical_identity_key": {
+      "type": "string",
+      "description": "Generated, authoritative identity key of the form <scheme>://{namespace}/{uuid} where scheme is one of actor|agent|memory|delegation. This is the ONLY value that may be used as a primary key in contracts, policy, and audit.",
+      "pattern": "^(actor|agent|memory|delegation)://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "aliases": {
+      "$ref": "aliases.schema.json",
+      "description": "Non-authoritative handles that resolve to canonical_identity_key."
+    }
+  },
+  "additionalProperties": true
+}
