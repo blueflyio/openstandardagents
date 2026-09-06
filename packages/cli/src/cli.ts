@@ -170,7 +170,7 @@ program
   });
 
 program
-  .command('export')
+  .command('export-bundle')
   .argument('<manifest>', 'Path to .ossa.yaml manifest')
   .description('Export perfect-agent bundle (AGENTS.md, SKILL.md, agent-card.json, MCP stub, evals, governance)')
   .option('-o, --output <dir>', 'Output directory', 'dist/perfect-agent')
