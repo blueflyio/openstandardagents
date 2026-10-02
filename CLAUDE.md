@@ -1,15 +1,14 @@
 # AI Assistant Instructions
 
-**This file is a pointer. The rules are in AGENTS.md. The bible is OWNERSHIP.md.**
+**This file is a pointer. The rules are in AGENTS.md. Platform ownership authority is [BluCity-Docs OWNERSHIP.md](https://gitlab.com/blueflyio/blu/blucity-docs/-/blob/release/v0.1.x/OWNERSHIP.md).**
 
 ## BEFORE YOU DO ANYTHING
 
-1. **Read [`OWNERSHIP.md`](./OWNERSHIP.md)** — the BIBLE. Platform ownership, separation of duties, authority map, deployed sites, decision tree. If anything changes during your session, UPDATE OWNERSHIP.md.
+1. **Read [BluCity-Docs `OWNERSHIP.md`](https://gitlab.com/blueflyio/blu/blucity-docs/-/blob/release/v0.1.x/OWNERSHIP.md)** and [BLU-BIBLE](https://gitlab.com/blueflyio/blu/blucity-docs/-/blob/release/v0.1.x/Engineering-Standard/indexes/BLU-BIBLE.md) — platform ownership and authority map. Ownership changes go to BluCity-Docs, not this repo.
 2. **Read [`AGENTS.md`](./AGENTS.md)** — how to build. Rules, commands, patterns, prohibitions. This is what you follow.
-3. **Read [`plans/01-bluefly-platform-map/`](./plans/01-bluefly-platform-map/)** — what exists. Project inventory, service architecture, dependencies.
-4. **Read NAS docs** — `/Volumes/AgentPlatform/config/`, `/Volumes/AgentPlatform/applications/Wikis/`, `/Volumes/AgentPlatform/storage/Research/`
+3. **Read NAS config** — `/Volumes/AgentPlatform/config/` (documentation authority is BluCity-Docs on GitLab, not the NAS)
 
-If you haven't read 1-3, you WILL duplicate work, break ownership boundaries, or create something that already exists. STOP and read them.
+If you haven't read 1-2, you WILL duplicate work, break ownership boundaries, or create something that already exists. STOP and read them.
 
 ## Paths
 
@@ -25,9 +24,8 @@ If you haven't read 1-3, you WILL duplicate work, break ownership boundaries, or
 
 - [`llms.txt`](./llms.txt) — full platform context (on demand)
 - [`ai.json`](./ai.json) — machine-readable service catalog, modules, protocols, access policy, **dependency standards**
-- [`.mcp.json`](./.mcp.json) — MCP server configuration
 - NAS config: `/Volumes/AgentPlatform/config/AGENTS.md`
-- Wikis: `/Volumes/AgentPlatform/applications/Wikis/`
+- Docs: [BluCity-Docs](https://gitlab.com/blueflyio/blu/blucity-docs/-/blob/release/v0.1.x)
 
 ## BuildKit
 
