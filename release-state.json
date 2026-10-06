@@ -1,11 +1,12 @@
 {
   "package": "@bluefly/openstandardagents",
-  "current": "0.5.6",
+  "current": "0.6.0",
   "latestDistTag": "0.5.6",
   "deprecated": {
     "0.5.3": "Accidentally published during recovery. Do not use.",
-    "0.5.4": "README release guidance was incorrect. Use 0.5.6 or later.",
-    "0.5.5": "README release guidance was incorrect in the published package. Use 0.5.6 or later."
+    "0.5.4": "README release guidance was incorrect. Use 0.6.0 or later.",
+    "0.5.5": "README release guidance was incorrect in the published package. Use 0.6.0 or later.",
+    "0.5.6": "Published ossa CLI cannot start: the bin imports the unpublished @bluefly/ossa-* workspace packages and the root declares no dependencies (ERR_MODULE_NOT_FOUND). Use 0.6.0 or later."
   },
   "previousStable": "0.5.1"
 }

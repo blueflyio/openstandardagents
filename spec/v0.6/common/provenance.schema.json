@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/common/provenance.schema.json",
+  "title": "OSSA v0.6 Provenance",
+  "$comment": "v0.6 skeleton. See docs/decisions/0001-ossa-actor-agent-delegation-memory.md.",
+  "description": "Shared provenance block. Links an OSSA object back to the execution trace and the delegation under which it was produced, so audit can reconstruct who acted, under whose authority, and in what run.",
+  "type": "object",
+  "properties": {
+    "trace_id": {
+      "type": "string",
+      "description": "Execution/observability trace identifier (e.g. OpenTelemetry trace id) for the run that produced this object."
+    },
+    "delegation_id": {
+      "type": "string",
+      "description": "Canonical identity key of the Delegation under whose authority this object was produced.",
+      "pattern": "^delegation://[^/]+/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "produced_by": {
+      "type": "string",
+      "description": "Canonical identity key of the Actor (often an Agent) that produced this object.",
+      "pattern": "^(actor|agent)://[^/]+/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp when the object was produced."
+    }
+  },
+  "additionalProperties": true
+}

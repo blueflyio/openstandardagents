@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/memory.schema.json",
+  "title": "OSSA v0.6 Memory",
+  "description": "Memory is organization-owned contextual state. It OWNS durable knowledge, provenance, and approval state. It does NOT own provider-owned session context. An Actor (often an Agent) proposes memory; approval is reserved for a human Actor. See docs/decisions/0001-ossa-actor-agent-delegation-memory.md.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "identity", "proposed_by", "status"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^ossa/v0\\.6(\\.[0-9]+(-[a-zA-Z0-9.]+)?)?$",
+      "examples": ["ossa/v0.6", "ossa/v0.6.0"]
+    },
+    "kind": {
+      "const": "Memory"
+    },
+    "identity": {
+      "allOf": [
+        { "$ref": "common/identity.schema.json" },
+        {
+          "properties": {
+            "canonical_identity_key": {
+              "pattern": "^memory://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          }
+        }
+      ],
+      "description": "Memory identity. canonical_identity_key MUST use the memory:// scheme."
+    },
+    "proposed_by": {
+      "type": "string",
+      "description": "Canonical identity key of the Actor (often an Agent) that proposed this memory.",
+      "pattern": "^(actor|agent)://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Canonical identity key of the human Actor that approved this memory. Required once status advances beyond 'proposed'.",
+      "pattern": "^actor://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "approved", "published", "rejected", "expired", "contradicted"],
+      "description": "Lifecycle state of the memory."
+    },
+    "provenance": {
+      "$ref": "common/provenance.schema.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "enum": ["approved", "published"] } }
+      },
+      "then": {
+        "required": ["approved_by"],
+        "description": "Approved/published memory must record the human Actor that approved it."
+      }
+    }
+  ],
+  "additionalProperties": true
+}

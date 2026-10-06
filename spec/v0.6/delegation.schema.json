@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/delegation.schema.json",
+  "title": "OSSA v0.6 Delegation",
+  "description": "A Delegation is a governed, explicit, auditable handoff of authority from one Actor to another. It replaces implicit subagent spawning. It OWNS the authority transfer, scope, constraints (TTL), and audit chain. Language: 'an agent delegates to an actor' — to_actor may be an agent, tool, service, human, workflow, or runtime. See docs/decisions/0001-ossa-actor-agent-delegation-memory.md.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "identity", "from_actor", "to_actor", "scope"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^ossa/v0\\.6(\\.[0-9]+(-[a-zA-Z0-9.]+)?)?$",
+      "examples": ["ossa/v0.6", "ossa/v0.6.0"]
+    },
+    "kind": {
+      "const": "Delegation"
+    },
+    "identity": {
+      "allOf": [
+        { "$ref": "common/identity.schema.json" },
+        {
+          "properties": {
+            "canonical_identity_key": {
+              "pattern": "^delegation://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          }
+        }
+      ],
+      "description": "Delegation identity. canonical_identity_key MUST use the delegation:// scheme."
+    },
+    "from_actor": {
+      "type": "string",
+      "description": "Canonical identity key of the delegating Actor (often an Agent).",
+      "pattern": "^(actor|agent)://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "to_actor": {
+      "type": "string",
+      "description": "Canonical identity key of the Actor receiving authority (agent, tool, service, human, workflow, or runtime).",
+      "pattern": "^(actor|agent)://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "scope": {
+      "type": "object",
+      "description": "The bounded authority being transferred.",
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tool identifiers the delegate may use under this delegation."
+        },
+        "memory_domains": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Memory domains the delegate may read/propose against."
+        },
+        "max_tier": {
+          "type": "string",
+          "enum": ["T1", "T2", "T3", "T4"],
+          "description": "Maximum separation-of-duties tier the delegate may exercise under this delegation."
+        }
+      },
+      "additionalProperties": true
+    },
+    "constraints": {
+      "type": "object",
+      "description": "Bounds on the delegated authority.",
+      "properties": {
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "RFC 3339 expiry. After this instant the delegation is invalid (TTL)."
+        },
+        "human_approval_required": {
+          "type": "boolean",
+          "description": "If true, actions under this delegation require explicit human approval."
+        }
+      },
+      "additionalProperties": true
+    },
+    "provenance": {
+      "$ref": "common/provenance.schema.json"
+    }
+  },
+  "additionalProperties": true
+}

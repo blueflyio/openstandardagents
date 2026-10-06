@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openstandardagents.org/schemas/v0.6/actor.schema.json",
+  "title": "OSSA v0.6 Actor",
+  "description": "An Actor is any identity-bearing principal capable of action. It OWNS identity, authority, permissions, and audit identity. It does NOT own reasoning or autonomy (that is the Agent, a specialized Actor). An Actor may be an agent, tool, service, human, workflow, or runtime. See docs/decisions/0001-ossa-actor-agent-delegation-memory.md.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "identity"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^ossa/v0\\.6(\\.[0-9]+(-[a-zA-Z0-9.]+)?)?$",
+      "examples": ["ossa/v0.6", "ossa/v0.6.0"]
+    },
+    "kind": {
+      "const": "Actor"
+    },
+    "identity": {
+      "allOf": [
+        { "$ref": "common/identity.schema.json" },
+        {
+          "properties": {
+            "canonical_identity_key": {
+              "pattern": "^actor://[A-Za-z0-9][A-Za-z0-9._-]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          }
+        }
+      ],
+      "description": "Actor identity. canonical_identity_key MUST use the actor:// scheme."
+    },
+    "actor_type": {
+      "type": "string",
+      "enum": ["agent", "tool", "service", "human", "workflow", "runtime"],
+      "description": "Classification of the principal. 'agent' actors are further described by agent.schema.json."
+    },
+    "authority": {
+      "type": "object",
+      "description": "Authority this Actor holds natively (before any delegation).",
+      "properties": {
+        "max_tier": {
+          "type": "string",
+          "enum": ["T1", "T2", "T3", "T4"],
+          "description": "Highest separation-of-duties tier this Actor may exercise."
+        },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Permission strings granted to this Actor (e.g. tool or capability identifiers)."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

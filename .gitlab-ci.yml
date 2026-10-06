@@ -195,7 +195,7 @@ sbom:generate:
     - job: build
       artifacts: true
   script:
-    - npx @appthreat/cdxgen -o gl-sbom-npm.cdx.json
+    - npx @cyclonedx/cdxgen -o gl-sbom-npm.cdx.json
   artifacts:
     reports:
       cyclonedx: gl-sbom-*.cdx.json
@@ -267,7 +267,7 @@ package:dev:
 
       echo "Publishing ${DEV_VERSION} to GitLab Package Registry..."
       npm version "${DEV_VERSION}" --no-git-tag-version
-      npm publish --tag dev --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/
+      RELEASE_DOCTOR_REQUIRE_CLEAN=0 npm publish --tag dev --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/
       echo "Published: npm install @bluefly/openstandardagents@${DEV_VERSION}"
   artifacts:
     paths:
@@ -294,7 +294,7 @@ package:rc:
 
       echo "Publishing ${RC_VERSION} to GitLab Package Registry..."
       npm version "${RC_VERSION}" --no-git-tag-version
-      npm publish --tag rc --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/
+      RELEASE_DOCTOR_REQUIRE_CLEAN=0 npm publish --tag rc --registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/
       echo "Published: npm install @bluefly/openstandardagents@${RC_VERSION}"
 
       # Tag the commit for GitLab release creation
