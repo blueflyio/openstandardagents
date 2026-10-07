@@ -7,7 +7,7 @@
     "uri": "duadp://bluefly.io/projects/openstandardagents",
     "trust_tier": "verified-signature",
     "npm": "@bluefly/openstandardagents",
-    "version": "0.5.1",
+    "version": "0.6.0",
     "gitlab": "https://gitlab.com/blueflyio/ossa/openstandardagents"
   },
   "spec": {

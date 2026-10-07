@@ -1,1 +1,10 @@
-{"current":"0.5.3","latest_stable":"0.5.2","spec_version":"0.5.3","spec_path":"spec/v0.5","schema_file":"agent.schema.json"}
+{
+  "current": "0.6.0",
+  "latest_stable": "0.6.0",
+  "spec_version": "0.5.0",
+  "spec_path": "spec/v0.5",
+  "schema_file": "agent.schema.json",
+  "package": "@bluefly/openstandardagents",
+  "development_branch": "release/v0.6.x",
+  "latest_published_dist": "0.5.6"
+}
