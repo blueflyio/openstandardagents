@@ -29,12 +29,12 @@ OSSA does not implement your agent. It describes it.
 
 **npm:** `@bluefly/openstandardagents`
 
-Current stable release: `0.6.0`
+Current stable release: `0.5.7`
 
 > **Note:** `0.5.3`, `0.5.4`, and `0.5.5` were accidentally published during recovery and are deprecated. Do not use them.
 
 ```bash
-npm install @bluefly/openstandardagents@0.6.0
+npm install @bluefly/openstandardagents@0.5.7
 ```
 
 Requires Node.js 20+.
@@ -148,7 +148,7 @@ ossa validate ./agent.ossa.yaml
 Eight reference agent manifests ship in the tarball. Validate one without writing any of your own files:
 
 ```bash
-npx @bluefly/openstandardagents@0.6.0 validate spec/reference/reference-agents/doc-agent/manifest.ossa.yaml
+npx @bluefly/openstandardagents@0.5.7 validate spec/reference/reference-agents/doc-agent/manifest.ossa.yaml
 ```
 
 Other shipped manifests live under `spec/reference/reference-agents/` and `examples/duadp/`.
@@ -254,7 +254,7 @@ Conformance tests in this repository validate the canonical platform agent refer
 
 ## npm State
 
-`0.6.0` is the current stable release.
+`0.5.7` is the current stable release.
 
 `0.5.3`, `0.5.4`, and `0.5.5` were accidentally published during recovery and are **deprecated**. Do not use them.
 

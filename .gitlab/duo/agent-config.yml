@@ -11,5 +11,6 @@ setup_script: |
   apt-get update --quiet && apt-get install --yes curl git && rm -rf /var/lib/apt/lists/*
 
 cache:
-  - node_modules/
-  - .npm/
+  paths:
+    - node_modules/
+    - .npm/

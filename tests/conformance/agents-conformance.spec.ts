@@ -7,9 +7,14 @@ const agentsRoot =
   process.env.OSSA_AGENTS_ROOT ??
   join(import.meta.dirname, '../../../agents');
 
-const canonicalManifests = [
+const candidateManifests = [
   'agents/@blu/agent.ossa.yaml',
+  '.agents/agents/@blu/agent.ossa.yaml',
 ];
+
+const canonicalManifests = candidateManifests.filter((rel) =>
+  existsSync(join(agentsRoot, rel)),
+);
 
 const agentsRootExists = existsSync(agentsRoot);
 

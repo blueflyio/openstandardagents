@@ -11,8 +11,11 @@ ossa_validate_recovery:
   before_script:
     - apt-get update -qq && apt-get install -y -qq git > /dev/null
     - |
-      if [ ! -f "${OSSA_AGENTS_ROOT}/agents/@blu/agent.ossa.yaml" ]; then
+      if [ ! -d "${OSSA_AGENTS_ROOT}" ]; then
         git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/blueflyio/agentictools/agents.git" "${OSSA_AGENTS_ROOT}"
+      fi
+      if [ ! -e "${OSSA_AGENTS_ROOT}/agents" ] && [ -d "${OSSA_AGENTS_ROOT}/.agents/agents" ]; then
+        cd "${OSSA_AGENTS_ROOT}" && ln -s .agents/agents agents
       fi
   script:
     - corepack enable

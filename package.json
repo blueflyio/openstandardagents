@@ -1,6 +1,6 @@
 {
   "name": "@bluefly/openstandardagents",
-  "version": "0.6.0",
+  "version": "0.5.7",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
   "homepage": "https://openstandardagents.org",
   "repository": {
@@ -24,6 +24,15 @@
   ],
   "bin": {
     "ossa": "packages/cli/dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.7.0",
+    "zod": "^3.0.0",
+    "did-resolver": "^4.1.0",
+    "web-did-resolver": "^2.0.30"
   },
   "files": [
     "README.md",
@@ -99,5 +108,11 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }
