@@ -1,6 +1,6 @@
 {
   "package": "@bluefly/openstandardagents",
-  "current": "0.5.7",
+  "current": "0.6.0",
   "latestDistTag": "0.5.6",
   "deprecated": {
     "0.5.3": "Accidentally published during recovery. Do not use.",

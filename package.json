@@ -1,6 +1,6 @@
 {
   "name": "@bluefly/openstandardagents",
-  "version": "0.5.7",
+  "version": "0.6.0",
   "description": "OSSA - Open Standard for Software Agents. Spec-first schemas, validator, and CLI.",
   "homepage": "https://openstandardagents.org",
   "repository": {
@@ -85,15 +85,6 @@
     "release:doctor": "node scripts/release-doctor.mjs",
     "release:check": "pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm gen:check && pnpm publint && pnpm release:doctor",
     "prepublishOnly": "RELEASE_DOCTOR_REQUIRE_CLEAN=1 node scripts/release-doctor.mjs && pnpm release:check"
-  },
-  "dependencies": {
-    "commander": "^13.1.0",
-    "ajv": "^8.17.1",
-    "ajv-formats": "^3.0.1",
-    "yaml": "^2.7.0",
-    "zod": "^3.0.0",
-    "did-resolver": "^4.1.0",
-    "web-did-resolver": "^2.0.30"
   },
   "devDependencies": {
     "@stoplight/spectral-cli": "^6.15.0",
