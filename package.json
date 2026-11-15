@@ -84,7 +84,7 @@
     "ci:validate": "pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm gen:check",
     "release:doctor": "node scripts/release-doctor.mjs",
     "release:check": "pnpm build && pnpm typecheck && pnpm test && pnpm validate && pnpm gen:check && pnpm publint && pnpm release:doctor",
-    "prepublishOnly": "RELEASE_DOCTOR_REQUIRE_CLEAN=1 node scripts/release-doctor.mjs && pnpm release:check"
+    "prepublishOnly": "RELEASE_DOCTOR_REQUIRE_CLEAN=${RELEASE_DOCTOR_REQUIRE_CLEAN:-1} node scripts/release-doctor.mjs && pnpm release:check"
   },
   "devDependencies": {
     "@stoplight/spectral-cli": "^6.15.0",
