@@ -15,7 +15,7 @@ ossa_validate_recovery:
         git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/blueflyio/agentictools/agents.git" "${OSSA_AGENTS_ROOT}"
       fi
       if [ ! -e "${OSSA_AGENTS_ROOT}/agents" ] && [ -d "${OSSA_AGENTS_ROOT}/.agents/agents" ]; then
-        cd "${OSSA_AGENTS_ROOT}" && ln -s .agents/agents agents
+        ln -s .agents/agents "${OSSA_AGENTS_ROOT}/agents"
       fi
   script:
     - corepack enable
@@ -27,5 +27,4 @@ ossa_validate_recovery:
     - pnpm validate:openapi
     - pnpm validate:reference-openapi
     - pnpm gen:check
-  # agents.git clone via CI_JOB_TOKEN is not granted on this project yet (hq-pvp).
-  allow_failure: true
+  allow_failure: false

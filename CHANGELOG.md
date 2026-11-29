@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.7] - Unreleased
+
+### Fixed
+- **Undeclared runtime dependencies**: the published `@bluefly/openstandardagents` (<= 0.5.6) declared no
+  `dependencies`, while the shipped `packages/*/dist` imported `commander`, `yaml`, `ajv`, `ajv-formats`,
+  `did-resolver`, `web-did-resolver` and the private `@bluefly/ossa-*` workspace packages, so a clean
+  `npm i @bluefly/openstandardagents && npx ossa --version` failed with `ERR_MODULE_NOT_FOUND`. The root
+  package now declares its runtime dependencies and the CLI bundles its first-party siblings. A new
+  conformance check (`tests/conformance/published-deps.spec.ts`, runs after `pnpm build`) fails if any
+  bare import in the packed files is not a declared dependency.
+- **`ossa validate --json`**: the flag (used by ossa-deploy as `ossa validate <path> --json`) did not exist,
+  so callers got `error: unknown option '--json'` on stderr, empty stdout and exit 1 even for valid
+  manifests. `--json` now writes exactly one JSON document to stdout (`{ path, valid, errors }`, or the
+  `{ summary, results }` report with `--glob`), sends diagnostics to stderr, and exits 0 when valid and 1
+  when invalid or unreadable. Covered by `tests/conformance/cli-validate-json.spec.ts`.
+
 ## [0.5.3] - 2026-05-29
 
 ### Changed

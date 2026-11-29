@@ -1,0 +1,8 @@
+# Deliberately invalid OSSA v0.5 Agent manifest (CLI --json contract test fixture).
+# metadata.name (required) is missing.
+apiVersion: ossa/v0.5.1
+kind: Agent
+metadata:
+  version: 0.0.1
+spec:
+  role: Fixture agent that must fail schema validation.
