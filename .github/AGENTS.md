@@ -96,6 +96,10 @@ npx ossa validate examples/cursor/code-review-agent.ossa.json
 7. **Mirror Sync** - GitHub automatically updated
 8. **PR Auto-Close** - Your PR closes when changes appear
 
+Dependency-update automation runs on the authoritative GitLab project. The
+GitHub mirror does not open or merge Dependabot pull requests; dependency
+changes must enter through GitLab CI and then flow back through the mirror.
+
 ### Commit Convention
 
 Use [Conventional Commits](https://conventionalcommits.org):
