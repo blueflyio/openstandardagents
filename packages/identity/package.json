@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "did-resolver": "^4.1.0",
+    "did-resolver": "^6.0.0",
     "web-did-resolver": "^2.0.30"
   },
   "devDependencies": {
