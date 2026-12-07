@@ -18,8 +18,8 @@ importers:
         specifier: ^13.1.0
         version: 13.1.0
       did-resolver:
-        specifier: ^4.1.0
-        version: 4.1.0
+        specifier: ^6.0.0
+        version: 6.0.0
       web-did-resolver:
         specifier: ^2.0.30
         version: 2.0.32
@@ -99,8 +99,8 @@ importers:
   packages/identity:
     dependencies:
       did-resolver:
-        specifier: ^4.1.0
-        version: 4.1.0
+        specifier: ^6.0.0
+        version: 6.0.0
       web-did-resolver:
         specifier: ^2.0.30
         version: 2.0.32
@@ -914,6 +914,9 @@ packages:
 
   did-resolver@4.1.0:
     resolution: {integrity: sha512-S6fWHvCXkZg2IhS4RcVHxwuyVejPR7c+a4Go0xbQ9ps5kILa8viiYQgrM4gfTyeTjJ0ekgJH9gk/BawTpmkbZA==}
+
+  did-resolver@6.0.0:
+    resolution: {integrity: sha512-qYlNpucsgfBE0foIqlnEjLx7ZvMTUOkPeIjOhVKPJKm4h8afFNS78zDLbiJPZ2yvY3Z7C79FW1UHSRyehRCpOg==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -2705,6 +2708,8 @@ snapshots:
   dependency-graph@0.11.0: {}
 
   did-resolver@4.1.0: {}
+
+  did-resolver@6.0.0: {}
 
   dunder-proto@1.0.1:
     dependencies:
